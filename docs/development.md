@@ -346,7 +346,10 @@ writes `backup-habit-<width>.json` for the import below.
 `e2e/walk-quick.mjs` (both sizes) walks the quick form (#89): an empty
 answer, the five questions, the steps with the kind hint, Keep, the
 start from the user's moment, the recurring task on the chosen
-weekdays, the record `journey:own-…` and the first completion. Last,
+weekdays, the record `journey:own-…` and the first completion.
+`e2e/walk-start-date.mjs` (360 × 720) picks a later day under **Pick a
+date** and checks that the stored `run:` and first `stage:` record carry
+that day (#182). Last,
 `e2e/pwa.mjs` checks the build as a PWA at the root, as
 Cloudflare serves it: installable, every file
 cached, offline, updated by a new build ([PWA release](pwa-release.md)).
