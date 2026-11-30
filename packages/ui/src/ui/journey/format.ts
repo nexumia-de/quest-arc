@@ -56,3 +56,21 @@ export const firstOfNextMonth = (day: string): string => {
   const [year, month] = day.split('-').map(Number) as [number, number];
   return month === 12 ? `${year + 1}-01-01` : `${year}-${String(month + 1).padStart(2, '0')}-01`;
 };
+
+/** How the start screen's day is chosen. */
+export type StartChoice = 'today' | 'monday' | 'month' | 'date';
+
+/**
+ * The day a journey starts on, from the start screen's choice and the
+ * date picked there (#182): never before today, and today while no date
+ * is picked.
+ */
+export const startDayOf = (
+  choice: StartChoice,
+  picked: string | undefined,
+  today: string,
+): string => {
+  if (choice === 'monday') return nextMonday(today);
+  if (choice === 'month') return firstOfNextMonth(today);
+  return choice === 'date' && picked && picked > today ? picked : today;
+};

@@ -1,5 +1,9 @@
 # Directory Update Log
 
+## 2026-11-30
+
+- **Fix** (#182): on the start screen a date chosen under **Pick a date** was ignored and the journey started today: picking a date does not redraw the screen, and **Start** wrote the day computed when the screen was drawn. The start day is now computed when **Start** is tapped (`startDayOf` in `packages/ui/src/ui/journey/format.ts`), still never before today; `test/start-day.test.ts` fails without it. No rule changes ([behaviour](behaviour.md), screen 3).
+
 ## 2026-11-22
 
 - **Update**: version 4.5.0 with its [changelog](../CHANGELOG.md) section: your own habit (#89), journey files (#40), milestones (#87).
