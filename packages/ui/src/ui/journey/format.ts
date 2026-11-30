@@ -58,7 +58,7 @@ export const firstOfNextMonth = (day: string): string => {
 };
 
 /** How the start screen's day is chosen. */
-export type StartChoice = 'today' | 'monday' | 'month' | 'date';
+export type StartChoice = 'today' | 'tomorrow' | 'monday' | 'month' | 'date';
 
 /**
  * The day a journey starts on, from the start screen's choice and the
@@ -70,7 +70,19 @@ export const startDayOf = (
   picked: string | undefined,
   today: string,
 ): string => {
+  if (choice === 'tomorrow') return addDays(today, 1);
   if (choice === 'monday') return nextMonday(today);
   if (choice === 'month') return firstOfNextMonth(today);
   return choice === 'date' && picked && picked > today ? picked : today;
+};
+
+/**
+ * The start days the start screen offers, in order (#183): Tomorrow is
+ * left out when it is next Monday or the 1st, so no day stands there
+ * twice.
+ */
+export const startChoices = (today: string): StartChoice[] => {
+  const tomorrow = addDays(today, 1);
+  const twice = tomorrow === nextMonday(today) || tomorrow === firstOfNextMonth(today);
+  return ['today', ...(twice ? [] : ['tomorrow' as const]), 'monday', 'month', 'date'];
 };
