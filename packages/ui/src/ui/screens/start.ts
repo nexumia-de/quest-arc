@@ -10,7 +10,7 @@ import { newRunId } from '../../shared/run-id';
 import { t } from '../../shared/texts';
 import { h } from '../dom';
 import { buildChooser, buildSummary, firstVersion } from '../journey/build-choice';
-import { firstOfNextMonth, nextMonday, shortDate } from '../journey/format';
+import { shortDate, startDayOf, type StartChoice } from '../journey/format';
 import { chosenMoment, momentPart } from '../journey/moment';
 import { planCheckFields } from '../journey/plan-check';
 import type { Context, Screen } from '../screen';
@@ -24,21 +24,15 @@ import type { Context, Screen } from '../screen';
  * builds (screen 3a in place, #100).
  */
 
-type StartChoice = 'today' | 'monday' | 'month' | 'date';
-
 export const startScreen = (ctx: Context, journeyId: string, anchorId?: string): Screen => {
   const { view, journeys } = ctx.state;
   const journey = journeys.find((j) => j.id === journeyId);
   if (!journey) return { title: t('ui.app.name'), body: h('p', {}, t('ui.error.gone')) };
   const today = view.todayStr;
   const choice = (ctx.draft.when as StartChoice | undefined) ?? 'today';
-  const picked = (ctx.draft.date as string | undefined) ?? today;
-  const days: Record<StartChoice, string> = {
-    today,
-    monday: nextMonday(today),
-    month: firstOfNextMonth(today),
-    date: picked < today ? today : picked,
-  };
+  // Read from the draft when asked: picking a date does not redraw the screen (#182).
+  const dayOf = (value: StartChoice) =>
+    startDayOf(value, ctx.draft.date as string | undefined, today);
   const active = view.active && journeys.find((j) => j.id === view.active?.journeyId);
 
   const option = (value: StartChoice, label: string) =>
@@ -77,7 +71,7 @@ export const startScreen = (ctx: Context, journeyId: string, anchorId?: string):
       ...startJourney({
         runId,
         journey,
-        startDay: days[choice],
+        startDay: dayOf((ctx.draft.when as StartChoice | undefined) ?? 'today'),
         today,
         why: (ctx.draft.why as string | undefined) ?? '',
         ...(view.active ? { activeRunId: view.active.runId } : {}),
@@ -119,8 +113,8 @@ export const startScreen = (ctx: Context, journeyId: string, anchorId?: string):
         { class: 'qa-fieldset' },
         h('legend', { class: 'qa-section-title' }, t('ui.start.when')),
         option('today', t('ui.start.today')),
-        option('monday', t('ui.start.monday', { date: shortDate(days.monday) })),
-        option('month', t('ui.start.month', { date: shortDate(days.month) })),
+        option('monday', t('ui.start.monday', { date: shortDate(dayOf('monday')) })),
+        option('month', t('ui.start.month', { date: shortDate(dayOf('month')) })),
         option('date', t('ui.start.date')),
         choice === 'date'
           ? h('input', {
@@ -128,7 +122,7 @@ export const startScreen = (ctx: Context, journeyId: string, anchorId?: string):
               class: 'qa-input',
               'aria-label': t('ui.start.date'),
               min: today,
-              value: days.date,
+              value: dayOf('date'),
               onchange: (event: Event) => {
                 ctx.draft.date = (event.target as HTMLInputElement).value;
               },
