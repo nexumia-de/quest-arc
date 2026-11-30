@@ -293,6 +293,7 @@
   "ui.start.why.private": "Optional. Das siehst nur du.",
   "ui.start.when": "Wann es losgeht",
   "ui.start.today": "Heute",
+  "ui.start.tomorrow": "Morgen, {date}",
   "ui.start.monday": "Nächsten Montag, {date}",
   "ui.start.month": "Am 1. des nächsten Monats, {date}",
   "ui.start.date": "Datum wählen",

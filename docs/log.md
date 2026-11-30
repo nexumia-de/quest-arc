@@ -2,6 +2,7 @@
 
 ## 2026-11-30
 
+- **Creation** (#183): the start screen offers **Tomorrow, {date}** between Today and Next Monday, left out when tomorrow is next Monday or the 1st (`startChoices` in `packages/ui/src/ui/journey/format.ts`, text `ui.start.tomorrow`); [behaviour](behaviour.md) screen 3, [decision](decisions/start-tomorrow.md).
 - **Fix** (#182): on the start screen a date chosen under **Pick a date** was ignored and the journey started today: picking a date does not redraw the screen, and **Start** wrote the day computed when the screen was drawn. The start day is now computed when **Start** is tapped (`startDayOf` in `packages/ui/src/ui/journey/format.ts`), still never before today; `test/start-day.test.ts` fails without it. No rule changes ([behaviour](behaviour.md), screen 3).
 
 ## 2026-11-22

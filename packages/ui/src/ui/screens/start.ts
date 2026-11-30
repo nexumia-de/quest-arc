@@ -10,7 +10,7 @@ import { newRunId } from '../../shared/run-id';
 import { t } from '../../shared/texts';
 import { h } from '../dom';
 import { buildChooser, buildSummary, firstVersion } from '../journey/build-choice';
-import { shortDate, startDayOf, type StartChoice } from '../journey/format';
+import { shortDate, startChoices, startDayOf, type StartChoice } from '../journey/format';
 import { chosenMoment, momentPart } from '../journey/moment';
 import { planCheckFields } from '../journey/plan-check';
 import type { Context, Screen } from '../screen';
@@ -29,7 +29,13 @@ export const startScreen = (ctx: Context, journeyId: string, anchorId?: string):
   const journey = journeys.find((j) => j.id === journeyId);
   if (!journey) return { title: t('ui.app.name'), body: h('p', {}, t('ui.error.gone')) };
   const today = view.todayStr;
-  const choice = (ctx.draft.when as StartChoice | undefined) ?? 'today';
+  const offered = startChoices(today);
+  // A choice the list no longer offers (Tomorrow, after midnight) falls back to Today.
+  const chosenDay = (): StartChoice => {
+    const when = (ctx.draft.when as StartChoice | undefined) ?? 'today';
+    return offered.includes(when) ? when : 'today';
+  };
+  const choice = chosenDay();
   // Read from the draft when asked: picking a date does not redraw the screen (#182).
   const dayOf = (value: StartChoice) =>
     startDayOf(value, ctx.draft.date as string | undefined, today);
@@ -71,7 +77,7 @@ export const startScreen = (ctx: Context, journeyId: string, anchorId?: string):
       ...startJourney({
         runId,
         journey,
-        startDay: dayOf((ctx.draft.when as StartChoice | undefined) ?? 'today'),
+        startDay: dayOf(chosenDay()),
         today,
         why: (ctx.draft.why as string | undefined) ?? '',
         ...(view.active ? { activeRunId: view.active.runId } : {}),
@@ -113,6 +119,9 @@ export const startScreen = (ctx: Context, journeyId: string, anchorId?: string):
         { class: 'qa-fieldset' },
         h('legend', { class: 'qa-section-title' }, t('ui.start.when')),
         option('today', t('ui.start.today')),
+        offered.includes('tomorrow')
+          ? option('tomorrow', t('ui.start.tomorrow', { date: shortDate(dayOf('tomorrow')) }))
+          : null,
         option('monday', t('ui.start.monday', { date: shortDate(dayOf('monday')) })),
         option('month', t('ui.start.month', { date: shortDate(dayOf('month')) })),
         option('date', t('ui.start.date')),

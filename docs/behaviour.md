@@ -379,8 +379,12 @@ runs first, the same as in CI (`keepJourney`):
   run's anchor with the run.
 - **Your reason** (optional): the journey's `why` prompt and a text
   field, not focused. "Only you see this."
-- **When to start**: Today (default), Next Monday, The 1st of next month,
-  Pick a date.
+- **When to start**: Today (default), Tomorrow, Next Monday, The 1st of
+  next month, Pick a date; the suggested days say their date
+  ("Tomorrow, 11 Nov"). Tomorrow is left out when it is next Monday (on
+  a Sunday) or the 1st (on the last day of a month), so no day stands
+  there twice (#183,
+  [decision](decisions/start-tomorrow.md)).
 - **Plan check (optional)** (#59, design rule 6), collapsed, so
   skipping it takes no tap: opened, it says "Four short questions you
   could answer for yourself, or leave empty. You can change them later
