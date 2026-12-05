@@ -57,9 +57,10 @@ workspace and nothing of it ships.
 
 | Package    | Version | Licence           | Use                                                                                                                                                                                                                                                                    |
 | ---------- | ------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `wrangler` | 4.158.0 | MIT OR Apache-2.0 | Uploading the standalone app to Cloudflare Workers static assets and its previews. The package ships no licence file; its `package.json` says `MIT OR Apache-2.0`, and the workers-sdk repository has `LICENSE-MIT` and `LICENSE-APACHE` at the tag `wrangler@4.158.0` |
+| `wrangler` | 4.169.1 | MIT OR Apache-2.0 | Uploading the standalone app to Cloudflare Workers static assets and its previews. The package ships no licence file; its `package.json` says `MIT OR Apache-2.0`, and the workers-sdk repository has `LICENSE-MIT` and `LICENSE-APACHE` at the tag `wrangler@4.169.1` |
 
-Its lockfile holds 91 packages: MIT, Apache-2.0, ISC, 0BSD, CC0-1.0 and,
+Its lockfile holds 133 packages: MIT, Apache-2.0, ISC, 0BSD, BSD-2-Clause,
+BSD-3-Clause, CC0-1.0 and,
 for `sharp`'s prebuilt libvips binaries (pulled in by miniflare),
 LGPL-3.0-or-later. All are tools run in CI only, never distributed with
 QuestArc, and compatible with its AGPL-3.0-or-later.
