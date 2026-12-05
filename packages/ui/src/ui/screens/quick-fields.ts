@@ -20,7 +20,17 @@ const radio = (group: string, checked: boolean, label: string, onPick: () => voi
     h('span', { class: 'qa-option-text' }, h('span', { class: 'qa-option-title' }, label)),
   );
 
-const amount = (label: string, value: number | undefined, onChange: (n: number) => void): Node =>
+/**
+ * A number answer. Every valid number goes into the draft as it is typed,
+ * so a redraw in between (a hook of the host) keeps it; `onDone` runs when
+ * the field is left.
+ */
+const amount = (
+  label: string,
+  value: number | undefined,
+  onNumber: (n: number) => void,
+  onDone?: () => void,
+): Node =>
   h(
     'label',
     { class: 'qa-field' },
@@ -32,10 +42,11 @@ const amount = (label: string, value: number | undefined, onChange: (n: number) 
       min: QUICK_AMOUNT.min,
       max: QUICK_AMOUNT.max,
       value: value ?? '',
-      onchange: (event: Event) => {
+      oninput: (event: Event) => {
         const n = Number((event.target as HTMLInputElement).value);
-        if (Number.isInteger(n) && n >= QUICK_AMOUNT.min) onChange(n);
+        if (Number.isInteger(n) && n >= QUICK_AMOUNT.min) onNumber(n);
       },
+      ...(onDone ? { onchange: onDone } : {}),
     }),
   );
 
@@ -74,7 +85,6 @@ export const measureFields = (draft: Draft, redraw: () => void): Node[] => {
   const steps = [...(draft.steps ?? [])];
   const propose = (first: number, last: number) => {
     draft.steps = proposeSteps(first, last);
-    redraw();
   };
   const measures = MEASURES.map((measure) =>
     radio('qa-quick-measure', draft.measure === measure, t(`ui.quick.measure.${measure}`), () => {
@@ -87,8 +97,8 @@ export const measureFields = (draft: Draft, redraw: () => void): Node[] => {
   const last = steps.at(-1);
   return [
     h('fieldset', { class: 'qa-fieldset' }, ...measures),
-    amount(t('ui.quick.first'), first, (n) => propose(n, Math.max(n, last ?? n))),
-    amount(t('ui.quick.last'), last, (n) => propose(first ?? 1, n)),
+    amount(t('ui.quick.first'), first, (n) => propose(n, Math.max(n, last ?? n)), redraw),
+    amount(t('ui.quick.last'), last, (n) => propose(first ?? 1, n), redraw),
     steps.length > 1
       ? h(
           'fieldset',

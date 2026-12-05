@@ -1,5 +1,9 @@
 # Directory Update Log
 
+## 2026-12-05
+
+- **Fix** (#188): in the quick form a first or last step that was typed but not yet left was lost when the view redrew in between: a host hook makes plugin.js evaluate again, every evaluation raises the revision, and the redraw built the number field again from the draft, which took the number only on `change`. `real-app-quick.mjs` failed intermittently on "Step 2" in the jobs `real-app-newest` (Super Productivity 20.1.0 and 20.2.0) for this reason. A number field now puts every valid number into the draft as it is typed and redraws when it is left (`amount` in `packages/ui/src/ui/screens/quick-fields.ts`); the proposed steps are the same. Checked in the real app by forcing a redraw between typing and leaving the field. No rule changes ([behaviour](behaviour.md), screen 2a).
+
 ## 2026-11-30
 
 - **Creation** (#183): the start screen offers **Tomorrow, {date}** between Today and Next Monday, left out when tomorrow is next Monday or the 1st (`startChoices` in `packages/ui/src/ui/journey/format.ts`, text `ui.start.tomorrow`); [behaviour](behaviour.md) screen 3, [decision](decisions/start-tomorrow.md).
