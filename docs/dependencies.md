@@ -75,7 +75,7 @@ QuestArc, and compatible with its AGPL-3.0-or-later.
 
 Node 22.23.4 (`.nvmrc`) for development and CI. GitHub Actions:
 `actions/checkout` v7.0.1, `actions/setup-node` v7.1.0,
-`actions/upload-artifact` v7.0.2, `softprops/action-gh-release` v3.0.4,
+`actions/upload-artifact` v7.0.2, `softprops/action-gh-release` v3.0.5,
 `actions/download-artifact` v8.0.2 and `actions/github-script` v9.0.0
 (MIT, read from their licence files) and `cloudflare/wrangler-action`
 v4.1.3 (MIT OR Apache-2.0, its `LICENSE-MIT` and `LICENSE-APACHE`) for
