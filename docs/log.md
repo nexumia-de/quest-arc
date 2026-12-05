@@ -1,5 +1,9 @@
 # Directory Update Log
 
+## 2026-12-05
+
+- **Update** (#189): `softprops/action-gh-release` 3.0.4 → 3.0.5 in the release workflow ([dependencies](dependencies.md)). Same inputs and runtime (`node24`); the three asset globs match one file each. With `generate_release_notes: true` a rerun of a release job now replaces the release's text, hand edits included, instead of appending a second block.
+
 ## 2026-11-30
 
 - **Creation** (#183): the start screen offers **Tomorrow, {date}** between Today and Next Monday, left out when tomorrow is next Monday or the 1st (`startChoices` in `packages/ui/src/ui/journey/format.ts`, text `ui.start.tomorrow`); [behaviour](behaviour.md) screen 3, [decision](decisions/start-tomorrow.md).
