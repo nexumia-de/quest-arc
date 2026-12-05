@@ -1,5 +1,9 @@
 # Directory Update Log
 
+## 2026-12-05
+
+- **Update** (#190): wrangler 4.169.1 in `tools/wrangler` ([dependencies](dependencies.md)); the table had stayed at 4.158.0 through the earlier bumps. Its lockfile now holds 133 packages, among them BSD-2-Clause and BSD-3-Clause ones; `wrangler deploy --dry-run` reads the same 12 files of `dist/app` as 4.167.0.
+
 ## 2026-11-30
 
 - **Creation** (#183): the start screen offers **Tomorrow, {date}** between Today and Next Monday, left out when tomorrow is next Monday or the 1st (`startChoices` in `packages/ui/src/ui/journey/format.ts`, text `ui.start.tomorrow`); [behaviour](behaviour.md) screen 3, [decision](decisions/start-tomorrow.md).
