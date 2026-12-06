@@ -57,7 +57,7 @@ workspace and nothing of it ships.
 
 | Package    | Version | Licence           | Use                                                                                                                                                                                                                                                                    |
 | ---------- | ------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `wrangler` | 4.169.1 | MIT OR Apache-2.0 | Uploading the standalone app to Cloudflare Workers static assets and its previews. The package ships no licence file; its `package.json` says `MIT OR Apache-2.0`, and the workers-sdk repository has `LICENSE-MIT` and `LICENSE-APACHE` at the tag `wrangler@4.169.1` |
+| `wrangler` | 4.171.0 | MIT OR Apache-2.0 | Uploading the standalone app to Cloudflare Workers static assets and its previews. The package ships no licence file; its `package.json` says `MIT OR Apache-2.0`, and the workers-sdk repository has `LICENSE-MIT` and `LICENSE-APACHE` at the tag `wrangler@4.171.0` |
 
 Its lockfile holds 133 packages: MIT, Apache-2.0, ISC, 0BSD, BSD-2-Clause,
 BSD-3-Clause, CC0-1.0 and,
