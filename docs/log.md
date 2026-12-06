@@ -2,6 +2,7 @@
 
 ## 2026-12-07
 
+- **Update** (#204): wrangler 4.171.0 in `tools/wrangler` ([dependencies](dependencies.md)). It takes `ws` 8.23.1, so `npm audit` there no longer reports GHSA-37g9-w4hg-h9qr; the lockfile still holds 133 packages under the same licences. Its new source-map default does not touch QuestArc, which uploads static assets without worker code; `wrangler deploy --dry-run` reads the same 12 files of `dist/app`.
 - **Update** (#206): development dependencies `clipper2-ts` 3.0.0, `globals` 17.15.0, `playwright` 1.65.2, `prettier` 3.10.2 ([dependencies](dependencies.md), whose rows for `prettier` and `playwright` had stayed at 3.9.10 and 1.64.1). `clipper2-ts` 3.0.0 removes only the triangulation, which `scripts/ladder-geometry.mjs` does not use; it still is BSL-1.0 without dependencies. With it `scripts/draw-ladders.mjs` writes 13 pictures (`build-well-2.svg`, every `marker-flower-*.svg`) with the same points of one polygon in the opposite order, which draws the same; they are committed so that the pictures stay what the script writes. The ladder checks pass. `playwright` 1.65.2 uses the same browser builds as 1.65.1. The script also drops `markers` from four ladder files, with either version: #207.
 
 ## 2026-12-06
