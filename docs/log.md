@@ -1,5 +1,9 @@
 # Directory Update Log
 
+## 2026-12-07
+
+- **Update** (#206): development dependencies `clipper2-ts` 3.0.0, `globals` 17.15.0, `playwright` 1.65.2, `prettier` 3.10.2 ([dependencies](dependencies.md), whose rows for `prettier` and `playwright` had stayed at 3.9.10 and 1.64.1). `clipper2-ts` 3.0.0 removes only the triangulation, which `scripts/ladder-geometry.mjs` does not use; it still is BSL-1.0 without dependencies. With it `scripts/draw-ladders.mjs` writes 13 pictures (`build-well-2.svg`, every `marker-flower-*.svg`) with the same points of one polygon in the opposite order, which draws the same; they are committed so that the pictures stay what the script writes. The ladder checks pass. `playwright` 1.65.2 uses the same browser builds as 1.65.1. The script also drops `markers` from four ladder files, with either version: #207.
+
 ## 2026-12-06
 
 - **Update**: CI is faster. The real-app test ran its 15 scripts one after another, 38 minutes in each of the jobs `real-app` and `real-app-newest`; now every walk is its own job (`real-app (<walk>)`, the two sizes of a walk at the same time, `packages/plugin/e2e/run.mjs`), and the required job `real-app` only collects their results, so the ruleset stays as it is. `real-app-newest` runs on pushes to `main`, Dependabot's Dockerfile pull requests and by hand, no longer on every pull request; a newer push to a pull request cancels its running checks; every job has a timeout ([development](development.md)). Review: Dependabot now also scans `.github/actions/*` (with `directory: /` it would never update the pins in the composite action); `test/real-app-walks.test.mjs` fails when the scripts in `e2e/`, `WALKS` in `run.mjs` and the CI matrix differ, so a new walk cannot silently miss CI; `run.mjs` prints each line as it comes with the size in front, so a walk that hangs until the job's timeout still shows how far it got ([dependencies](dependencies.md)).
