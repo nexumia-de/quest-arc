@@ -3,4 +3,4 @@
 # real-app-newest, issue #102). The required job real-app stays on the
 # oldest supported version (../Dockerfile); this one is an addition, and
 # Dependabot proposes every update, majors included.
-FROM johannesjo/super-productivity:v20.1.0@sha256:6592ab5929bad174260cdc07b30c9c9b8943c7dba82596eddcb6a75d439d1756
+FROM johannesjo/super-productivity:v20.2.0@sha256:9e44c1e278b2f03f5f59d08694d75ff4131020866727c13c797f5cbd5d5d18df
