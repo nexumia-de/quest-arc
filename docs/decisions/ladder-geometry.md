@@ -7,7 +7,7 @@ generated: { by: claude-code/2.1.322, at: 2026-11-15 }
 sources:
   - '[^128]: https://github.com/nexumia-de/quest-arc/issues/128'
   - '[^134]: https://github.com/nexumia-de/quest-arc/pull/134'
-  - '[^clipper2-ts]: https://github.com/countertype/clipper2-ts (2.0.1, LICENSE in the package)'
+  - '[^clipper2-ts]: https://github.com/countertype/clipper2-ts (2.0.1 at the decision, 3.0.0 since #206; LICENSE in the package)'
 ---
 
 # Ladder pictures are built with a geometry library and measured
@@ -32,7 +32,7 @@ of the threshold stone was only ever checked by eye.
 ## Decision
 
 - `scripts/ladder-geometry.mjs` builds shapes with Clipper2 (the
-  TypeScript port `clipper2-ts`[^clipper2-ts], exact pin 2.0.1, BSL-1.0,
+  TypeScript port `clipper2-ts`[^clipper2-ts], exact pin, version in [dependencies](../dependencies.md), BSL-1.0,
   no dependencies): outlines by offsetting with mitred corners, cut-outs
   by subtraction, stonework clipped to its wall (`masonry`).
 - `scripts/ladder-checks.mjs` measures each version of each ladder from
