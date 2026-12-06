@@ -43,11 +43,16 @@ journey checker ([story format](story-format.md#the-journey-checker)).
 - `.github/workflows/ci.yml` runs `npm ci` and `npm run check` on every
   pull request and push to `main` (job `check`, the required check in
   `.github/rulesets/main.json`; the owner imports the ruleset) and keeps
-  the plugin ZIP as an artifact. Job `real-app`, also required, tries the
+  the plugin ZIP as an artifact. The jobs `real-app (<walk>)` try the
   ZIP in Super Productivity ([in the real app](#in-the-real-app)) at the
-  oldest supported version; job `real-app-newest` (not required, #102)
-  does the same at the newest release
-  (`packages/plugin/e2e/newest/Dockerfile`). Job
+  oldest supported version, one job per walk at the same time (in one
+  job they took 38 minutes); job `real-app`, also required, is green
+  when all of them passed. The jobs `real-app-newest (<walk>)` (not
+  required, #102) do the same at the newest release
+  (`packages/plugin/e2e/newest/Dockerfile`) on pushes to `main`, on
+  Dependabot's pull requests for a Dockerfile and when the workflow is
+  started by hand, not on other pull requests. A newer push to a pull
+  request cancels its running checks. Job
   `standalone-app` (not required) walks the spike of the standalone app
   and imports its export into the same Super Productivity
   ([standalone app](#standalone-app-spike)).
@@ -251,9 +256,13 @@ cd packages/plugin && node e2e/real-app.mjs 360 720
 By default it uses the live app. `QUESTARC_SP_URL` points it at another
 one; CI (job `real-app`) runs Super Productivity's Docker image at the
 version pinned in `packages/plugin/e2e/Dockerfile` (tag and digest,
-updated by Dependabot) and runs the script at 360 × 720 and 1200 × 800
-(`npm run e2e -w @questarc/plugin`); screenshots are kept as the artifact
-`real-app-screenshots`. The same locally:
+updated by Dependabot) and runs each walk at 360 × 720 and 1200 × 800
+(`npm run e2e -w @questarc/plugin -- <walk>`, one job per walk;
+`e2e/run.mjs` lists the walks and runs the two sizes of a walk at the
+same time); screenshots are kept as the artifacts
+`real-app-screenshots-<walk>`. A new walk goes into `WALKS` in
+`e2e/run.mjs` and into the list in `.github/workflows/ci.yml`. The same
+locally, all walks one after another:
 
 ```sh
 docker build -t questarc-sp packages/plugin/e2e

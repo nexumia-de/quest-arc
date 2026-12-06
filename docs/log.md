@@ -1,5 +1,9 @@
 # Directory Update Log
 
+## 2026-12-06
+
+- **Update**: CI is faster. The real-app test ran its 15 scripts one after another, 38 minutes in each of the jobs `real-app` and `real-app-newest`; now every walk is its own job (`real-app (<walk>)`, the two sizes of a walk at the same time, `packages/plugin/e2e/run.mjs`), and the required job `real-app` only collects their results, so the ruleset stays as it is. `real-app-newest` runs on pushes to `main`, Dependabot's Dockerfile pull requests and by hand, no longer on every pull request; a newer push to a pull request cancels its running checks; every job has a timeout ([development](development.md)).
+
 ## 2026-12-05
 
 - **Update** (#189): `softprops/action-gh-release` 3.0.4 → 3.0.5 in the release workflow ([dependencies](dependencies.md)). Same inputs and runtime (`node24`); the three asset globs match one file each. With `generate_release_notes: true` a rerun of a release job now replaces the release's text, hand edits included, instead of appending a second block.
