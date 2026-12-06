@@ -1,0 +1,50 @@
+# One walk of the real-app test (packages/plugin/e2e/run.mjs) in Super
+# Productivity's web app built from a Dockerfile: used by the CI jobs
+# real-app and real-app-newest, one matrix job per walk
+# (docs/development.md, in the real app). Dependabot updates its pins
+# (.github/dependabot.yml).
+name: Real-app walk
+description: Runs one real-app walk against Super Productivity from a Dockerfile.
+inputs:
+  walk:
+    description: Name of the walk (a script in packages/plugin/e2e without .mjs).
+    required: true
+  image-dir:
+    description: Folder with the Dockerfile of the Super Productivity to test in.
+    required: true
+  artifact:
+    description: Name of the artifact that keeps the screenshots.
+    required: true
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      with:
+        node-version-file: .nvmrc
+        cache: npm
+    - run: npm ci
+      shell: bash
+    - run: npx playwright install --with-deps chromium
+      shell: bash
+    - run: npm run build
+      shell: bash
+    - name: Start Super Productivity
+      shell: bash
+      env:
+        IMAGE_DIR: ${{ inputs.image-dir }}
+      run: |
+        docker build -t questarc-sp "$IMAGE_DIR"
+        docker run -d -p 8080:80 questarc-sp
+        timeout 60 bash -c 'until curl -sf -o /dev/null http://localhost:8080/; do sleep 2; done'
+    - name: Walk (phone and desktop)
+      shell: bash
+      env:
+        QUESTARC_SP_URL: http://localhost:8080/
+        WALK: ${{ inputs.walk }}
+      run: npm run e2e -w @questarc/plugin -- "$WALK"
+    - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      if: always()
+      with:
+        name: ${{ inputs.artifact }}
+        path: packages/plugin/dist/real-app/
+        if-no-files-found: ignore

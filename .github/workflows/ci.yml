@@ -4,11 +4,12 @@
 # test vectors also run in gjs (QUESTARC_GJS), the runtime Pensum uses.
 # The job speed-aarch64 runs the engine's speed budget (large archive) in Node
 # and in gjs on an arm64 runner and writes the times and the CPU to the job
-# summary (issue #83). The job real-app installs the plugin in Super Productivity's web app at
-# a pinned version (packages/plugin/e2e/Dockerfile) and walks the first
-# stage of a journey in it, at phone and desktop size; real-app-newest does
+# summary (issue #83). The jobs real-app (<walk>) install the plugin in Super Productivity's web app at
+# a pinned version (packages/plugin/e2e/Dockerfile) and walk it, one job
+# per walk, at phone and desktop size; the job real-app is green when all
+# of them passed. real-app-newest does
 # the same in the newest Super Productivity (packages/plugin/e2e/newest,
-# issue #102, not a required check). The job standalone-app
+# issue #102, not a required check; not on ordinary pull requests). The job standalone-app
 # (issue #93, a spike, not a required check) walks the standalone web app
 # in a browser, offline after the first load, and imports its export into
 # the same Super Productivity. The job deploy puts the built app on
@@ -22,6 +23,13 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
+
+# A newer push to a pull request replaces its running checks; runs on
+# main are never cancelled (each one deploys).
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.run_id }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -30,6 +38,7 @@ jobs:
   check:
     name: check
     runs-on: ubuntu-24.04
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -56,6 +65,7 @@ jobs:
   speed-aarch64:
     name: speed-aarch64
     runs-on: ubuntu-24.04-arm
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -81,65 +91,74 @@ jobs:
         env:
           QUESTARC_GJS: gjs
 
+  # One job per walk: together they took 38 minutes in one job. The list
+  # is WALKS in packages/plugin/e2e/run.mjs (test/real-app-walks.test.mjs).
+  real-app-walk:
+    name: real-app (${{ matrix.walk }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        walk: &walks
+          - real-app
+          - real-app-build
+          - real-app-return
+          - real-app-graduation
+          - real-app-moments
+          - real-app-reminder
+          - real-app-panel
+          - real-app-quick
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: ./.github/actions/real-app-walk
+        with:
+          walk: ${{ matrix.walk }}
+          image-dir: packages/plugin/e2e
+          artifact: real-app-screenshots-${{ matrix.walk }}
+
+  # The required check (.github/rulesets/main.json): green when every
+  # walk passed.
   real-app:
     name: real-app
+    needs: real-app-walk
+    if: always()
     runs-on: ubuntu-24.04
+    timeout-minutes: 5
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run build
-      - name: Start Super Productivity at the pinned version
-        run: |
-          docker build -t questarc-sp packages/plugin/e2e
-          docker run -d -p 8080:80 questarc-sp
-          timeout 60 bash -c 'until curl -sf -o /dev/null http://localhost:8080/; do sleep 2; done'
-      - name: Install, start a journey, complete the task (phone and desktop)
-        run: npm run e2e -w @questarc/plugin
+      - name: Every walk passed
         env:
-          QUESTARC_SP_URL: http://localhost:8080/
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: real-app-screenshots
-          path: packages/plugin/dist/real-app/
-          if-no-files-found: ignore
+          RESULT: ${{ needs.real-app-walk.result }}
+        run: |
+          echo "real-app walks: $RESULT"
+          [ "$RESULT" = success ]
 
+  # The newest Super Productivity matters when it or main changes: on
+  # pushes to main, on Dependabot's pull requests for its Dockerfile and
+  # when started by hand; other pull requests skip it.
   real-app-newest:
-    name: real-app-newest
+    name: real-app-newest (${{ matrix.walk }})
+    if: >-
+      github.event_name != 'pull_request' ||
+      startsWith(github.head_ref, 'dependabot/docker/')
     runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        walk: *walks
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: ./.github/actions/real-app-walk
         with:
-          node-version-file: .nvmrc
-          cache: npm
-      - run: npm ci
-      - run: npx playwright install --with-deps chromium
-      - run: npm run build
-      - name: Start the newest Super Productivity
-        run: |
-          docker build -t questarc-sp-newest packages/plugin/e2e/newest
-          docker run -d -p 8080:80 questarc-sp-newest
-          timeout 60 bash -c 'until curl -sf -o /dev/null http://localhost:8080/; do sleep 2; done'
-      - name: Install, start a journey, complete the task (phone and desktop)
-        run: npm run e2e -w @questarc/plugin
-        env:
-          QUESTARC_SP_URL: http://localhost:8080/
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: real-app-newest-screenshots
-          path: packages/plugin/dist/real-app/
-          if-no-files-found: ignore
+          walk: ${{ matrix.walk }}
+          image-dir: packages/plugin/e2e/newest
+          artifact: real-app-newest-screenshots-${{ matrix.walk }}
 
   standalone-app:
     name: standalone-app
     runs-on: ubuntu-24.04
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
