@@ -2,7 +2,7 @@
 
 ## 2026-12-06
 
-- **Update**: CI is faster. The real-app test ran its 15 scripts one after another, 38 minutes in each of the jobs `real-app` and `real-app-newest`; now every walk is its own job (`real-app (<walk>)`, the two sizes of a walk at the same time, `packages/plugin/e2e/run.mjs`), and the required job `real-app` only collects their results, so the ruleset stays as it is. `real-app-newest` runs on pushes to `main`, Dependabot's Dockerfile pull requests and by hand, no longer on every pull request; a newer push to a pull request cancels its running checks; every job has a timeout ([development](development.md)).
+- **Update**: CI is faster. The real-app test ran its 15 scripts one after another, 38 minutes in each of the jobs `real-app` and `real-app-newest`; now every walk is its own job (`real-app (<walk>)`, the two sizes of a walk at the same time, `packages/plugin/e2e/run.mjs`), and the required job `real-app` only collects their results, so the ruleset stays as it is. `real-app-newest` runs on pushes to `main`, Dependabot's Dockerfile pull requests and by hand, no longer on every pull request; a newer push to a pull request cancels its running checks; every job has a timeout ([development](development.md)). Review: Dependabot now also scans `.github/actions/*` (with `directory: /` it would never update the pins in the composite action); `test/real-app-walks.test.mjs` fails when the scripts in `e2e/`, `WALKS` in `run.mjs` and the CI matrix differ, so a new walk cannot silently miss CI; `run.mjs` prints each line as it comes with the size in front, so a walk that hangs until the job's timeout still shows how far it got ([dependencies](dependencies.md)).
 
 ## 2026-12-05
 

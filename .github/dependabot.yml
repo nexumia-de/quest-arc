@@ -24,8 +24,10 @@ updates:
     directory: /tools/wrangler
     schedule:
       interval: weekly
+  # The workflows and the composite actions they use; '/' alone covers
+  # only .github/workflows.
   - package-ecosystem: github-actions
-    directory: /
+    directories: ['/', '/.github/actions/*']
     schedule:
       interval: weekly
     groups:

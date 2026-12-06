@@ -260,9 +260,11 @@ updated by Dependabot) and runs each walk at 360 × 720 and 1200 × 800
 (`npm run e2e -w @questarc/plugin -- <walk>`, one job per walk;
 `e2e/run.mjs` lists the walks and runs the two sizes of a walk at the
 same time); screenshots are kept as the artifacts
-`real-app-screenshots-<walk>`. A new walk goes into `WALKS` in
-`e2e/run.mjs` and into the list in `.github/workflows/ci.yml`. The same
-locally, all walks one after another:
+`real-app-screenshots-<walk>`. Each line of a walk's output starts with
+its size and is printed as it comes. A new walk goes into `WALKS` in
+`e2e/run.mjs` and into the list in `.github/workflows/ci.yml`;
+`test/real-app-walks.test.mjs` fails when a script in `e2e/`, `WALKS` and
+that list differ. The same locally, all walks one after another:
 
 ```sh
 docker build -t questarc-sp packages/plugin/e2e

@@ -91,8 +91,8 @@ jobs:
         env:
           QUESTARC_GJS: gjs
 
-  # One job per walk: together they took 38 minutes in one job. Keep the
-  # list the same as WALKS in packages/plugin/e2e/run.mjs.
+  # One job per walk: together they took 38 minutes in one job. The list
+  # is WALKS in packages/plugin/e2e/run.mjs (test/real-app-walks.test.mjs).
   real-app-walk:
     name: real-app (${{ matrix.walk }})
     runs-on: ubuntu-24.04

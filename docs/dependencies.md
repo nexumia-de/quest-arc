@@ -81,5 +81,7 @@ Node 22.23.4 (`.nvmrc`) for development and CI. GitHub Actions:
 (MIT, read from their licence files) and `cloudflare/wrangler-action`
 v4.1.3 (MIT OR Apache-2.0, its `LICENSE-MIT` and `LICENSE-APACHE`) for
 the standalone app's [PWA release](pwa-release.md), each pinned to its
-commit SHA. Dependabot also updates the Docker image of the real-app
-test and `tools/wrangler`.
+commit SHA, in the workflows and in the composite action
+`.github/actions/real-app-walk` (Dependabot scans both folders).
+Dependabot also updates the Docker image of the real-app test and
+`tools/wrangler`.
