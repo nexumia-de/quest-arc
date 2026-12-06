@@ -2,6 +2,7 @@
 
 ## 2026-12-05
 
+- **Fix** (#188): in the quick form a first or last step that was typed but not yet left was lost when the view redrew in between: a host hook makes plugin.js evaluate again, every evaluation raises the revision, and the redraw built the number field again from the draft, which took the number only on `change`. `real-app-quick.mjs` failed intermittently on "Step 2" in the jobs `real-app-newest` (Super Productivity 20.1.0 and 20.2.0) for this reason. A number field now puts every valid number into the draft as it is typed and redraws when it is left (`amount` in `packages/ui/src/ui/screens/quick-fields.ts`); the proposed steps are the same. Checked in the real app by forcing a redraw between typing and leaving the field. No rule changes ([behaviour](behaviour.md), screen 2a).
 - **Update** (#190): wrangler 4.169.1 in `tools/wrangler` ([dependencies](dependencies.md)); the table had stayed at 4.158.0 through the earlier bumps. Its lockfile now holds 133 packages, among them BSD-2-Clause and BSD-3-Clause ones; `wrangler deploy --dry-run` reads the same 12 files of `dist/app` as 4.167.0.
 
 ## 2026-11-30
