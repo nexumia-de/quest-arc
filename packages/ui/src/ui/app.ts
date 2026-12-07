@@ -2,6 +2,7 @@ import type { State } from '../shared/protocol';
 import { addJourneyTexts, language, t } from '../shared/texts';
 import type { Client } from './client';
 import { h, icon, ICONS } from './dom';
+import { rememberFocus, restoreFocus } from './keep-focus';
 import type { Context, MenuItem, Route, Screen } from './screen';
 import { screenFor } from './screens';
 import type { ViewHost } from './view-host';
@@ -174,8 +175,10 @@ export const createApp = (root: HTMLElement, client: Client, host: ViewHost) => 
     if (!current) return;
     const screen = screenFor(current.route, ctx);
     // A redraw keeps the scroll positions of the page and of inner
-    // scrolling parts (marked with data-scroll-key); navigation resets them.
+    // scrolling parts (marked with data-scroll-key) and the field with the
+    // keyboard focus and its caret (#193); navigation resets them.
     const kept = new Map<string, number>();
+    const focus = navigated ? undefined : rememberFocus(root);
     if (!navigated) {
       for (const el of root.querySelectorAll<HTMLElement>('.qa-main, [data-scroll-key]')) {
         kept.set(el.dataset.scrollKey ?? 'main', el.scrollTop);
@@ -197,6 +200,7 @@ export const createApp = (root: HTMLElement, client: Client, host: ViewHost) => 
     for (const el of root.querySelectorAll<HTMLElement>('.qa-main, [data-scroll-key]')) {
       el.scrollTop = kept.get(el.dataset.scrollKey ?? 'main') ?? 0;
     }
+    restoreFocus(root, focus);
     if (navigated) screen.onShow?.();
   };
 
