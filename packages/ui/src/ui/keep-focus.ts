@@ -4,13 +4,19 @@
  * one's place in the view (from the root down, the tag and its position
  * among siblings of that tag) finds the new one, which gets the focus and
  * the caret back. Counting per tag keeps the place when an element of
- * another kind comes or goes in front of it, such as the error bar.
+ * another kind comes or goes in front of it, such as the error bar. A
+ * button must also keep its text, so a list that changed under it (a
+ * task added or removed above) does not hand the focus to another row.
  */
 export interface KeptFocus {
   readonly path: readonly string[];
   readonly id: string;
   readonly type: string | null;
   readonly name: string | null;
+  /** The text of a control other than a field (a button's label). */
+  readonly label: string | null;
+  /** What a number field showed: the draft keeps only whole numbers. */
+  readonly value?: string;
   readonly selection?: {
     readonly start: number;
     readonly end: number;
@@ -19,6 +25,12 @@ export interface KeptFocus {
 }
 
 type TextField = HTMLInputElement | HTMLTextAreaElement;
+
+const FIELDS = new Set(['INPUT', 'TEXTAREA', 'SELECT']);
+const labelOf = (el: Element): string | null =>
+  FIELDS.has(el.tagName) ? null : (el.getAttribute('aria-label') ?? el.textContent ?? '');
+const isNumber = (el: Element): el is HTMLInputElement =>
+  el.tagName === 'INPUT' && el.getAttribute('type') === 'number';
 
 const step = (el: Element): string => {
   const same = el.parentElement
@@ -53,6 +65,8 @@ export const rememberFocus = (root: HTMLElement): KeptFocus | undefined => {
     id: el.id,
     type: el.getAttribute('type'),
     name: el.getAttribute('name'),
+    label: labelOf(el),
+    ...(isNumber(el) ? { value: el.value } : {}),
     ...(selection ? { selection } : {}),
   };
 };
@@ -84,6 +98,7 @@ export const restoreFocus = (root: HTMLElement, kept: KeptFocus | undefined): vo
     el === root.ownerDocument.activeElement ||
     el.getAttribute('type') !== kept.type ||
     el.getAttribute('name') !== kept.name ||
+    labelOf(el) !== kept.label ||
     typeof (el as HTMLElement).focus !== 'function'
   )
     return;
@@ -91,12 +106,13 @@ export const restoreFocus = (root: HTMLElement, kept: KeptFocus | undefined): vo
   const { selection } = kept;
   if (!selection) {
     // A number field hides its caret; setting the value again puts it at
-    // the end, where the user types, instead of the start.
-    if (el.tagName === 'INPUT' && kept.type === 'number') {
-      const field = el as HTMLInputElement;
-      const { value } = field;
-      field.value = '';
-      field.value = value;
+    // the end, where the user types, instead of the start. It is what the
+    // field showed: an emptied or unfinished number never reached the
+    // draft, and the new field must not bring the old one back under the
+    // user's keys.
+    if (isNumber(el) && kept.value !== undefined) {
+      el.value = '';
+      el.value = kept.value;
     }
     return;
   }

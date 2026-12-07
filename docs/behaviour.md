@@ -25,7 +25,10 @@ the journey is in [journey design](journey-design.md).
 - A redraw of the open screen (new data from the host, a message, the
   menu) keeps the scroll positions and the keyboard: the field or button
   that had the focus has it again, a text field with its caret, a number
-  field with the caret at the end.
+  field with what it showed and the caret at the end. A button gets it
+  back only with the same text, so a list that changed under it does not
+  hand the focus to another row; a new screen (also one the host opens)
+  focuses nothing.
 - **The plan sentence** is one whole sentence per form in
   `content/i18n` (`ui.plan.sentence`, `-place`, `-pair`, `-place-pair`),
   filled with the stage's anchor, action and place and, for a stage of a

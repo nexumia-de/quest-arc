@@ -167,6 +167,8 @@ export const createApp = (root: HTMLElement, client: Client, host: ViewHost) => 
       e.detail ? h('p', { class: 'qa-callout-detail qa-muted' }, e.detail) : null,
     );
 
+  /** The stack entry on screen, whose focused field a redraw keeps. */
+  let drawn: (typeof stack)[number] | undefined;
   const render = (navigated: boolean): void => {
     if (!state) return;
     if (stack.length === 0) stack = [entry(firstRoute(state))];
@@ -178,7 +180,10 @@ export const createApp = (root: HTMLElement, client: Client, host: ViewHost) => 
     // scrolling parts (marked with data-scroll-key) and the field with the
     // keyboard focus and its caret (#193); navigation resets them.
     const kept = new Map<string, number>();
-    const focus = navigated ? undefined : rememberFocus(root);
+    // Only on the same screen: update() also swaps the stack (settings,
+    // a message's Show, arrived records) and draws that as a redraw.
+    const focus = navigated || current !== drawn ? undefined : rememberFocus(root);
+    drawn = current;
     if (!navigated) {
       for (const el of root.querySelectorAll<HTMLElement>('.qa-main, [data-scroll-key]')) {
         kept.set(el.dataset.scrollKey ?? 'main', el.scrollTop);

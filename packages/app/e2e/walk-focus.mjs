@@ -86,6 +86,20 @@ try {
   await page.keyboard.type('0');
   const amount = await first.inputValue();
   expect(amount === '50', `the next key lands in the first step: "${amount}"`);
+
+  // An emptied number field stays empty: the draft still holds 50, which
+  // must not come back under the user's keys.
+  await page.keyboard.press('Backspace');
+  await page.keyboard.press('Backspace');
+  await redraw('input[type=number]');
+  const emptied = await focused();
+  expect(
+    emptied.tag === 'INPUT' && emptied.type === 'number' && emptied.value === '',
+    `after the redraw the emptied first step stays empty and focused: ${JSON.stringify(emptied)}`,
+  );
+  await page.keyboard.type('7');
+  const retyped = await first.inputValue();
+  expect(retyped === '7', `the next key starts a new number: "${retyped}"`);
   await page.screenshot({ path: join(OUT, `${width}-focus.png`) });
 } catch (error) {
   await page.screenshot({ path: join(OUT, `${width}-focus-failed.png`) }).catch(() => {});
