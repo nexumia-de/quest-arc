@@ -1,35 +1,69 @@
 # Publishes a release for a tag v<version>: runs all checks, builds the
 # plugin ZIP and the engine archive for Pensum and attaches both with
-# their SHA-256 to a GitHub release. The tag must match the version in
-# packages/plugin/src/manifest.json.
+# their SHA-256 to a GitHub release. The tag sets the version: when
+# packages/plugin/src/manifest.json says another one (a release made on
+# the release page from a main without the version pull request, #192),
+# the build takes the tag's version and the run shows a warning.
+# Started by hand with a tag, it builds that tag again and attaches the
+# files to its existing release, without touching the release's text.
 name: Release
 
 on:
   push:
     tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to build and attach the files to (v<version>)
+        required: true
 
 permissions:
   contents: write
+
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
   release:
     name: release
     runs-on: ubuntu-24.04
     steps:
+      - name: Tag is a release version
+        run: |
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "::error::$TAG is not v<major>.<minor>.<patch>"; exit 1; }
+      - name: Started by hand only for an existing release
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json tagName > /dev/null
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: refs/tags/${{ env.TAG }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version-file: .nvmrc
           cache: npm
-      - name: Tag matches the manifest version
+      - name: Version from the tag
         run: |
-          version=$(node -p "require('./packages/plugin/src/manifest.json').version")
-          test "v$version" = "$GITHUB_REF_NAME" || { echo "Tag $GITHUB_REF_NAME does not match manifest version $version"; exit 1; }
+          version="${TAG#v}"
+          node -e '
+            const fs = require("fs");
+            const file = "packages/plugin/src/manifest.json";
+            const text = fs.readFileSync(file, "utf8");
+            const old = JSON.parse(text).version;
+            const version = process.argv[1];
+            if (old !== version) {
+              console.log(`::warning::manifest.json says ${old}; the release is built as ${version} (${process.env.TAG}).`);
+              fs.writeFileSync(file, text.replace(`"version": "${old}"`, `"version": "${version}"`));
+            }
+            if (JSON.parse(fs.readFileSync(file, "utf8")).version !== version) process.exit(1);
+          ' "$version"
+          grep -qxF "## $version" CHANGELOG.md || echo "::warning::CHANGELOG.md has no section ## $version."
       - run: npm ci
       - run: npm run check
       - name: Engine archive for Pensum
         run: |
-          version="${GITHUB_REF_NAME#v}"
+          version="${TAG#v}"
           dir="questarc-engine-$version"
           mkdir -p "$dir"
           cp packages/engine/dist/engine.mjs packages/engine/dist/engine-cli.mjs LICENSE "$dir/"
@@ -44,5 +78,6 @@ jobs:
             packages/plugin/dist/questarc-*.zip
             packages/plugin/dist/questarc-engine-*.tar.gz
             packages/plugin/dist/SHA256SUMS
-          generate_release_notes: true
-          prerelease: ${{ contains(github.ref_name, '-') }}
+          tag_name: ${{ env.TAG }}
+          generate_release_notes: ${{ github.event_name == 'push' }}
+          prerelease: ${{ contains(env.TAG, '-') }}

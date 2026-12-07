@@ -56,13 +56,24 @@ journey checker ([story format](story-format.md#the-journey-checker)).
   `standalone-app` (not required) walks the spike of the standalone app
   and imports its export into the same Super Productivity
   ([standalone app](#standalone-app-spike)).
-- `.github/workflows/release.yml` runs on tags `v<version>`: the tag must
-  match `packages/plugin/src/manifest.json`; it runs the checks and
-  attaches the ZIP and `SHA256SUMS` to a GitHub release (a tag with `-`
-  makes a pre-release). Only the owner pushes tags: merge the pull request
-  that sets the version and adds its `CHANGELOG.md` section, then tag the
-  merge commit on `main` (`git tag v3.0.0 && git push origin v3.0.0`).
-  The README's install steps link to the latest release.
+- `.github/workflows/release.yml` runs on tags `v<version>`: it runs the
+  checks and attaches the ZIP, the engine archive for Pensum
+  (`questarc-engine-<version>.tar.gz`) and `SHA256SUMS` to the GitHub
+  release (a tag with `-` makes a pre-release). The tag sets the version:
+  when `packages/plugin/src/manifest.json` says another one, the build
+  writes the tag's version into it and the run shows a warning, also
+  when `CHANGELOG.md` has no section for it. It used to stop there
+  without building anything, so v4.4.0 and v4.5.1, made on the release
+  page from a `main` that still said 4.5.0, got no files (#192). Only
+  the owner makes tags: merge the pull request that sets the version and
+  adds its `CHANGELOG.md` section, then tag the merge commit on `main`
+  (`git tag v3.0.0 && git push origin v3.0.0`) or publish a release for
+  it on the release page. To build the files of an existing release
+  again (a failed run; rerunning that run would use the old workflow),
+  start the workflow by hand with its tag; it checks out the tag and
+  attaches the files without changing the release's text:
+  `gh workflow run release.yml -f tag=v4.5.1`. The README's install
+  steps link to the latest release.
 - Dependabot opens weekly pull requests for npm packages and GitHub
   Actions; actions are pinned to a commit SHA with the release as a
   comment.
