@@ -68,10 +68,12 @@ journey checker ([story format](story-format.md#the-journey-checker)).
   the owner makes tags: merge the pull request that sets the version and
   adds its `CHANGELOG.md` section, then tag the merge commit on `main`
   (`git tag v3.0.0 && git push origin v3.0.0`) or publish a release for
-  it on the release page. To build the files of an existing release
-  again (a failed run; rerunning that run would use the old workflow),
-  start the workflow by hand with its tag; it checks out the tag and
-  attaches the files without changing the release's text:
+  it on the release page. A release that already exists keeps its text;
+  only a release the workflow creates for a pushed tag gets generated
+  notes. To build the files of a published release again (a failed run;
+  rerunning that run would use the old workflow), start the workflow by
+  hand with its tag; it checks out the tag and attaches the files, and
+  refuses a tag without a release or with a draft:
   `gh workflow run release.yml -f tag=v4.5.1`. The README's install
   steps link to the latest release.
 - Dependabot opens weekly pull requests for npm packages and GitHub

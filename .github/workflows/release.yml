@@ -4,8 +4,10 @@
 # packages/plugin/src/manifest.json says another one (a release made on
 # the release page from a main without the version pull request, #192),
 # the build takes the tag's version and the run shows a warning.
-# Started by hand with a tag, it builds that tag again and attaches the
-# files to its existing release, without touching the release's text.
+# A release that already exists (published on the release page, or
+# started by hand with the tag of a published release to build its files
+# again) keeps its text; only a release the workflow creates for a pushed
+# tag gets generated notes.
 name: Release
 
 on:
@@ -31,11 +33,21 @@ jobs:
       - name: Tag is a release version
         run: |
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]] || { echo "::error::$TAG is not v<major>.<minor>.<patch>"; exit 1; }
-      - name: Started by hand only for an existing release
-        if: github.event_name == 'workflow_dispatch'
+      - name: Existing release of the tag
+        id: release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json tagName > /dev/null
+        run: |
+          if draft=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft); then
+            echo "exists=true" >> "$GITHUB_OUTPUT"
+          else
+            draft=
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+          fi
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "$draft" != false ]; then
+            echo "::error::$TAG has no published release; started by hand, the workflow only attaches files to one."
+            exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: refs/tags/${{ env.TAG }}
@@ -79,5 +91,5 @@ jobs:
             packages/plugin/dist/questarc-engine-*.tar.gz
             packages/plugin/dist/SHA256SUMS
           tag_name: ${{ env.TAG }}
-          generate_release_notes: ${{ github.event_name == 'push' }}
+          generate_release_notes: ${{ steps.release.outputs.exists != 'true' }}
           prerelease: ${{ contains(env.TAG, '-') }}
