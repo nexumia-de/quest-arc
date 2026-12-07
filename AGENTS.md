@@ -70,6 +70,8 @@ generic motivational quotes; no promised number of days.
 
 ## Releases
 
-A tag `v<version>` matching `packages/plugin/src/manifest.json` runs the
-release workflow (plugin ZIP and checksum on a GitHub release). The
-owner tags releases; agents do not.
+A tag `v<version>` runs the release workflow (plugin ZIP, engine
+archive and checksums on a GitHub release); the tag's version wins over
+`packages/plugin/src/manifest.json`. The owner tags releases; agents do
+not, but may start the workflow by hand with an existing release's tag
+to attach missing files ([development](docs/development.md#ci-and-releases)).
