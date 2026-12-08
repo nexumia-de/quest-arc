@@ -48,6 +48,13 @@ const english = {
   'habit.leave-out.done': '{day} is left out.',
   'habit.left-out': 'Left out: {day}',
   'habit.take-back': 'Take Back',
+  'habit.stop.title': 'Stop',
+  'habit.stop.text': 'No new tasks are made. What you did stays counted.',
+  'habit.stop': 'Stop This Habit',
+  'habit.stop.journey':
+    'A journey grows this step. To stop it, end the journey: it then offers to stop the task too.',
+  'habit.stopped': 'Stopped. No new tasks are made, and what you did stays counted.',
+  'habit.stop.done': 'Stopped.',
   'data.title': 'Data',
   'data.text':
     'Your habits and your journey are kept on this device, in the format of Super Productivity’s backups. A backup file can be imported there, and one from there here.',
@@ -123,6 +130,14 @@ const german: Readonly<Record<Key, string>> = {
   'habit.leave-out.done': '{day} ist ausgelassen.',
   'habit.left-out': 'Ausgelassen: {day}',
   'habit.take-back': 'Zurücknehmen',
+  'habit.stop.title': 'Beenden',
+  'habit.stop.text': 'Es entstehen keine neuen Aufgaben. Was du getan hast, zählt weiter.',
+  'habit.stop': 'Diese Gewohnheit beenden',
+  'habit.stop.journey':
+    'An diesem Schritt wächst eine Reise. Um ihn zu beenden, beende die Reise: Sie bietet dann an, auch die Aufgabe zu beenden.',
+  'habit.stopped':
+    'Beendet. Es entstehen keine neuen Aufgaben, und was du getan hast, zählt weiter.',
+  'habit.stop.done': 'Beendet.',
   'data.title': 'Daten',
   'data.text':
     'Deine Gewohnheiten und deine Reise liegen auf diesem Gerät, im Format der Backups von Super Productivity. Eine Backup-Datei lässt sich dort importieren, und eine von dort hier.',

@@ -15,11 +15,12 @@ import {
   setSchedule,
   takeBack,
 } from '../store/habit-actions';
+import { isStopped, stopHabit, undoStop } from '../store/stop-habit';
 import type { Store } from '../store/store';
 import { at } from '../texts';
 import { dayInWords } from './day-words';
 import { renderHabit } from './habit';
-import { boundConfigs, type Game } from './today-moments';
+import { boundConfigs, growingConfigs, type Game } from './today-moments';
 
 /**
  * The habit's page on Today (#166): which habit is open, the schedule
@@ -64,12 +65,20 @@ export const createHabitPage = (options: HabitPageOptions): HabitPage => {
     options.root.querySelector<HTMLElement>('[role=checkbox], .app-resting')?.focus();
   };
 
+  const tasksNow = () =>
+    Object.values(store.data.task.entities).filter((task) => task !== undefined);
+
+  /** Whether a journey grows this habit now: then ending the journey stops it (#195). */
+  const grownByJourney = (cfgId: string): boolean => {
+    const game = options.game();
+    return !!game && growingConfigs(game, tasksNow()).has(cfgId);
+  };
+
   /** The plan sentence of the journey's step that uses this habit, in the user's words. */
   const planOf = (cfgId: string): string | undefined => {
     const game = options.game();
     if (!game) return undefined;
-    const tasks = Object.values(store.data.task.entities).filter((task) => task !== undefined);
-    const bound = boundConfigs(game, tasks).get(cfgId);
+    const bound = boundConfigs(game, tasksNow()).get(cfgId);
     const stage = bound && findStage(game.journeys, bound.run.journeyId, bound.stageId);
     const station = bound?.run.stations.find((each) => each.stageId === bound.stageId);
     return stage ? planSentence(stage, station?.pair, bound?.run.anchor) : undefined;
@@ -136,6 +145,23 @@ export const createHabitPage = (options: HabitPageOptions): HabitPage => {
           ),
         leftOut: leftOut(cfg, today()),
         takeBack: (day) => void change((data) => takeBack(data, cfgId, day, today())),
+        stopping: isStopped(cfg, today())
+          ? 'stopped'
+          : grownByJourney(cfgId)
+            ? 'journey'
+            : 'offered',
+        stop: () => {
+          const day = today();
+          const before = cfg.repeatUntilDay ?? undefined;
+          void change((data) => stopHabit(data, cfgId, day)).then(() => {
+            // The button is gone: the keyboard goes to the way back.
+            options.root.querySelector<HTMLElement>('#app-habit-back')?.focus();
+            message(at('habit.stop.done'), {
+              label: at('data.undo'),
+              run: () => void change((data) => undoStop(data, cfgId, day, before)),
+            });
+          });
+        },
         back: close,
       });
       return true;

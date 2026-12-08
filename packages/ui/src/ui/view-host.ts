@@ -22,6 +22,13 @@ export interface ViewHost {
     title: string;
     schedule: Schedule;
   }): Promise<{ taskId: string; repeatCfgId: string }>;
+  /**
+   * Ends a habit's repeat with today, as the user asked (#195): no task is
+   * made after today, and every task stays as it is. Resolves to its
+   * undo. Only a host that keeps the tasks itself offers it (design rule
+   * 24); in Super Productivity the user ends a repeat there.
+   */
+  stopHabit?(repeatCfgId: string): Promise<() => Promise<void>>;
   /** Saves a text file for the user (a journey's export, #40); without it, no export is offered. */
   saveFile?(name: string, text: string): Promise<void>;
 }

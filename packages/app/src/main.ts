@@ -27,6 +27,7 @@ import { createShell } from './shell';
 import { BackupError, parseBackup, toBackup } from './store/backup';
 import { freshDataset, type Dataset } from './store/dataset';
 import { isHabit, isWontDo, wontDo } from './store/habit-actions';
+import { isStopped } from './store/stop-habit';
 import { setDone, todaysTasks } from './store/habits';
 import { indexedDbPersistence } from './store/idb';
 import { keepDataOnce } from './store/persist';
@@ -168,7 +169,10 @@ const start = async (root: HTMLElement): Promise<void> => {
   const drawToday = (): void => {
     if (habitPage.draw()) return;
     const tasks = todaysTasks(store.data, today());
-    const habits = Object.values(store.data.taskRepeatCfg.entities).filter(isHabit);
+    // A stopped habit (#195) is not listed: it makes no more tasks.
+    const habits = Object.values(store.data.taskRepeatCfg.entities).filter(
+      (cfg) => isHabit(cfg) && !isStopped(cfg, today()),
+    );
     renderToday(shell.views.today, {
       today: today(),
       moments: todayMoments(tasks, known, allTasks()),

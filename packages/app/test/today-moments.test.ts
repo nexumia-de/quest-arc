@@ -6,7 +6,7 @@ import '@questarc/ui/shared/languages';
 import { describe, expect, it } from 'vitest';
 
 import { createHost } from '../src/host';
-import { todayMoments } from '../src/screens/today-moments';
+import { growingConfigs, todayMoments } from '../src/screens/today-moments';
 import { freshDataset, type StoredTask } from '../src/store/dataset';
 import { todaysTasks } from '../src/store/habits';
 import { memory, openStore } from '../src/store/store';
@@ -132,6 +132,28 @@ describe('Today by moments', () => {
       ),
     );
     expect(titles(moments)).toEqual([[undefined, '*t']]);
+  });
+
+  it('names the habits a journey grows: the current stage of the active and the paused ones', () => {
+    const second = journey.stages[1]?.id ?? '';
+    const grown = growingConfigs(
+      game(
+        {
+          active: run('r1', 'a1', { position: { stage: 1, progress: 0 } }),
+          paused: [run('r3', 'a3')],
+          finished: [run('r2', 'a2')],
+        },
+        {
+          [`binding:r1:${stage.id}`]: { taskId: 'earlier', repeatCfgId: 'c0' },
+          [`binding:r1:${second}`]: { taskId: 'now' },
+          [`binding:r3:${stage.id}`]: { taskId: 'p', repeatCfgId: 'c3' },
+          [`binding:r2:${stage.id}`]: { taskId: 'f', repeatCfgId: 'c2' },
+        },
+      ),
+      // A binding without a config: the bound task's own.
+      [task('now', 'c1')],
+    );
+    expect([...grown].sort()).toEqual(['c1', 'c3']);
   });
 
   it('is a plain list until the game is known, and nothing when nothing is due', () => {

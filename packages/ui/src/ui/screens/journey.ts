@@ -2,6 +2,7 @@ import { endJourney, pauseJourney, resumeJourney } from '@questarc/engine';
 import { t } from '../../shared/texts';
 import { banners } from '../banners';
 import { h } from '../dom';
+import { endedDraft } from '../ended-banner';
 import { habitBanners } from '../habit-banners';
 import { art } from '../art-store';
 import { buildState } from '../journey/build';
@@ -78,12 +79,12 @@ export const journeyScreen = (ctx: Context): Screen => {
     {
       // Undo, not confirm: ending is one record, withdrawn by Undo.
       label: t('ui.menu.end'),
-      onSelect: () => {
-        const title = t(journey.title);
-        void ctx
-          .write(endJourney(run.runId, today))
-          .then(() => ctx.reset({ name: 'home' }, { ended: { runId: run.runId, title } }));
-      },
+      onSelect: () =>
+        void (async () => {
+          const ended = await endedDraft(ctx, run.runId, station?.stageId, t(journey.title));
+          await ctx.write(endJourney(run.runId, today));
+          ctx.reset({ name: 'home' }, { ended });
+        })(),
     },
     ...(place.things[0]?.runId === run.runId
       ? [{ label: t('ui.build.title'), onSelect: () => ctx.go({ name: 'build' }) }]

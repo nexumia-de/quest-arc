@@ -20,9 +20,10 @@ import {
 } from '../src/store/habit-actions';
 import { createHabit, setDone, todaysTasks } from '../src/store/habits';
 import { createInstances, localNoon } from '../src/store/instances';
+import { isStopped, stopHabit, undoStop } from '../src/store/stop-habit';
 import { memory, openStore } from '../src/store/store';
 
-// What the user can do to a habit (#166). Every write is checked to
+// What the user can do to a habit (#166, stopping it #195). Every write is checked to
 // leave a dataset that is still a backup Super Productivity takes: it
 // survives the file unchanged, has no null or undefined field, and keeps
 // the lists Super Productivity repairs when they are wrong. The import
@@ -329,6 +330,61 @@ describe('changing the schedule', () => {
   });
 });
 
+describe('stopping a habit', () => {
+  it('ends the repeat with today and writes nothing else', () => {
+    const before = habit();
+    const data = stopHabit(before, 'c', MONDAY);
+    expect(cfgOf(data)).toEqual({ ...cfgOf(before), repeatUntilDay: MONDAY });
+    expect(data.task).toBe(before.task);
+    expect(isStopped(cfgOf(data), MONDAY)).toBe(true);
+    importable(data, MONDAY, before);
+  });
+
+  it('makes no task after today; the open one and the done ones stay as they are', () => {
+    const done = setDone(habit(), TASK, true, NOW);
+    const stopped = stopHabit(done, 'c', MONDAY);
+    const later = createInstances(stopped, WEDNESDAY);
+    expect(later.task.ids).toEqual([TASK]);
+    expect(taskOf(later)).toEqual(taskOf(done));
+    importable(later, WEDNESDAY, done);
+  });
+
+  it('takes an open task of an earlier day off Today once the habit has ended', () => {
+    const stopped = stopHabit(habit(), 'c', MONDAY);
+    expect(todaysTasks(stopped, MONDAY).map((task) => task.id)).toEqual([TASK]);
+    expect(todaysTasks(createInstances(stopped, TUESDAY), TUESDAY)).toEqual([]);
+    expect(taskOf(stopped).isDone).toBe(false);
+    // A habit that goes on keeps its open task of yesterday on Today.
+    expect(todaysTasks(habit(), TUESDAY).map((task) => task.id)).toEqual([TASK]);
+  });
+
+  it('keeps an earlier end date and leaves a stopped habit alone', () => {
+    const ended = stopHabit(habit(), 'c', MONDAY);
+    expect(stopHabit(ended, 'c', TUESDAY)).toBe(ended);
+    expect(stopHabit(ended, 'nope', MONDAY)).toBe(ended);
+  });
+
+  it('is undone: the end date goes, or the later one it had comes back', () => {
+    const before = habit();
+    const undone = undoStop(stopHabit(before, 'c', MONDAY), 'c', MONDAY, undefined);
+    expect(cfgOf(undone)).toEqual(cfgOf(before));
+    expect('repeatUntilDay' in cfgOf(undone)).toBe(false);
+    importable(undone, MONDAY, before);
+    const until = {
+      ...before,
+      taskRepeatCfg: {
+        ...before.taskRepeatCfg,
+        entities: { c: { ...cfgOf(before), repeatUntilDay: '2026-04-01' } },
+      },
+    };
+    const back = undoStop(stopHabit(until, 'c', MONDAY), 'c', MONDAY, '2026-04-01');
+    expect(cfgOf(back).repeatUntilDay).toBe('2026-04-01');
+    // Only the stop of that day is undone.
+    const other = stopHabit(before, 'c', TUESDAY);
+    expect(undoStop(other, 'c', MONDAY, undefined)).toBe(other);
+  });
+});
+
 describe('the journey after these changes', () => {
   const journey = builtInJourneys.find((j) => j.id === 'gentle-morning');
   const stage = journey?.stages[0];
@@ -372,7 +428,14 @@ describe('the journey after these changes', () => {
       host.emit('dataChanged');
       return brain.state();
     };
-    return { store, change, taskId: made?.taskId ?? '', cfgId: made?.repeatCfgId ?? '', brain };
+    return {
+      store,
+      change,
+      taskId: made?.taskId ?? '',
+      cfgId: made?.repeatCfgId ?? '',
+      brain,
+      host,
+    };
   };
 
   it('counts nothing for won’t do, and the day is open, not blamed', async () => {
@@ -407,6 +470,26 @@ describe('the journey after these changes', () => {
     const days = state.view.active?.stations[0]?.lastDays?.map((d) => d.day) ?? [];
     expect(days).toContain(WEDNESDAY);
     expect(days).not.toContain(TUESDAY);
+    brain.stop();
+  });
+
+  it('keeps what was done after a stop and counts no day after it', async () => {
+    const { change, cfgId, taskId, brain } = await setup();
+    await change((data) => setDone(data, taskId, true, NOW));
+    await change((data) => stopHabit(data, cfgId, MONDAY));
+    const state = await change((data) => createInstances(data, '2026-03-06'), '2026-03-06');
+    const station = state.view.active?.stations[0];
+    expect(station?.completions).toBe(1);
+    expect(station?.lastDays?.map((d) => d.day)).toEqual([MONDAY]);
+    brain.stop();
+  });
+
+  it('stops a habit through the host, and undoes it', async () => {
+    const { store, cfgId, brain, host } = await setup();
+    const undo = await host.view.stopHabit?.(cfgId);
+    expect(store.data.taskRepeatCfg.entities[cfgId]?.repeatUntilDay).toBe(MONDAY);
+    await undo?.();
+    expect(store.data.taskRepeatCfg.entities[cfgId]).not.toHaveProperty('repeatUntilDay');
     brain.stop();
   });
 

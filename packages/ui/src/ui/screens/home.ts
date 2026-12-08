@@ -1,8 +1,7 @@
-import { withdraw } from '@questarc/engine';
-
 import { t } from '../../shared/texts';
 import { art } from '../art-store';
 import { h } from '../dom';
+import { endedBanner } from '../ended-banner';
 import { habitBanners } from '../habit-banners';
 import type { Context, Screen } from '../screen';
 import { confirmCard, growingStep } from '../valley/growing';
@@ -23,7 +22,6 @@ export const homeScreen = (ctx: Context): Screen => {
   const { view, journeys } = ctx.state;
   const readOnly = view.readOnly.find((r) => r.state === 'active');
   if (readOnly) return readOnlyScreen(ctx, readOnly);
-  const ended = ctx.draft.ended as { runId: string; title: string } | undefined;
   // The scene is as wide as the page up to 440 px, from 640 px beside a card of at least
   // 240 px (style.css), and two thirds of the window high.
   const viewport = document.documentElement.clientWidth;
@@ -52,25 +50,7 @@ export const homeScreen = (ctx: Context): Screen => {
         { class: 'qa-home-side qa-stack' },
         growing,
         ...view.anchors.map((anchor) => confirmCard(ctx, anchor)),
-        ended
-          ? h(
-              'div',
-              { class: 'qa-banner', role: 'status' },
-              h('p', {}, t('ui.banner.ended', { title: ended.title })),
-              h(
-                'button',
-                {
-                  class: 'qa-btn qa-btn-text',
-                  type: 'button',
-                  onclick: () => {
-                    delete ctx.draft.ended;
-                    void ctx.write(withdraw(`run-end:${ended.runId}`));
-                  },
-                },
-                t('ui.action.undo'),
-              ),
-            )
-          : null,
+        endedBanner(ctx),
         ...habitBanners(ctx),
         view.anchors.length === 0
           ? h(

@@ -41,6 +41,41 @@ export interface Bound {
   readonly stageId: string;
 }
 
+/** The repeat config a run's stage is bound to. */
+const configOfStage = (
+  records: Game['records'],
+  allTasks: readonly StoredTask[],
+): ((run: RunView, stageId: string) => string | undefined) => {
+  const cfgOfTask = new Map(
+    allTasks.flatMap((task) => (task.repeatCfgId ? [[task.id, task.repeatCfgId] as const] : [])),
+  );
+  return (run, stageId) => {
+    const binding = records[`binding:${run.runId}:${stageId}`] as Binding;
+    // A binding written before its task repeated names no config: the
+    // bound task's own is used, as the engine does.
+    return binding?.repeatCfgId ?? cfgOfTask.get(binding?.taskId ?? '');
+  };
+};
+
+/**
+ * The repeat configs of the current stage of every open journey, active
+ * or paused (#195): the step a journey grows, which only ending the
+ * journey stops.
+ */
+export const growingConfigs = (
+  { view, records }: Game,
+  allTasks: readonly StoredTask[],
+): Set<string> => {
+  const cfgOf = configOfStage(records, allTasks);
+  return new Set(
+    [...view.paused, ...(view.active ? [view.active] : [])].flatMap((run) => {
+      const stageId = run.stations[run.position.stage]?.stageId;
+      const cfgId = stageId === undefined ? undefined : cfgOf(run, stageId);
+      return cfgId ? [cfgId] : [];
+    }),
+  );
+};
+
 /**
  * What each bound repeat config is in the game. A config bound to
  * several stages is the growing step first, then a followed one, and
@@ -50,16 +85,11 @@ export const boundConfigs = (
   { view, records }: Game,
   allTasks: readonly StoredTask[],
 ): Map<string, Bound> => {
-  const cfgOfTask = new Map(
-    allTasks.flatMap((task) => (task.repeatCfgId ? [[task.id, task.repeatCfgId] as const] : [])),
-  );
+  const cfgOf = configOfStage(records, allTasks);
   const found = new Map<string, Bound>();
   const rank = { 'by-itself': 0, followed: 1, growing: 2 };
   const put = (run: RunView, stageId: string, kind: Bound['kind']) => {
-    const binding = records[`binding:${run.runId}:${stageId}`] as Binding;
-    // A binding written before its task repeated names no config: the
-    // bound task's own is used, as the engine does.
-    const cfgId = binding?.repeatCfgId ?? cfgOfTask.get(binding?.taskId ?? '');
+    const cfgId = cfgOf(run, stageId);
     if (!cfgId) return;
     const before = found.get(cfgId);
     if (before && rank[before.kind] >= rank[kind]) return;

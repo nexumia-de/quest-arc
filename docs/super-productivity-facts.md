@@ -422,6 +422,22 @@ code was copied.
   `handlePlanTaskForDay`; `task-shared-helpers.ts`). The planner slice
   is `{ days: { 'YYYY-MM-DD': taskId[] }, addPlannedTasksDialogLastShown? }`,
   empty at the start (`features/planner/store/planner.reducer.ts`)[^sp20].
+- **Ending a repeat** is the repeat dialog's optional end date
+  `repeatUntilDay` (`YYYY-MM-DD`, inclusive; the picker's minimum is
+  `startDate`); clearing it removes the field
+  (`task-repeat-cfg-form.const.ts`, `TASK_REPEAT_CFG_END_FORM_CFG`;
+  `dialog-edit-task-repeat-cfg.component.ts`, `_normalizeMonthlyAnchor`).
+  No occurrence after it is created (`get-newest-possible-due-date.util.ts`
+  caps at it, `repeat-until-day.util.ts`). It is a schedule field: when
+  it leaves no occurrence on or after today, the live instance stays
+  where it is and the cursor does not move
+  (`task-repeat-cfg.effects.ts`, `rescheduleTaskOnRepeatCfgUpdate$`,
+  #10091). The standalone app's **Stop This Habit** (#195) writes
+  today as the end date and nothing else: today's instance, made at the
+  start of the day, stays, as do the done ones. (Where today is an
+  occurrence and only an older instance is open, Super Productivity
+  would move that one to today; the app leaves it, and Today no longer
+  lists it from the next day.)[^sp20]
 - **Creating an instance** writes both cursors, `lastTaskCreationDay`
   and `lastTaskCreation` (noon of the occurrence day;
   `task-repeat-cfg.service.ts`); readers prefer `lastTaskCreationDay`

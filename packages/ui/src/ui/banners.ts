@@ -1,7 +1,8 @@
-import { isoWeek, resumeJourney, withdraw, type Journey, type RunView } from '@questarc/engine';
+import { isoWeek, resumeJourney, type Journey, type RunView } from '@questarc/engine';
 
 import { t } from '../shared/texts';
 import { h } from './dom';
+import { endedBanner } from './ended-banner';
 import { comeBackCard } from './journey/come-back';
 import { daysApart } from './journey/format';
 import { shortDate } from './journey/format';
@@ -31,18 +32,8 @@ export const banners = (ctx: Context, run: RunView, journey: Journey): HTMLEleme
   const stage = journey.stages[index];
   const out: HTMLElement[] = [];
 
-  const ended = ctx.draft.ended as { runId: string; title: string } | undefined;
-  if (ended) {
-    out.push(
-      banner(
-        t('ui.banner.ended', { title: ended.title }),
-        button(t('ui.action.undo'), () => {
-          delete ctx.draft.ended;
-          void ctx.write(withdraw(`run-end:${ended.runId}`));
-        }),
-      ),
-    );
-  }
+  const ended = endedBanner(ctx);
+  if (ended) out.push(ended);
 
   if (run.paused) {
     const pauses = Object.keys(records)

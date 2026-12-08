@@ -43,7 +43,9 @@ rules for 360 px, touch targets and accessibility are in
   Node and in gjs.
 - **The user's tasks stay the user's.** Never write into task titles or
   notes, never rename projects, never reopen or delete tasks, never end a
-  repeat config. Change a task only when the user asks for exactly that.
+  repeat config on your own (only the standalone app ends one, when the
+  user asks, design rule 24). Change a task only when the user asks for
+  exactly that.
 - **No telemetry, no third-party services, no network requests** from the
   plugin.
 - Super Productivity facts come from its source at a recorded commit; the
