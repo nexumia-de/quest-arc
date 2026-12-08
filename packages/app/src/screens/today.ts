@@ -5,7 +5,7 @@ import { routineRow } from '@questarc/ui/ui/screens/place';
 import type { StoredTask } from '../store/dataset';
 import { isWontDo } from '../store/habit-actions';
 import { at } from '../texts';
-import { dayInWords } from './day-words';
+import { dayInWords, earlierDayInWords } from './day-words';
 import { keepFocus } from './keep-focus';
 import type { TodayMoment, TodayRow } from './today-moments';
 
@@ -16,9 +16,10 @@ import type { TodayMoment, TodayRow } from './today-moments';
  * again with another; the growing step says so in words. The button
  * beside a task opens what else can be done with it: leave it out for
  * today ("won't do") and the habit's page. What runs by itself stands
- * at its moment in a line without a box. A task left open from an
- * earlier day says from when; habits without a task today are listed
- * last, so their page can be reached.
+ * at its moment in a line without a box. A habit has one card: a task
+ * left open from an earlier day stands only when today has none, and
+ * says from when in words; habits without a task today are listed last,
+ * so their page can be reached.
  */
 
 /** A habit without a task today: its page is reached from its line. */
@@ -95,7 +96,11 @@ const row = ({ task, growing }: TodayRow, props: TodayProps): Node => {
           h('span', { class: 'qa-plan' }, task.title),
           left ? h('span', { class: 'qa-muted qa-small' }, at('today.left')) : null,
           !task.isDone && task.dueDay && task.dueDay < props.today
-            ? h('span', { class: 'qa-muted qa-small' }, at('today.earlier', { day: task.dueDay }))
+            ? h(
+                'span',
+                { class: 'qa-muted qa-small' },
+                at('today.earlier', { day: earlierDayInWords(task.dueDay, props.today) }),
+              )
             : null,
         ),
       ),

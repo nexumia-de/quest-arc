@@ -107,13 +107,49 @@ export const setDone = (data: Dataset, taskId: string, done: boolean, now: numbe
   return { ...data, task: { ...data.task, entities: { ...data.task.entities, [taskId]: next } } };
 };
 
-/** The habits' tasks for today: due today, or due earlier and still open. */
-export const todaysTasks = (data: Dataset, today: string): StoredTask[] =>
-  data.task.ids
+/**
+ * The habits' tasks up to today, and the one each habit shows on Today:
+ * its newest task up to today, when that is today's or still open
+ * (#196). Once a newer task is ticked off or left out, an older open
+ * one never takes its place: missed days do not come back one by one.
+ */
+const onToday = (data: Dataset, today: string) => {
+  const all = data.task.ids
     .map((id) => data.task.entities[id])
     .filter(
       (task): task is StoredTask =>
-        !!task?.repeatCfgId &&
-        typeof task.dueDay === 'string' &&
-        (task.dueDay === today || (task.dueDay < today && !task.isDone)),
+        !!task?.repeatCfgId && typeof task.dueDay === 'string' && task.dueDay <= today,
     );
+  const newest = new Map<string, StoredTask>();
+  for (const task of all) {
+    const cfgId = task.repeatCfgId ?? '';
+    const before = newest.get(cfgId);
+    if (!before || (before.dueDay ?? '') < (task.dueDay ?? '')) newest.set(cfgId, task);
+  }
+  const shown = new Map([...newest].filter(([, task]) => task.dueDay === today || !task.isDone));
+  return { all, shown };
+};
+
+/**
+ * The habits' tasks for today, one per habit: today's task, else its
+ * newest one from an earlier day while that is still open. Older open ones
+ * are reached from the habit's page (`earlierOpen`): a missed day is a
+ * gap, not a debt (design rules 13 and 14).
+ */
+export const todaysTasks = (data: Dataset, today: string): StoredTask[] => {
+  const { all, shown } = onToday(data, today);
+  const kept = new Set(shown.values());
+  return all.filter((task) => kept.has(task));
+};
+
+/** A habit's tasks from earlier days that are still open and not on Today. */
+export const earlierOpen = (data: Dataset, cfgId: string, today: string): StoredTask[] => {
+  const { all, shown } = onToday(data, today);
+  return all.filter(
+    (task) =>
+      task.repeatCfgId === cfgId &&
+      task !== shown.get(cfgId) &&
+      !task.isDone &&
+      (task.dueDay ?? '') < today,
+  );
+};

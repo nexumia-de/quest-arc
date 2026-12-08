@@ -48,6 +48,11 @@ const english = {
   'habit.leave-out.done': '{day} is left out.',
   'habit.left-out': 'Left out: {day}',
   'habit.take-back': 'Take Back',
+  'habit.earlier': 'Also open from earlier days: {n}',
+  'habit.earlier.text':
+    'Today lists only the newest. Won’t Do closes these without counting them; for the journey a missed day is a gap, not a debt.',
+  'habit.earlier.wont-do': 'Won’t Do',
+  'habit.earlier.done': 'Earlier days left out.',
   'data.title': 'Data',
   'data.text':
     'Your habits and your journey are kept on this device, in the format of Super Productivity’s backups. A backup file can be imported there, and one from there here.',
@@ -123,6 +128,11 @@ const german: Readonly<Record<Key, string>> = {
   'habit.leave-out.done': '{day} ist ausgelassen.',
   'habit.left-out': 'Ausgelassen: {day}',
   'habit.take-back': 'Zurücknehmen',
+  'habit.earlier': 'Außerdem offen von früheren Tagen: {n}',
+  'habit.earlier.text':
+    'Unter Heute steht nur die neueste. Auslassen schließt diese, ohne sie zu zählen; für die Reise ist ein verpasster Tag eine Lücke, keine Schuld.',
+  'habit.earlier.wont-do': 'Auslassen',
+  'habit.earlier.done': 'Frühere Tage ausgelassen.',
   'data.title': 'Daten',
   'data.text':
     'Deine Gewohnheiten und deine Reise liegen auf diesem Gerät, im Format der Backups von Super Productivity. Eine Backup-Datei lässt sich dort importieren, und eine von dort hier.',
