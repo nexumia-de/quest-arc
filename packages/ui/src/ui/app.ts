@@ -21,8 +21,10 @@ export const createApp = (root: HTMLElement, client: Client, host: ViewHost) => 
 
   const setSidePanel = client.sidePanel?.bind(client);
   const entry = (route: Route) => ({ route, draft: {} });
-  const firstRoute = (s: State): Route =>
-    Object.keys(s.records).length > 0 ? { name: 'home' } : { name: 'welcome' };
+  // A removed record stays in the state as an empty value until the
+  // records are read again (adapter/brain.ts).
+  const hasRecords = (s: State): boolean => Object.values(s.records).some((value) => value !== '');
+  const firstRoute = (s: State): Route => (hasRecords(s) ? { name: 'home' } : { name: 'welcome' });
 
   const context = (s: State): Context => ({
     state: s,
@@ -69,7 +71,7 @@ export const createApp = (root: HTMLElement, client: Client, host: ViewHost) => 
   });
 
   const settingsButton = (screen: Screen, ctx: Context): Node =>
-    screen.noSettings
+    screen.noSettings || host.ownSettings
       ? h('span', { class: 'qa-header-spacer' })
       : h(
           'button',
@@ -83,13 +85,13 @@ export const createApp = (root: HTMLElement, client: Client, host: ViewHost) => 
           icon(ICONS.settings),
         );
 
-  // The screen's menu (e.g. Pause, End journey) plus Settings, as a list
-  // under the header; closed by choosing, Escape or a tap elsewhere.
+  // The screen's menu (e.g. Pause, End journey) plus Settings unless the
+  // host shows them itself, as a list under the header; closed by
+  // choosing, Escape or a tap elsewhere.
   const menuButton = (items: readonly MenuItem[], ctx: Context): Node => {
-    const all = [
-      ...items,
-      { label: t('ui.settings.title'), onSelect: () => ctx.go({ name: 'settings' }) },
-    ];
+    const all = host.ownSettings
+      ? items
+      : [...items, { label: t('ui.settings.title'), onSelect: () => ctx.go({ name: 'settings' }) }];
     return h(
       'div',
       { class: 'qa-menu-wrap' },
@@ -231,10 +233,7 @@ export const createApp = (root: HTMLElement, client: Client, host: ViewHost) => 
     if (toJourney) stack = [entry({ name: 'home' }), entry({ name: 'journey' })];
     // Records that arrive while only the welcome is open (an imported
     // backup, a sync) lead home: the welcome is for a user without any.
-    const arrived =
-      stack.length === 1 &&
-      stack[0]?.route.name === 'welcome' &&
-      Object.keys(next.records).length > 0;
+    const arrived = stack.length === 1 && stack[0]?.route.name === 'welcome' && hasRecords(next);
     if (arrived) stack = [entry({ name: 'home' })];
     const changed =
       first ||
@@ -252,6 +251,12 @@ export const createApp = (root: HTMLElement, client: Client, host: ViewHost) => 
 
   const app = {
     update,
+    /** Opens the welcome, for a host that removed QuestArc's records itself (the app's Data tab, #201). */
+    welcome: () => {
+      menuOpen = false;
+      stack = [entry({ name: 'welcome' })];
+      render(true);
+    },
     /** Opens the journey on top of the home, for a host that shows the view itself. */
     openJourney: () => {
       if (!state?.view.active) return;
