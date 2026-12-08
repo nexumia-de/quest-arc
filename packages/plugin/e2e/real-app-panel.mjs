@@ -17,7 +17,7 @@ try {
 
   await page.goto(`${BASE}#/plugins/questarc/index`);
   await page.keyboard.press('Escape');
-  await view().getByRole('button', { name: 'Choose a journey' }).click();
+  await view().getByRole('button', { name: 'Choose a Journey' }).click();
   await view().locator('.qa-header button').first().click();
   await view().locator('.qa-menu-wrap button').first().click();
   await view()

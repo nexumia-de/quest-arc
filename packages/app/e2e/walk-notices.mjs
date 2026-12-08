@@ -1,6 +1,6 @@
 // Walks the journey screen after a week without ticks (#199): the
 // station's card stands right under the build, and under it one notice
-// at a time, by priority: the hard week (put aside with "Got it"), then
+// at a time, by priority: the hard week (put aside with "Got It"), then
 // the weekly look back, then "Try this", then the reminder question.
 // A notice's button sits under its text. At 720 px and wider the card
 // and the notice have the same width, and the build and the card stand
@@ -93,37 +93,36 @@ const one = async (start, button, where) => {
 
 try {
   await open();
-  await page.getByRole('button', { name: 'Open the Journey' }).click();
-  await journey.getByRole('button', { name: 'Choose a journey' }).click();
+  await page.getByRole('button', { name: 'Choose a Journey' }).click();
   await journey.getByRole('button', { name: /A gentle morning/ }).click();
-  await journey.getByRole('button', { name: 'Start this journey' }).click();
+  await journey.getByRole('button', { name: 'Start This Journey' }).click();
   await journey.locator('#qa-why').fill('Calmer mornings');
   await journey.getByRole('button', { name: 'Start', exact: true }).click();
-  await journey.getByRole('button', { name: 'Create the task' }).click();
+  await journey.getByRole('button', { name: 'Create the Task' }).click();
   await page.locator('.app-view').first().getByRole('checkbox').first().waitFor();
 
   // A week later, nothing ticked: hard week, look back and nugget are due.
   await open('2026-03-09');
   await openJourney();
-  const first = await one('A hard week?', 'Got it', 'after a week');
+  const first = await one('A hard week?', 'Got It', 'after a week');
   if (width < 720) expect(first.card.top < height, 'the station card starts on the first screen');
   expect(
-    (await journey.getByRole('button', { name: 'Good to know' }).count()) === 0,
-    'no "Good to know"',
+    (await journey.getByRole('button', { name: 'Good to Know' }).count()) === 0,
+    'no "Good to Know"',
   );
   await shot('0-hard-week');
 
-  await notices.first().getByRole('button', { name: 'Got it' }).click();
+  await notices.first().getByRole('button', { name: 'Got It' }).click();
   await one('Weekly look back', 'Answer', 'after Got it');
   await shot('1-look-back');
 
   await notices.first().getByRole('button', { name: 'Answer' }).click();
-  await journey.getByRole('button', { name: 'Skip this week' }).click();
-  await one('Try this:', 'Got it', 'after the look back');
+  await journey.getByRole('button', { name: 'Skip This Week' }).click();
+  await one('Try this:', 'Got It', 'after the look back');
   await shot('2-try-this');
 
   // Last, in the station's first weeks: the reminder, put aside with Not Now.
-  await notices.first().getByRole('button', { name: 'Got it' }).click();
+  await notices.first().getByRole('button', { name: 'Got It' }).click();
   await one('Would a reminder', 'Not Now', 'after Try this');
   await notices.first().getByRole('button', { name: 'Not Now' }).click();
   await notices.first().waitFor({ state: 'detached' });

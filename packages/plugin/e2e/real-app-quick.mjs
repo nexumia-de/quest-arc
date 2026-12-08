@@ -17,7 +17,7 @@ try {
   await install(page);
   await page.goto(`${BASE}#/plugins/questarc/index`);
   await page.keyboard.press('Escape');
-  await view().getByRole('button', { name: 'Choose a journey' }).click();
+  await view().getByRole('button', { name: 'Choose a Journey' }).click();
   await view().getByRole('button', { name: 'Your Own Habit' }).click();
   await answer('read');
   await next();
@@ -39,7 +39,7 @@ try {
   await view().getByText('Your moment', { exact: true }).waitFor();
   expect(true, 'the journey is kept and opens its start');
   await view().getByRole('button', { name: 'Start', exact: true }).click();
-  await view().getByRole('button', { name: 'Create the task' }).click();
+  await view().getByRole('button', { name: 'Create the Task' }).click();
   await page.waitForTimeout(2500);
   await shot('quick-', '2-created');
 

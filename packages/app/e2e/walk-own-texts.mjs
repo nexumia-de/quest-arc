@@ -29,13 +29,13 @@ const journey = page.locator('.app-view').nth(1);
 const data = page.locator('.app-view').nth(2);
 const settings = () => journey.getByRole('button', { name: 'Settings' }).count();
 const toSetUp = async () => {
-  await journey.getByRole('button', { name: 'Choose a journey' }).click();
+  await journey.getByRole('button', { name: 'Choose a Journey' }).click();
   await journey.getByRole('button', { name: /A gentle morning/ }).click();
-  await journey.getByRole('button', { name: 'Start this journey' }).click();
+  await journey.getByRole('button', { name: 'Start This Journey' }).click();
   await journey.getByRole('button', { name: 'Start', exact: true }).click();
-  await journey.getByRole('button', { name: 'Create the task' }).waitFor();
+  await journey.getByRole('button', { name: 'Create the Task' }).waitFor();
 };
-const existing = () => journey.getByRole('button', { name: 'Use an existing task' });
+const existing = () => journey.getByRole('button', { name: 'Use an Existing Task' });
 
 try {
   await page.goto(site.url, { waitUntil: 'load' });
@@ -66,7 +66,7 @@ try {
   );
   await shot('1-setup');
 
-  await journey.getByRole('button', { name: 'Create the task' }).click();
+  await journey.getByRole('button', { name: 'Create the Task' }).click();
   await page.getByRole('checkbox', { name: /drink a glass of water/ }).waitFor();
   await tab('Journey');
   await journey.locator('.qa-growing, .qa-station-card').first().waitFor();
@@ -76,7 +76,7 @@ try {
   await journey.getByRole('button', { name: 'Menu' }).click();
   const menu = await journey.locator('.qa-menu').innerText();
   expect(
-    menu.includes('End journey') && !menu.includes('Settings'),
+    menu.includes('End Journey') && !menu.includes('Settings'),
     `the journey menu has no Settings (${menu.replace(/\n/g, ', ')})`,
   );
   await shot('2-menu');
@@ -100,15 +100,15 @@ try {
     'back on Data, the keyboard is on the card',
   );
 
-  await data.getByRole('button', { name: "Remove QuestArc's data" }).click();
+  await data.getByRole('button', { name: "Remove QuestArc's Data" }).click();
   const confirm = await data.getByRole('alert').innerText();
   expect(
     confirm.includes('on this device') && !confirm.includes('all your devices'),
     `the confirmation says "on this device" (${confirm})`,
   );
-  await data.getByRole('button', { name: 'Remove now' }).scrollIntoViewIfNeeded();
+  await data.getByRole('button', { name: 'Remove Now' }).scrollIntoViewIfNeeded();
   await shot('4-remove');
-  await data.getByRole('button', { name: 'Remove now' }).click();
+  await data.getByRole('button', { name: 'Remove Now' }).click();
   await journey.getByRole('heading', { name: 'Welcome to QuestArc' }).waitFor();
   expect(await journey.isVisible(), 'after the removal the Journey tab shows the welcome');
   expect(

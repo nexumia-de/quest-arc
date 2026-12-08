@@ -15,15 +15,21 @@
   border-bottom: 1px solid var(--divider-color, rgba(0, 0, 0, 0.12));
 }
 
+/* A long title (a task's, a journey the user named) wraps, never cut off (#202). */
 .qa-title {
   flex: 1;
   min-width: 0;
   margin: 0;
-  overflow: hidden;
+  padding-block: var(--s, 8px);
   font-size: var(--font-size-lg, 16px);
   font-weight: var(--font-weight-semibold, 600);
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* A screen without a back button: the title starts where the text below does. */
+.qa-header-root {
+  padding-inline-start: var(--s2, 16px);
 }
 
 .qa-header-spacer {
@@ -783,10 +789,11 @@
 }
 
 /* What you build (screen 3a): options with a small picture, hue swatches. */
+/* Large enough to tell a well from a garden (#202). */
 .qa-choice-art {
   flex: none;
-  width: 54px;
-  height: 36px;
+  width: 96px;
+  height: 64px;
 }
 
 .qa-swatches {

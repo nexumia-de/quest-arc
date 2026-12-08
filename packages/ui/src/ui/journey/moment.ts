@@ -126,18 +126,49 @@ export const momentFields = (draft: MomentDraft, redraw: () => void, example?: s
   ].filter((node): node is HTMLElement => node !== null);
 };
 
+/** The moment the quick form asked for, as a line with Change (#202). */
+const givenMoment = (label: string, ctx: Context): HTMLElement =>
+  h(
+    'section',
+    { class: 'qa-fieldset' },
+    h('h2', { class: 'qa-section-title' }, t('ui.moment.title')),
+    h('p', {}, label),
+    h(
+      'button',
+      {
+        class: 'qa-btn qa-btn-secondary',
+        type: 'button',
+        onclick: (event: Event) => {
+          ctx.draft.momentOpen = true;
+          ctx.redraw();
+          // The button is gone: the keyboard goes on in the field it opened.
+          const doc = (event.currentTarget as HTMLElement).ownerDocument;
+          doc.querySelector<HTMLElement>('#qa-moment-words, #qa-moment-time')?.focus();
+        },
+      },
+      t('ui.build.change'),
+    ),
+  ) as HTMLElement;
+
 /**
  * "Your moment" when a journey starts: one of the user's moments, or a
  * new one. At a moment where a habit already stands the new step may be
  * tied to that step instead (a chain: the user's choice, never the
  * default, design rule 3).
  */
-export const momentPart = (ctx: Context, journey: Journey, anchorId?: string): HTMLElement => {
+export const momentPart = (
+  ctx: Context,
+  journey: Journey,
+  anchorId?: string,
+  given = false,
+): HTMLElement => {
   const { view } = ctx.state;
   const own = view.anchors.filter((a) => a.id !== undefined);
   const chosen = (ctx.draft.anchor as string | undefined) ?? anchorId ?? '';
   const at = own.find((a) => a.id === chosen);
   const draft = (ctx.draft.moment ??= suggestedMoment(journey)) as MomentDraft;
+  const line = given && !ctx.draft.momentOpen && !at && planAnchor(momentOf(draft));
+  if (line) return givenMoment(anchorLabel(line), ctx);
   const after = (ctx.draft.after as string | undefined) ?? '';
   const choose = (id: string) => () => {
     ctx.draft.anchor = id;

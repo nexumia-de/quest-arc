@@ -45,16 +45,15 @@ const record = (data, prefix) => {
 try {
   await page.goto(site.url, { waitUntil: 'load' });
   await page.locator('.app-tabs').waitFor();
-  await page.getByRole('button', { name: 'Open the Journey' }).click();
-  await journey.getByRole('button', { name: 'Choose a journey' }).click();
+  await page.getByRole('button', { name: 'Choose a Journey' }).click();
   await journey.getByRole('button', { name: /A gentle morning/ }).click();
-  await journey.getByRole('button', { name: 'Start this journey' }).click();
+  await journey.getByRole('button', { name: 'Start This Journey' }).click();
   await journey.getByText('Pick a date', { exact: true }).click();
   const field = journey.locator('input[type=date]');
   expect((await field.inputValue()) === TODAY, 'the date field opens on today');
   await field.fill(PICKED);
   await journey.getByRole('button', { name: 'Start', exact: true }).click();
-  await journey.getByRole('button', { name: 'Create the task' }).waitFor();
+  await journey.getByRole('button', { name: 'Create the Task' }).waitFor();
 
   const data = await stored();
   const run = record(data, 'run:');

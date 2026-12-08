@@ -29,7 +29,13 @@ export type Route =
     }
   | { readonly name: 'settings' }
   | { readonly name: 'station'; readonly index: number }
-  | { readonly name: 'start'; readonly journeyId: string; readonly anchorId?: string }
+  | {
+      readonly name: 'start';
+      readonly journeyId: string;
+      readonly anchorId?: string;
+      /** The quick form asked for the moment already: it stands as a line with Change (#202). */
+      readonly momentGiven?: boolean;
+    }
   | { readonly name: 'setup'; readonly runId?: string }
   | { readonly name: 'pick-task'; readonly runId?: string }
   | { readonly name: 'continue' }

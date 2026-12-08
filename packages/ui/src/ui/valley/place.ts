@@ -104,7 +104,10 @@ export const placeSection = (
       !runId && place.things.length > 1 && journey
         ? h('p', { class: 'qa-muted qa-small qa-build-state' }, t(journey.title))
         : null,
-      versionRow(ladder, thing.version, state, hueOf(place.hue, ladder), thing.skipped),
+      // One version is the scene itself: the line under it is its caption (#202).
+      thing.version > 1
+        ? versionRow(ladder, thing.version, state, hueOf(place.hue, ladder), thing.skipped)
+        : null,
       h('p', { class: 'qa-build-state' }, buildWords(ladder, thing.version, state)),
     ];
   });

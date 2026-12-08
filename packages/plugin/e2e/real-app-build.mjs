@@ -35,11 +35,11 @@ try {
   await page.goto(`${BASE}#/plugins/questarc/index`);
   await page.keyboard.press('Escape');
   await name('0-welcome');
-  await view().getByRole('button', { name: 'Choose a journey' }).click();
+  await view().getByRole('button', { name: 'Choose a Journey' }).click();
   await view()
     .getByRole('button', { name: /A gentle morning/ })
     .click();
-  await view().getByRole('button', { name: 'Start this journey' }).click();
+  await view().getByRole('button', { name: 'Start This Journey' }).click();
   await view().locator('.qa-build-pick').waitFor({ timeout: 15_000 });
   const startText = await view().locator('.qa-build-pick').innerText();
   expect(
@@ -50,7 +50,7 @@ try {
   await view().getByRole('radio', { name: /Home/ }).check();
   await name('1-start');
   await view().getByRole('button', { name: 'Start', exact: true }).click();
-  await view().getByRole('button', { name: 'Create the task' }).click();
+  await view().getByRole('button', { name: 'Create the Task' }).click();
   await page.waitForTimeout(2500);
   await makeRecurring(page);
   await questArc();
@@ -101,13 +101,13 @@ try {
   await name('3a-staying');
 
   // Continue: the next version stands, the flowers are gone. Flow C ends
-  // on "Set up the task" for the next stage; back leads to the journey.
+  // on "Set Up the Task" for the next stage; back leads to the journey.
   await view().getByRole('button', { name: 'Continue' }).click();
   await view()
     .getByRole('button', { name: /Continue|Go on/ })
     .last()
     .click();
-  await view().getByRole('button', { name: 'Create the task' }).waitFor();
+  await view().getByRole('button', { name: 'Create the Task' }).waitFor();
   await view().locator('.qa-header button').first().click();
   await view().locator('.qa-build').waitFor();
   await page.waitForTimeout(1000);
@@ -122,7 +122,7 @@ try {
 
   // I Already Do This (#81): the offered stage is passed without a task,
   // the next version stands and says "already yours".
-  await view().getByRole('button', { name: 'Set up the task' }).click();
+  await view().getByRole('button', { name: 'Set Up the Task' }).click();
   await view().getByRole('button', { name: 'I Already Do This' }).click();
   await page.waitForTimeout(1000);
   await view().locator('.qa-header button').first().click();

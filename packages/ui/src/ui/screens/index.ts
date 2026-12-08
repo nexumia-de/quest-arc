@@ -51,7 +51,7 @@ export const screenFor = (route: Route, ctx: Context): Screen => {
     case 'station':
       return stationScreen(ctx, route.index);
     case 'start':
-      return startScreen(ctx, route.journeyId, route.anchorId);
+      return startScreen(ctx, route.journeyId, route.anchorId, route.momentGiven);
     case 'setup':
       return setupScreen(ctx, route.runId);
     case 'pick-task':

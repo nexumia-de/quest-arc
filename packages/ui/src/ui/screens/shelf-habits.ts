@@ -75,7 +75,7 @@ export const maintainedCards = (ctx: Context): Node[] => {
           ...(habit.checkinDue
             ? [
                 [
-                  t(habit.fourWeekly ? 'ui.checkin.title-4' : 'ui.checkin.title'),
+                  t(habit.fourWeekly ? 'ui.checkin.open-4' : 'ui.checkin.open'),
                   { name: 'checkin', runId },
                 ] as [string, Route],
               ]

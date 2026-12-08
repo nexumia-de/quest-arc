@@ -291,7 +291,8 @@ name their pictures. In the Valley the lit lantern stands apart from the
 thing beside the doorstep instead
 ([the sign of a place](#the-sign-of-a-place-the-valley-131)).
 
-**Row of versions.** Below the build: the standing versions as small
+**Row of versions.** Below the build, from the second version on (one
+version alone would repeat the scene, #202): the standing versions as small
 pictures (60 × 40 px) and nothing else: no box or step for the next
 version, nothing is announced before it is earned (#155, decision 6 of
 #114).
@@ -626,7 +627,7 @@ stations list and Settings with the side panel switch:
   The upper part does not scroll; the card area does.
 - **Desktop (720 px and wider):** the build with its row and line on the
   left, the card on the right, both from the top. The build is at most 560 px wide.
-- **Row of versions:** the versions that stand as 60 × 40 px pictures
+- **Row of versions:** from the second version on (#202), the versions that stand as 60 × 40 px pictures
   with their number under them, nothing beyond: no step or box for the
   next version (#155). A journey uses `versions` = stages + 1; when a
   ladder has fewer pictures than that, the last picture stands for the
@@ -634,7 +635,8 @@ stations list and Settings with the side panel switch:
 - **Line of state:** only what stands ("A hut stands"), from the
   journey's own names (`build.names`) where given, else the ladder's
   titles; never the next version, before or after the stage's first
-  counting completion (#155).
+  counting completion (#155). While one version stands it is the scene's
+  caption, directly under it (#202).
 - **For screen readers** the picture's label is the same in words with
   the flowers counted: "A hut, version 3 of 5; 3 of 6 flowers, in bud;
   not ready yet" (or "6 of 6 flowers, open; ready", or only "A hut,

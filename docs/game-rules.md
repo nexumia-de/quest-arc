@@ -696,7 +696,7 @@ picked. Nothing here changes what is counted (§1 to §7).
   stage record changes and nothing is lost. A name that is not a
   ladder is not a choice. What hangs is `place:<anchorId>.marker`,
   default flowers, at any time; the view's `marker` is the resolved
-  name (an unknown name gives flowers). "Use the suggestion" withdraws
+  name (an unknown name gives flowers). **Use the Suggestion** withdraws
   both fields and the first journey's own `build` record (the kind chosen
   before its first version): the ladder the journey file names and flowers
   apply again. Only
