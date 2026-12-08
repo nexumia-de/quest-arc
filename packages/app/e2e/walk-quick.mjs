@@ -58,6 +58,12 @@ try {
   await page.goto(site.url, { waitUntil: 'load' });
   await page.locator('.app-tabs').waitFor();
   await page.getByRole('button', { name: 'Choose a Journey' }).click();
+  // Today's button opens the list; back from it is the welcome, as from the welcome's own button.
+  await journey.getByRole('button', { name: 'Your Own Habit' }).waitFor();
+  await journey.getByRole('button', { name: 'Back', exact: true }).click();
+  await journey.getByRole('heading', { name: 'Welcome to QuestArc' }).waitFor();
+  expect(true, 'back from the list opened on Today leads to the welcome');
+  await journey.getByRole('button', { name: 'Choose a Journey' }).click();
   await journey.getByRole('button', { name: 'Your Own Habit' }).click();
 
   // 1. What: nothing focused on opening, an empty answer says what is missing.
@@ -130,10 +136,13 @@ try {
     'the start: no horizontal scrolling, Change at least 44 px high',
   );
   await shot('6b-start');
-  await journey.getByRole('button', { name: 'Change', exact: true }).first().click();
+  await journey.getByRole('button', { name: 'Change', exact: true }).first().focus();
+  await page.keyboard.press('Enter');
   expect(
-    (await journey.locator('#qa-moment-words').inputValue()) === 'brushing my teeth in the evening',
-    'Change opens the moment, filled with the answer',
+    (await journey.locator('#qa-moment-words').inputValue()) ===
+      'brushing my teeth in the evening' &&
+      (await page.evaluate(() => document.activeElement?.id)) === 'qa-moment-words',
+    'Change opens the moment, filled with the answer, and the keyboard goes on in it',
   );
   await journey.getByRole('button', { name: 'Start', exact: true }).click();
   await journey.getByRole('button', { name: 'Create the Task' }).click();

@@ -138,9 +138,12 @@ const givenMoment = (label: string, ctx: Context): HTMLElement =>
       {
         class: 'qa-btn qa-btn-secondary',
         type: 'button',
-        onclick: () => {
+        onclick: (event: Event) => {
           ctx.draft.momentOpen = true;
           ctx.redraw();
+          // The button is gone: the keyboard goes on in the field it opened.
+          const doc = (event.currentTarget as HTMLElement).ownerDocument;
+          doc.querySelector<HTMLElement>('#qa-moment-words, #qa-moment-time')?.focus();
         },
       },
       t('ui.build.change'),

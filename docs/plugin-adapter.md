@@ -182,7 +182,7 @@ QuestArc from its header button or the side panel starts at the home.
 
 ## Task context menu
 
-"Use for current QuestArc station" (Super Productivity 19.2.0 and newer)
+"Use for Current QuestArc Station" (Super Productivity 19.2.0 and newer)
 binds the chosen task to the active journey's current stage
 (`adapter/context-menu.ts`). A task that does not repeat yet is bound too;
 the stage waits until the user sets its repeat.

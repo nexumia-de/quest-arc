@@ -379,7 +379,7 @@ view ([story format](story-format.md#the-quick-journey)); the journey
 then starts like any other (screen 3), back leading to Choose. The
 moment was asked already, so screen 3 shows it as a line ("After
 brushing my teeth") with **Change**, which opens the usual choice
-filled with the user's words (#202); from **Extend This Moment** the
+filled with the user's words, the keyboard in its field (#202); from **Extend This Moment** the
 moment is chosen as usual. The checker's errors are
 shown in plain words; warnings are not shown for a quick journey. Day
 Planner builds the same form (pensum#80). An own
@@ -814,7 +814,8 @@ the order, `anchors` and the runs for what stands where) and the
   the app is for instead: "Start with one small habit" and "Your habits
   come from a journey: each stage adds one small habit here.", with
   **Choose a Journey** at the bottom, which opens the list of journeys
-  (screen 2); while a journey runs without a task yet it is **Open the
+  (screen 2), back from it leading to the welcome as from the welcome's
+  own button; while a journey runs without a task yet it is **Open the
   Journey**.
 - Until the engine has looked at the data (the first moment after the
   start) the tasks stand as a plain list; a tick shows at once and the

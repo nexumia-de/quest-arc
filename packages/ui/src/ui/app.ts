@@ -272,7 +272,8 @@ export const createApp = (root: HTMLElement, client: Client, host: ViewHost) => 
       if (!state) return;
       menuOpen = false;
       const next: Route = state.view.active ? { name: 'journey' } : { name: 'choose' };
-      stack = [entry({ name: 'home' }), entry(next)];
+      // Back leads where the journey view starts: the welcome while no record exists.
+      stack = [entry(firstRoute(state)), entry(next)];
       render(true);
     },
     showError: (text: string, detail?: string) => {
