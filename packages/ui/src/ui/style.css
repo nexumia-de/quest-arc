@@ -453,12 +453,14 @@
   outline: none;
 }
 
+/* Under the build on a phone it takes what the page leaves and scrolls, so its end is in
+   view: the notice's first line stands there (#219, journey/fit.ts). */
 .qa-card-area {
   display: flex;
-  flex: none;
+  flex: 0 1 auto;
   flex-direction: column;
   gap: var(--s, 8px);
-  max-height: 60%;
+  min-height: 0;
   padding: 0 var(--s, 8px) var(--s, 8px);
   overflow-y: auto;
 }
@@ -468,6 +470,11 @@
   max-height: none;
   margin: 0;
   overflow: visible;
+}
+
+/* More is below: the end fades out (#219, journey/fit.ts). */
+.qa-card-area[data-more] {
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 24px), transparent);
 }
 
 @media (min-width: 720px) {
