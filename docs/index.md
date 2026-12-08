@@ -20,7 +20,7 @@ links. Change history is in [log.md](log.md).
 - [Journey design](journey-design.md) - The build above the station card, last seven days, accessibility, builds and ladders of the Valley (versions, markers that grow element by element, way points, a hue per region), the Valley's place piece laid out by rule with its checks, the journey screen with the build in game mode, the older scene rules for a region; mockups.
 - [Data model](data-model.md) - Engine input (snapshot), choice records as one plugin-data key each, the game view and events, what Pensum reads and writes.
 - [Journey: A gentle morning](journey-gentle-morning.md) - The first built-in journey: from one glass of water to a short morning routine, four stages; how it follows the design rules.
-- [Journey: First Things First](journey-first-things-first.md) - The second built-in journey, for work: one task written down, 15 then 45 quiet minutes on it, email in blocks, a one-line look back.
+- [Journey: First things first](journey-first-things-first.md) - The second built-in journey, for work: one task written down, 15 then 45 quiet minutes on it, email in blocks, a one-line look back.
 - [Journey: Evening wind-down](journey-evening-wind-down.md) - Built-in journey: after brushing teeth, from the phone on its charger to a short calm routine and a steady time for lights out; what the sleep evidence allows.
 - [Journey: Tidy a little](journey-tidy-a-little.md) - Built-in journey: after dinner, from one thing put back to five minutes for the table, the counter and one more spot.
 - [Journey: A walk after lunch](journey-walk-after-lunch.md) - Built-in journey for movement: from stepping outside the door to a 20-minute walk in four stages.

@@ -167,6 +167,14 @@ format is in [story format 3](story-format.md) and the JSON Schema
 }
 ```
 
+### Capitalisation
+
+Write the English title as a sentence, like the other journeys: "A
+gentle morning", "First things first", not "First Things First" (#212).
+Titles, headings and options are sentences; only buttons and menu items
+take header capitalisation ([behaviour](behaviour.md)). German follows
+German spelling.
+
 ### Text lengths
 
 Texts must fit a 360 px phone. CI rejects longer ones (characters):
