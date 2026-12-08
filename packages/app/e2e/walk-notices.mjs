@@ -65,6 +65,7 @@ const layout = () =>
         return range.getClientRects()[0]?.toJSON();
       })(),
       piece: box(view.querySelector('.qa-place-piece')),
+      scene: box(view.querySelector('.qa-place-piece .qa-valley')),
       buttons: [...(notice?.querySelectorAll('button') ?? [])].map(box),
       wide: document.documentElement.scrollWidth > innerWidth,
       small: [...document.querySelectorAll('.app-view:not([hidden]) :is(button, select, label)')]
@@ -91,7 +92,7 @@ const one = async (start, button, where) => {
   if (width < 720) {
     // Above the fade at the end of the card area; else the piece has given up all it can.
     const view = seen.area.bottom - (seen.more ? 24 : 0);
-    const least = Math.round((160 * seen.piece.width) / 360);
+    const least = Math.round((160 * seen.scene.width) / 360);
     expect(
       seen.line.bottom <= view + 0.5 || (Math.round(seen.piece.height) === least && seen.more),
       `${where}: the notice's first line is in view, or the piece is at its least and the end fades (${seen.line.bottom} / ${view}, piece ${seen.piece.height})`,

@@ -625,8 +625,11 @@ Opened from the growing step of a moment (screen 0); back leads there.
   again (the window grows or turns). Where more of the card area is
   below its view, its last 24 px fade out, a cue that there is more to
   scroll; where even the least height is not enough (a met station with
-  **Continue** and a version row, or a window lower than 720), the first
-  line stands in that fade. Measured where the screen stands, again
+  **Continue** and a version row, or a window lower than 720), the
+  fade is the cue: the first line stands in it or further down (at 360 ×
+  560 the card alone fills the view). The scale from pixels to units is
+  the scene's width, which stops at 440 px, not the page's. Measured
+  where the screen stands, again
   whenever the page or the card area changes size
   (`packages/ui/src/ui/journey/fit.ts`). Screenshots: the app at 360 ×
   720, 640 and 560

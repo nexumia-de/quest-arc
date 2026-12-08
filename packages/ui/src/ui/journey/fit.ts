@@ -18,7 +18,7 @@ import { PIECE_HEIGHT, PIECE_MIN_HEIGHT } from '../valley/place';
 const FADE = 24;
 
 /**
- * The piece's height in layout units (360 wide, `pixels` on the page)
+ * The piece's height in layout units (360 wide, the scene `pixels` wide on the page)
  * when it is drawn `drawn` high and the notice's first line ends `short`
  * pixels below the card area's view (less than 0: above it). Rounded
  * down, so the line never ends a fraction of a pixel below the view.
@@ -67,10 +67,12 @@ export const fitCardArea = (
     const piece = build.querySelector<HTMLElement>('.qa-place-piece');
     const notice = area.children[1];
     if (!piece || !(notice instanceof HTMLElement)) return;
-    if (main.clientHeight === 0 || piece.clientWidth === 0) return;
+    // The scene's width, not the piece's: the scene stops at 440 px (style.css, `.qa-valley`).
+    const scene = piece.querySelector<HTMLElement>('.qa-valley');
+    if (!scene || main.clientHeight === 0 || scene.clientWidth === 0) return;
     const below = area.getBoundingClientRect().top >= build.getBoundingClientRect().bottom - 1;
     const short = firstLineBottom(area, notice) - (area.getBoundingClientRect().bottom - FADE);
-    const next = below ? pieceHeight(height, short, piece.clientWidth) : PIECE_HEIGHT;
+    const next = below ? pieceHeight(height, short, scene.clientWidth) : PIECE_HEIGHT;
     // Only the first measure comes before the piece was shown, so what grows in it grows again.
     const first = again;
     again = false;
