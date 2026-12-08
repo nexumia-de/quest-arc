@@ -55,10 +55,16 @@ const open = async () => {
   await page.goto(site.url, { waitUntil: 'load' });
   await page.locator('.app-tabs').waitFor();
 };
-/** The text of a button has 4.5 : 1 against what it stands on (#200; light, Playwright's default). */
+/**
+ * The text of a button has 4.5 : 1 against what it stands on, in light
+ * (#200; Playwright's default) and in dark (#217).
+ */
 const readable = async (button, what) => {
-  const ratio = await contrastOf(button);
-  expect(ratio >= 4.5, `${what} has ${ratio.toFixed(2)} : 1`);
+  for (const colorScheme of ['dark', 'light']) {
+    await page.emulateMedia({ colorScheme });
+    const ratio = await contrastOf(button);
+    expect(ratio >= 4.5, `${what} has ${ratio.toFixed(2)} : 1 in ${colorScheme}`);
+  }
 };
 const noOverflow = async (where) => {
   const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);

@@ -5,7 +5,7 @@ import { THEME } from '@questarc/ui/ui/theme';
 import { APP_THEME, appThemeCss } from '../src/theme';
 
 // WCAG 2.2 contrast (docs/behaviour.md, principles): 4.5 : 1 for the
-// accent's texts in the app's light theme (#200).
+// accent's texts in the app's light (#200) and dark (#217) theme.
 type Rgb = [number, number, number];
 const rgb = (colour: string): Rgb => {
   const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(colour)?.[1];
@@ -38,31 +38,38 @@ const mix = (a: Rgb, share: number, b: Rgb): Rgb => [
   a[2] * share + b[2] * (1 - share),
 ];
 
-describe('the app theme (#200)', () => {
-  const light = { ...THEME.shared, ...THEME.light, ...APP_THEME.light };
-  const accent = rgb(light['--c-primary']);
+describe('the app theme (#200, #217)', () => {
+  for (const mode of ['light', 'dark'] as const) {
+    it(`gives the accent 4.5 : 1 in ${mode} where it carries text`, () => {
+      const theme = { ...THEME.shared, ...THEME[mode], ...APP_THEME[mode] };
+      const accent = rgb(theme['--c-primary']);
+      const notice = mix(accent, 0.14, rgb(theme['--bg-lighter'])); // .qa-banner
+      const pairs: [string, Rgb, Rgb][] = [
+        ['accent text on the background', accent, rgb(theme['--bg'])],
+        ['accent text on a card', accent, rgb(theme['--bg-lighter'])],
+        ['accent text on a notice', accent, notice],
+        ['label on a main button', rgb(theme['--button-primary-label']), accent],
+      ];
+      for (const [what, fg, bg] of pairs)
+        expect(contrast(fg, bg), what).toBeGreaterThanOrEqual(4.5);
+    });
+  }
 
-  it('gives the accent 4.5 : 1 in light where it carries text', () => {
-    const notice = mix(accent, 0.14, rgb(light['--bg-lighter'])); // .qa-banner
-    const pairs: [string, Rgb, Rgb][] = [
-      ['accent text on the background', accent, rgb(light['--bg'])],
-      ['accent text on a card', accent, rgb(light['--bg-lighter'])],
-      ['accent text on a notice', accent, notice],
-      ['label on a main button', rgb(light['--button-primary-label']), accent],
-    ];
-    for (const [what, fg, bg] of pairs) expect(contrast(fg, bg), what).toBeGreaterThanOrEqual(4.5);
-  });
-
-  it('writes the accent into the light rule only; dark keeps Super Productivity’s', () => {
+  it('writes each mode’s accent, ring and label into its own rule', () => {
     expect(appThemeCss('light')).toContain('--c-primary:#3563c9');
     expect(appThemeCss('light')).toContain('--focus-ring-color:#3563c9');
-    expect(appThemeCss('dark')).toContain(`--c-primary:${THEME.shared['--c-primary']}`);
-    expect(appThemeCss('dark')).toContain(`--focus-ring-color:${THEME.shared['--c-primary']}`);
+    expect(appThemeCss('light')).toContain('--button-primary-label:#fff');
+    expect(appThemeCss('dark')).toContain('--c-primary:#8ab4f8');
+    expect(appThemeCss('dark')).toContain('--focus-ring-color:#8ab4f8');
+    expect(appThemeCss('dark')).toContain('--button-primary-label:#131314');
   });
 
-  it('sets in dark every variable it overrides in light, so none of light’s leaks into dark', () => {
-    // build.mjs keeps the light `:root` rule under the dark ones.
-    for (const name of Object.keys(APP_THEME.light))
+  it('sets in each mode every variable the other overrides, so none leaks across', () => {
+    // build.mjs keeps the light `:root` rule under the dark ones, and the
+    // user's choice (`data-theme`) can put light over a dark system.
+    for (const name of [...Object.keys(APP_THEME.light), ...Object.keys(APP_THEME.dark)]) {
+      expect(appThemeCss('light'), name).toContain(`${name}:`);
       expect(appThemeCss('dark'), name).toContain(`${name}:`);
+    }
   });
 });
