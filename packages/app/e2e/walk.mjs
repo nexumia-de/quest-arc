@@ -164,6 +164,17 @@ try {
     moments.includes('After getting up') && /growing here/i.test(moments),
     'the home shows the moment with its growing step',
   );
+  // #197: the growing card, its state line included, stands on the first screen, also under the message.
+  expect(
+    await journey.locator('.qa-growing').evaluate((card) => {
+      const main = card.closest('.qa-main');
+      return (
+        main.scrollTop === 0 &&
+        card.getBoundingClientRect().bottom <= main.getBoundingClientRect().bottom + 0.5
+      );
+    }),
+    'the growing card stands on the first screen',
+  );
   await shot('4a-moments');
   await openJourney();
   await journey.getByRole('button', { name: 'Answer' }).click();

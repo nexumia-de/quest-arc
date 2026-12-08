@@ -6,9 +6,13 @@ import { h } from '../dom';
 import { habitBanners } from '../habit-banners';
 import type { Context, Screen } from '../screen';
 import { confirmCard, growingStep } from '../valley/growing';
+import { watchFit } from '../valley/fit';
 import { sceneHeight, valleyModel } from '../valley/model';
 import { valleyScene } from '../valley/scene';
 import { readOnlyScreen } from './read-only';
+
+/** The free height last measured, so a home drawn again starts at it (valley/fit.ts). */
+let lastFree: number | undefined;
 
 /**
  * Screen 0, the home (docs/behaviour.md, #114): the Valley, the user's
@@ -25,24 +29,46 @@ export const homeScreen = (ctx: Context): Screen => {
   if (readOnly) return readOnlyScreen(ctx, readOnly);
   const ended = ctx.draft.ended as { runId: string; title: string } | undefined;
   // The scene is as wide as the page up to 440 px, from 640 px beside a card of at least
-  // 240 px (style.css), and two thirds of the window high.
+  // 240 px (style.css), and two thirds of the window high, less where the growing card
+  // below it would not fit on the first screen (#197).
   const viewport = document.documentElement.clientWidth;
   const page = viewport - 32;
   const pixels = Math.min(440, Math.max(viewport >= 640 ? page - 24 - 240 : page, 1));
-  const model = valleyModel(view.valley, view.anchors, journeys, art(), {
-    height: sceneHeight(window.innerHeight, pixels),
-  });
-  const scene = valleyScene(
-    model,
-    ({ view: place }) =>
-      ctx.go(place.growing ? { name: 'journey' } : { name: 'place', anchorId: place.anchorId }),
-    t('ui.valley.label'),
-  );
+  const heightFor = (free: number | undefined) =>
+    sceneHeight(window.innerHeight, pixels, view.valley.length, free);
+  const draw = (height: number) =>
+    valleyScene(
+      valleyModel(view.valley, view.anchors, journeys, art(), { height }),
+      ({ view: place }) =>
+        ctx.go(place.growing ? { name: 'journey' } : { name: 'place', anchorId: place.anchorId }),
+      t('ui.valley.label'),
+    );
   const active = view.anchors.some((a) => a.growing) ? view.active : undefined;
   const growing = active ? growingStep(ctx, active) : null;
+  let height = heightFor(growing ? lastFree : undefined);
+  let scene = draw(height);
+  // Once the screen stands, the scene takes what is free above the card (valley/fit.ts).
+  const onDrawn = (main: HTMLElement) => {
+    if (!growing) return;
+    watchFit(
+      main,
+      () => scene.element,
+      growing,
+      (free) => {
+        lastFree = free;
+        const next = heightFor(free);
+        if (next === height) return;
+        const drawn = scene.element;
+        height = next;
+        scene = draw(next);
+        drawn.replaceWith(scene.element);
+      },
+    );
+  };
   return {
     title: t('ui.app.name'),
     menu: [{ label: t('ui.shelf.title'), onSelect: () => ctx.go({ name: 'shelf' }) }],
+    onDrawn,
     body: h(
       'div',
       { class: 'qa-home' },
