@@ -7,7 +7,13 @@ import home from '../../../content/art/home.ladder.json';
 import '../src/shared/languages';
 import type { Ladder } from '../src/ui/ladder';
 import { freeHeight } from '../src/ui/valley/fit';
-import { grownSince, minSceneHeight, sceneHeight, valleyModel } from '../src/ui/valley/model';
+import {
+  cardFirst,
+  grownSince,
+  minSceneHeight,
+  sceneHeight,
+  valleyModel,
+} from '../src/ui/valley/model';
 
 // The Valley as the home (#129): what is drawn and said per place, from the
 // engine's valley view and its layout. The DOM is walked in the real-app test.
@@ -305,6 +311,23 @@ describe('the scene is about two thirds of the window high', () => {
     expect(sceneHeight(720, 360, 1, undefined)).toBe(480);
   });
 
+  it('puts the card above the scene where the scene cannot shrink enough (#213)', () => {
+    // 360 × 720: about 395 units are free in the plugin, about 260 in the app under a message
+    expect([1, 3, 4, 5, 6, 9].map((n) => cardFirst(n, 395))).toEqual([
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+    ]);
+    expect([1, 3, 4, 5].map((n) => cardFirst(n, 260))).toEqual([false, false, true, true]);
+    expect(cardFirst(5, 400.4)).toBe(false);
+    expect(cardFirst(5, 399.9)).toBe(true);
+    // beside the scene (640 px and wider) or not yet measured
+    expect(cardFirst(6, undefined)).toBe(false);
+  });
+
   it('is 80 units per place at least, 160 to 480', () => {
     expect([1, 2, 3, 4, 5, 6, 7, 12].map(minSceneHeight)).toEqual([
       160, 160, 240, 320, 400, 480, 480, 480,
@@ -346,15 +369,18 @@ describe('the scene is about two thirds of the window high', () => {
 });
 
 describe('the free height above the growing card (#197)', () => {
-  const box = (top: number, bottom: number) => ({ getBoundingClientRect: () => ({ top, bottom }) });
+  const box = (top: number, bottom: number, left = 16, right = 344) => ({
+    getBoundingClientRect: () => ({ top, bottom, left, right }),
+  });
   const page = (clientHeight: number, scrollTop = 0) =>
     ({ ...box(56, 56 + clientHeight), clientHeight, scrollTop }) as unknown as HTMLElement;
-  const land = (top: number, bottom: number, width = 328) =>
+  const land = (top: number, bottom: number, width = 328, left = 16) =>
     ({
-      ...box(top, bottom),
+      ...box(top, bottom, left, left + width),
       querySelector: () => ({ clientWidth: width }),
     }) as unknown as HTMLElement;
-  const card = (top: number, bottom: number) => box(top, bottom) as unknown as HTMLElement;
+  const card = (top: number, bottom: number, left = 16, right = 344) =>
+    box(top, bottom, left, right) as unknown as HTMLElement;
 
   it('lets the card end where the page ends, in scene units', () => {
     // page 56–590, scene from 72 (16 padding), card 16 below the scene and 150 high
@@ -367,8 +393,16 @@ describe('the free height above the growing card (#197)', () => {
     expect(free).toBeCloseTo(((534 - 16 - 16 - 150) * 360) / 328);
   });
 
+  it('reads the same with the card right above the scene (#213)', () => {
+    // card 72–222, the scene 16 below it
+    const free = freeHeight(page(534), land(238, 675), card(72, 222));
+    expect(free).toBeCloseTo(((534 - 16 - 16 - 150) * 360) / 328);
+  });
+
   it('has nothing to say where the card stands beside the scene or nothing is shown', () => {
-    expect(freeHeight(page(534), land(72, 509), card(72, 222))).toBeUndefined();
+    expect(freeHeight(page(534), land(72, 509, 400), card(72, 222, 440, 700))).toBeUndefined();
+    // beside, but in the first column (just turned from a phone with the card above)
+    expect(freeHeight(page(534), land(72, 509, 400, 300), card(72, 222, 16, 280))).toBeUndefined();
     expect(freeHeight(page(0), land(72, 509), card(525, 675))).toBeNull();
     expect(freeHeight(page(534), land(72, 509, 0), card(525, 675))).toBeNull();
   });

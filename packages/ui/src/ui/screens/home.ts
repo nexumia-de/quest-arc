@@ -6,8 +6,8 @@ import { h } from '../dom';
 import { habitBanners } from '../habit-banners';
 import type { Context, Screen } from '../screen';
 import { confirmCard, growingStep } from '../valley/growing';
-import { swapScene, watchFit } from '../valley/fit';
-import { sceneHeight, valleyModel } from '../valley/model';
+import { placeCard, swapScene, watchFit } from '../valley/fit';
+import { cardFirst, sceneHeight, valleyModel } from '../valley/model';
 import { valleyScene } from '../valley/scene';
 import { readOnlyScreen } from './read-only';
 
@@ -19,9 +19,10 @@ let lastFree: number | undefined;
  * moments as places along one path through the day, drawn from the
  * engine's `valley` view and layout. Below it, within thumb reach: the
  * growing step as a card that opens its journey, the banners, and the
- * main action **A New Moment**. A place opens when tapped: the journey
- * for the growing one, the moment otherwise. Where no moment stands yet
- * the land is plain, with the path.
+ * main action **A New Moment**; the card stands above the scene where
+ * the scene cannot shrink enough to leave the card in view (#213).
+ * A place opens when tapped: the journey for the growing one, the moment
+ * otherwise. Where no moment stands yet the land is plain, with the path.
  */
 export const homeScreen = (ctx: Context): Screen => {
   const { view, journeys } = ctx.state;
@@ -51,6 +52,44 @@ export const homeScreen = (ctx: Context): Screen => {
   const growing = active ? growingStep(ctx, active) : null;
   let height = heightFor(growing ? lastFree : undefined);
   let scene = draw(height);
+  const first = growing !== null && cardFirst(view.valley.length, lastFree);
+  // The card is the first in the column below or beside the scene, or right above it (#213).
+  const side = h(
+    'div',
+    { class: 'qa-home-side qa-stack' },
+    growing,
+    ...view.anchors.map((anchor) => confirmCard(ctx, anchor)),
+    ended
+      ? h(
+          'div',
+          { class: 'qa-banner', role: 'status' },
+          h('p', {}, t('ui.banner.ended', { title: ended.title })),
+          h(
+            'button',
+            {
+              class: 'qa-btn qa-btn-text',
+              type: 'button',
+              onclick: () => {
+                delete ctx.draft.ended;
+                void ctx.write(withdraw(`run-end:${ended.runId}`));
+              },
+            },
+            t('ui.action.undo'),
+          ),
+        )
+      : null,
+    ...habitBanners(ctx),
+    view.anchors.length === 0
+      ? h(
+          'div',
+          { class: 'qa-empty' },
+          h('h2', { class: 'qa-heading' }, t('ui.home.empty.title')),
+          h('p', { class: 'qa-muted' }, t('ui.home.empty.text')),
+        )
+      : null,
+  );
+  const body = h('div', { class: 'qa-home' }, scene.element, side);
+  if (growing && first) placeCard(scene.element, side, growing, true);
   // Once the screen stands, the scene takes what is free above the card (valley/fit.ts).
   // The first fit comes before the scene was shown, so what grows in it grows in its swap.
   let shown = false;
@@ -64,6 +103,7 @@ export const homeScreen = (ctx: Context): Screen => {
         const again = !shown;
         shown = true;
         lastFree = free;
+        placeCard(scene.element, side, growing, cardFirst(view.valley.length, free), main);
         const next = heightFor(free);
         if (next === height) return;
         const drawn = scene.element;
@@ -77,45 +117,7 @@ export const homeScreen = (ctx: Context): Screen => {
     title: t('ui.app.name'),
     menu: [{ label: t('ui.shelf.title'), onSelect: () => ctx.go({ name: 'shelf' }) }],
     onDrawn,
-    body: h(
-      'div',
-      { class: 'qa-home' },
-      scene.element,
-      h(
-        'div',
-        { class: 'qa-home-side qa-stack' },
-        growing,
-        ...view.anchors.map((anchor) => confirmCard(ctx, anchor)),
-        ended
-          ? h(
-              'div',
-              { class: 'qa-banner', role: 'status' },
-              h('p', {}, t('ui.banner.ended', { title: ended.title })),
-              h(
-                'button',
-                {
-                  class: 'qa-btn qa-btn-text',
-                  type: 'button',
-                  onclick: () => {
-                    delete ctx.draft.ended;
-                    void ctx.write(withdraw(`run-end:${ended.runId}`));
-                  },
-                },
-                t('ui.action.undo'),
-              ),
-            )
-          : null,
-        ...habitBanners(ctx),
-        view.anchors.length === 0
-          ? h(
-              'div',
-              { class: 'qa-empty' },
-              h('h2', { class: 'qa-heading' }, t('ui.home.empty.title')),
-              h('p', { class: 'qa-muted' }, t('ui.home.empty.text')),
-            )
-          : null,
-      ),
-    ),
+    body,
     actions: [
       h(
         'button',

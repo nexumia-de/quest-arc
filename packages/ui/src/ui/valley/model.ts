@@ -111,6 +111,14 @@ export const minSceneHeight = (places: number): number =>
   MIN_PLACE_HEIGHT * Math.min(6, Math.max(2, places));
 
 /**
+ * Whether the growing card stands above the scene (#213): where the free
+ * height (valley/fit.ts) is below the least for the scene's places, so the
+ * card below the scene would not stand on the first screen whole.
+ */
+export const cardFirst = (places: number, free: number | undefined): boolean =>
+  free !== undefined && Math.floor(free) < minSceneHeight(places);
+
+/**
  * The scene's height in layout units (360 wide) for a window: about two
  * thirds of its height (#145), but no more than `free`, the height that
  * leaves the whole growing card below it on the first screen (#197,
