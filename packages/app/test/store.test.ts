@@ -78,10 +78,8 @@ describe('the day’s instances', () => {
     // every 3 days from Monday: Thursday is the newest on or before Saturday
     const late = createInstances(habit({ type: 'everyNDays', n: 3 }), '2026-03-07');
     expect(late.task.ids[0]).toBe('rpt_c_2026-03-05');
-    expect(todaysTasks(late, '2026-03-07').map((task) => task.id)).toEqual([
-      'rpt_c_2026-03-05',
-      `rpt_c_${MONDAY}`,
-    ]);
+    // Today lists the habit once, with its newest open task (#196).
+    expect(todaysTasks(late, '2026-03-07').map((task) => task.id)).toEqual(['rpt_c_2026-03-05']);
     const daily = createInstances(habit({ type: 'daily' }), '2026-03-12');
     expect(daily.task.ids).toEqual(['rpt_c_2026-03-12', `rpt_c_${MONDAY}`]);
   });

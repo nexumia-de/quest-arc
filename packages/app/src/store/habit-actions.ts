@@ -50,6 +50,10 @@ export const wontDo = (data: Dataset, taskId: string, now: number): Dataset => {
   return withTasks(data, [{ ...task, isDone: true, doneOn: now, wontDoOn: now }]);
 };
 
+/** Finishes several open tasks as "won't do": a habit's earlier days (#196). */
+export const wontDoAll = (data: Dataset, taskIds: readonly string[], now: number): Dataset =>
+  taskIds.reduce((next, taskId) => wontDo(next, taskId, now), data);
+
 /** Whether the app can show and change this repeat: one of the three schedules. */
 export const isHabit = (cfg: StoredRepeatCfg): boolean => isSupported(toRepeatCfg(cfg));
 

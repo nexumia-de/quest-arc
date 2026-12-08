@@ -13,8 +13,9 @@ import { keepFocus } from './keep-focus';
  * A habit's page (#166; docs/behaviour.md "A habit"): pushed on Today,
  * with the way back in its header. It shows the plan sentence and lets
  * the user change the schedule (the three a stage may use), pause and
- * resume, and leave out the next time. Nothing here ends a habit or
- * removes a task.
+ * resume, and leave out the next time. Tasks still open from earlier
+ * days, which Today leaves out, can be finished as "won't do" here.
+ * Nothing here ends a habit or removes a task.
  */
 
 export interface HabitProps {
@@ -37,6 +38,9 @@ export interface HabitProps {
   /** Coming occurrences the user left out. */
   readonly leftOut: readonly string[];
   readonly takeBack: (day: string) => void;
+  /** Open tasks from earlier days that Today does not list (#196). */
+  readonly earlier: number;
+  readonly wontDoEarlier: () => void;
   readonly back: () => void;
 }
 
@@ -181,6 +185,13 @@ export const renderHabit = (root: HTMLElement, props: HabitProps): void =>
           'div',
           { class: 'qa-stack' },
           props.plan ? h('p', { class: 'qa-plan' }, props.plan) : null,
+          props.earlier > 0
+            ? card(
+                at('habit.earlier', { n: String(props.earlier) }),
+                h('p', { class: 'qa-muted qa-small' }, at('habit.earlier.text')),
+                button('app-habit-earlier', at('habit.earlier.wont-do'), props.wontDoEarlier),
+              )
+            : null,
           scheduleCard(props),
           card(
             at('habit.pause.title'),

@@ -354,6 +354,10 @@ Data screen, restarts offline and gives both back to the device.
 the habit's page, pauses and resumes, changes the schedule and leaves
 out the next time, reading what the app stored after each step; it
 writes `backup-habit-<width>.json` for the import below.
+`e2e/walk-missed.mjs` (both sizes) leaves a habit open on Monday and
+Tuesday and opens the app on Friday: Today shows it once, the habit's
+page offers **Won't Do** for the two earlier ones (and Undo), and on a
+day left out ahead the newest open task stands "from Friday" (#196).
 `e2e/walk-quick.mjs` (both sizes) walks the quick form (#89): an empty
 answer, the five questions, the steps with the kind hint, Keep, the
 start from the user's moment, the recurring task on the chosen

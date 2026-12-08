@@ -705,8 +705,13 @@ the order, `anchors` and the runs for what stands where) and the
   user gave it, else "After getting up" or "At 21:30", as in the
   Valley), in the order of the day (game rules §8). Under it:
   - **The tasks due today** of the steps that start from this moment,
-    and those from an earlier day that are still open ("from <day>",
-    said neutrally: a missed day is a gap, not a debt). Each is a card
+    one card per habit (#196): today's task, or, when today has none,
+    the newest one from an earlier day that is still open. That one
+    says "from Saturday" within the last six days, else "from December
+    12" (with the year when it is another one), said neutrally: a
+    missed day is a gap, not a debt (design rules 13 and 14). Older
+    open tasks of the same habit are not listed here; its page has them
+    (screen 12). Each is a card
     with two buttons: the task with its box, at least 44 px high and as
     wide as the card allows (a tap ticks it off, another opens it
     again), and beside it **More** (44 × 44 px, "More about <task>" for
@@ -795,6 +800,13 @@ deletes a task or reopens one.
 - **Title**: the task's title. Under it the **plan sentence** in the
   user's words ("After getting up, I will drink a glass of water"),
   when a journey's step uses the habit.
+- **Also open from earlier days: 2** (#196), only when the habit has
+  open tasks from earlier days that Today does not list: "Today lists
+  only the newest. Won't Do closes these without counting them; for
+  the journey a missed day is a gap, not a debt." **Won't Do** finishes
+  all of them as on Today (screen 10) and leaves today's task alone; a
+  message "Earlier days left out." offers **Undo**, which opens again
+  those still left out.
 - **Schedule**: "Now: Every day" and the three schedules a stage may
   use ([game rules](game-rules.md) §2): **Every day**, **Every few
   days** (2 to 7, a list), **On chosen weekdays** (seven boxes).
