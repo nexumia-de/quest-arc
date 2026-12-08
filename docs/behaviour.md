@@ -325,14 +325,19 @@ The quick form (#89), in the plugin and the standalone app: **Your Own
 Habit** on the Choose page ("A journey of your own from five short
 questions.") opens it. One question per screen with "Question n of 5",
 nothing focused on opening, **Next** at the bottom, back (the header's)
-to the previous question at any time; an empty answer stays and says
+to the previous question at any time, keeping every answer, also those
+of later questions (#198); an empty answer stays and says
 "A few words here are enough.":
 
 1. **What do you want to do?** The action in the user's words.
 2. **After what?** The moment, the same for every step (rule 2).
 3. **How should it grow?** Minutes, pages, times or "it stays the
    same", with a first and a last step; the steps between are proposed
-   (`proposeSteps`) and each can be changed.
+   (`proposeSteps`) and each can be changed. Leaving a number field
+   updates the other fields in place, without building the question
+   again, so the tap on the next field lands (#198); **Last step**
+   stays empty until the user gives one, so its digits are never added
+   to the first step's.
 4. **How often?** Every day, every few days (how many days apart, 2 to 7) or chosen weekdays (at least one stays ticked).
 5. **Name your journey.** What it builds is chosen on screen 3 with
    **Change**, as for every journey, so the form does not ask twice.
