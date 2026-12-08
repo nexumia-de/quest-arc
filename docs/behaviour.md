@@ -163,9 +163,18 @@ design](journey-design.md#the-place-piece-the-valley-127)); demo
   that is showing, again whenever the page or the card changes size. It
   is never lower than **80 units per place, at least 160, at most 480**
   (the layout's checks hold there for every choice of sides and one to
-  three things), so at 360 × 720 the card stands on the first screen
-  with up to four places (a plan of two lines); with five or six the
-  scene keeps its least height and only the card's first lines show.
+  three things), so at 360 × 720 the card stands below the scene on the
+  first screen with up to four places (a plan of two lines). Where the
+  free height is below that least height (five or six places at 360 ×
+  720, more places, a message showing), the **growing card stands right
+  above the scene** instead, under the header, and the scene keeps its
+  least height below it (#213): the card is in view, the scene starts on
+  the first screen, and the banners stay below the scene. The free
+  height is the same whichever stands first, so the card does not jump
+  back and forth; it moves back below the scene when the window grows or
+  turns, and into the column beside the scene at 640 px and wider. The
+  page's order follows what is seen, so the keyboard reaches the card
+  first, and a focused card keeps the keyboard when it moves.
   A scene drawn again at another height keeps what grows in it, the
   keyboard on a focused place, and a page scrolled down keeps the card
   where it stood.
