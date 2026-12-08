@@ -2,7 +2,7 @@
   "$schema": "../schema/journey.schema.json",
   "format": 3,
   "id": "first-things-first",
-  "version": 5,
+  "version": 6,
   "title": "first-things-first.title",
   "description": "first-things-first.description",
   "why": "first-things-first.why",
@@ -125,7 +125,7 @@
   },
   "texts": {
     "en": {
-      "first-things-first.title": "First Things First",
+      "first-things-first.title": "First things first",
       "first-things-first.description": "From one task on a note to a focused start of your workday, one small step at a time.",
       "first-things-first.why": "Why do you want to start your workday this way? In your own words.",
       "first-things-first.anchor": "sitting down at my desk",
