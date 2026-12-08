@@ -57,5 +57,12 @@ describe('the app theme (#200)', () => {
     expect(appThemeCss('light')).toContain('--c-primary:#3563c9');
     expect(appThemeCss('light')).toContain('--focus-ring-color:#3563c9');
     expect(appThemeCss('dark')).toContain(`--c-primary:${THEME.shared['--c-primary']}`);
+    expect(appThemeCss('dark')).toContain(`--focus-ring-color:${THEME.shared['--c-primary']}`);
+  });
+
+  it('sets in dark every variable it overrides in light, so none of light’s leaks into dark', () => {
+    // build.mjs keeps the light `:root` rule under the dark ones.
+    for (const name of Object.keys(APP_THEME.light))
+      expect(appThemeCss('dark'), name).toContain(`${name}:`);
   });
 });

@@ -29,7 +29,7 @@ the journey is in [journey design](journey-design.md).
   in light, `#3563c9` (5.2 : 1 on the background, 5.6 : 1 under white
   text, 4.6 : 1 on a notice; `packages/app/src/theme.ts`), where Super
   Productivity's `#6495ed` has 2.6 to 3 : 1; the focus ring follows it.
-  Its dark theme keeps `#6495ed`. `test/theme.test.ts` computes the
+  Its dark theme keeps `#6495ed`, for the focus ring too. `test/theme.test.ts` computes the
   ratios, the app's walk measures them on a main button, an outlined
   button and a notice's button. Screenshots, light:
   [main button](screenshots/app-contrast-start-phone-light.png),
