@@ -2,12 +2,13 @@
 // station's card stands right under the build, and under it one notice
 // at a time, by priority: the hard week (put aside with "Got It"), then
 // the weekly look back, then "Try this", then the reminder question.
-// A notice's button sits under its text. At 720 px and wider the card
+// A notice's button sits under its text. On a phone its first line
+// stands in view: the place piece gives up height for it (#219). At 720 px and wider the card
 // and the notice have the same width, and the build and the card stand
 // centred. Run after `npm run build`.
 //
 //   node e2e/walk-notices.mjs [width height]
-/* global document, innerWidth -- in functions the page runs */
+/* global document, innerWidth, requestAnimationFrame -- in functions the page runs */
 import { mkdirSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { expect, launch, serve } from './serve.mjs';
@@ -40,7 +41,9 @@ const openJourney = async () => {
   await card.waitFor();
 };
 const layout = () =>
-  page.evaluate(() => {
+  page.evaluate(async () => {
+    // The piece is fitted once the screen stands (#219): measure after the next frame.
+    await new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done)));
     const view = document.querySelector('.app-view:not([hidden]) .qa-journey');
     const box = (el) => el?.getBoundingClientRect().toJSON();
     const area = view.querySelector('.qa-card-area');
@@ -52,6 +55,17 @@ const layout = () =>
       card: box(area.querySelector('.qa-station-card')),
       notice: box(notice),
       text: box(notice?.querySelector('p')),
+      area: box(area),
+      page: box(view.closest('.qa-main')),
+      more: area.hasAttribute('data-more'),
+      // The first line of the notice's text, and the piece's height (#219).
+      line: (() => {
+        const range = document.createRange();
+        if (notice) range.selectNodeContents(notice.querySelector('p') ?? notice);
+        return range.getClientRects()[0]?.toJSON();
+      })(),
+      piece: box(view.querySelector('.qa-place-piece')),
+      scene: box(view.querySelector('.qa-place-piece .qa-valley')),
       buttons: [...(notice?.querySelectorAll('button') ?? [])].map(box),
       wide: document.documentElement.scrollWidth > innerWidth,
       small: [...document.querySelectorAll('.app-view:not([hidden]) :is(button, select, label)')]
@@ -75,6 +89,19 @@ const one = async (start, button, where) => {
     `${where}: it says ${button}`,
   );
   expect(!seen.wide && seen.small === 0, `${where}: no horizontal scrolling, targets 44 px`);
+  if (width < 720) {
+    // Above the fade at the end of the card area; else the piece has given up all it can.
+    const view = seen.area.bottom - (seen.more ? 24 : 0);
+    const least = Math.round((160 * seen.scene.width) / 360);
+    expect(
+      seen.line.bottom <= view + 0.5 || (Math.round(seen.piece.height) === least && seen.more),
+      `${where}: the notice's first line is in view, or the piece is at its least and the end fades (${seen.line.bottom} / ${view}, piece ${seen.piece.height})`,
+    );
+    expect(
+      seen.area.bottom <= seen.page.bottom + 0.5,
+      `${where}: the card area ends where the page ends (${seen.area.bottom} / ${seen.page.bottom})`,
+    );
+  }
   if (width >= 720) {
     expect(
       Math.abs(seen.card.width - seen.notice.width) < 1 &&

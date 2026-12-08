@@ -5,9 +5,10 @@ import { h } from '../dom';
 import { art } from '../art-store';
 import { buildState } from '../journey/build';
 import { stationCard } from '../journey/card';
+import { fitCardArea } from '../journey/fit';
 import { anchorTitle } from '../journey/moment';
 import { buildLabel } from '../ladder';
-import { placeOfRun, placeSection } from '../valley/place';
+import { placeOfRun, placePiece, placeSection } from '../valley/place';
 import type { Context, MenuItem, Screen } from '../screen';
 import { readOnlyScreen } from './read-only';
 
@@ -93,22 +94,23 @@ export const journeyScreen = (ctx: Context): Screen => {
     shelfItem,
   ];
 
+  const area = h(
+    'div',
+    { class: 'qa-card-area' },
+    // The station card first: it is what the screen is for (#199).
+    stationCard(run, journey, view.todayStr) ?? null,
+    notice(ctx, run, journey) ?? null,
+  ) as HTMLElement;
   return {
     title: anchor ? anchorTitle(anchor, journeys) : t(journey.title),
     layout: 'fill',
     menu,
-    body: h(
-      'div',
-      { class: 'qa-journey' },
-      build,
-      h(
-        'div',
-        { class: 'qa-card-area' },
-        // The station card first: it is what the screen is for (#199).
-        stationCard(run, journey, view.todayStr) ?? null,
-        notice(ctx, run, journey) ?? null,
+    body: h('div', { class: 'qa-journey' }, build, area),
+    // The piece gives up height so the notice's first line shows (#219, journey/fit.ts).
+    onDrawn: (main) =>
+      fitCardArea(main, build, area, (height, again) =>
+        placePiece(ctx, place, label, run.runId, height, again),
       ),
-    ),
     actions,
   };
 };

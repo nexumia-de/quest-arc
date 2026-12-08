@@ -6,7 +6,7 @@ import { h, icon, ICONS } from '../dom';
 import { buildState, hueOf, versionRow } from '../journey/build';
 import { buildWords } from '../ladder';
 import type { Context } from '../screen';
-import { valleyModel, type PlaceModel } from './model';
+import { minSceneHeight, valleyModel, type PlaceModel } from './model';
 import { valleyScene } from './scene';
 
 /**
@@ -17,7 +17,12 @@ import { valleyScene } from './scene';
  */
 
 /** The scene's height: one place fills it. */
-const HEIGHT = 230;
+export const PIECE_HEIGHT = 230;
+/**
+ * The least height the piece gives way to on the journey screen (#219,
+ * journey/fit.ts): the Valley's least for one place (`minSceneHeight`).
+ */
+export const PIECE_MIN_HEIGHT = minSceneHeight(1);
 
 /**
  * The place a run stands at: the place of its anchor, or, for a run from
@@ -43,22 +48,27 @@ export const placeOfRun = (ctx: Context, run: RunView): ValleyPlace => {
   };
 };
 
-/** The large piece of one place; `label` names it for screen readers (else the place in words). */
+/**
+ * The large piece of one place; `label` names it for screen readers (else the place in words).
+ * `again`: the same piece drawn at another height, so what grows in it still grows.
+ */
 export const placePiece = (
   ctx: Context,
   place: ValleyPlace,
   label?: string,
   runId?: string,
+  height = PIECE_HEIGHT,
+  again = false,
 ): HTMLElement => {
   const { anchors } = ctx.state.view;
   const model = valleyModel([place], anchors, ctx.state.journeys, art(), {
-    height: HEIGHT,
+    height,
     own: true,
     marker: true,
     ...(runId ? { runId } : {}),
   });
   const only: PlaceModel | undefined = model.places[0];
-  const scene = valleyScene(model, undefined, label ?? only?.label ?? t('ui.valley.label'));
+  const scene = valleyScene(model, undefined, label ?? only?.label ?? t('ui.valley.label'), again);
   // The pencil opens "Change this moment"; a run from before anchors has no moment yet.
   return h(
     'div',

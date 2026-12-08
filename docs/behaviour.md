@@ -615,8 +615,29 @@ Opened from the growing step of a moment (screen 0); back leads there.
   notice's buttons always stand in one row at the end, under its text.
   Dismissing a banner and skipping the weekly question are remembered
   on the device only; they are not choices.
+- **The notice's first line on the first screen** (#219): on a phone
+  the card area takes what the page leaves under the build and scrolls
+  on its own, so it ends at the page's end (above the app's tab bar and
+  the action bar). While a notice stands, the place piece gives up
+  height, from its 230 units down to the least for one place (160, as
+  in the Valley), until the first line of the notice's text stands in
+  the card area's view; it takes its height back when there is room
+  again (the window grows or turns). Where more of the card area is
+  below its view, its last 24 px fade out, a cue that there is more to
+  scroll; where even the least height is not enough (a met station with
+  **Continue** and a version row, or a window lower than 720), the
+  fade is the cue: the first line stands in it or further down (at 360 ×
+  560 the card alone fills the view). The scale from pixels to units is
+  the scene's width, which stops at 440 px, not the page's. Measured
+  where the screen stands, again
+  whenever the page or the card area changes size
+  (`packages/ui/src/ui/journey/fit.ts`). Screenshots: the app at 360 ×
+  720, 640 and 560
+  ([app](screenshots/journey-notice-app-phone.png)), a met station in
+  the plugin ([met](screenshots/journey-notice-met-phone-light.png)).
 - At 720 px and wider the build (440 px) and the column of the card and
-  its notice (560 px, both the same width) stand side by side, centred.
+  its notice (560 px, both the same width) stand side by side, centred;
+  the piece keeps its height there.
   Screenshots (hard week, after a long break):
   [phone](screenshots/journey-notices-phone-light.png),
   [phone, dark](screenshots/journey-notices-phone-dark.png),

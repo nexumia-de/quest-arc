@@ -369,7 +369,10 @@ weekdays, the record `journey:own-…` and the first completion.
 week without ticks: the station's card first, under it one notice at a
 time (hard week with **Got It**, weekly look back, "Try this", the
 reminder question), its buttons under its text, and at 1200 px card and
-notice one column wide, build and card centred (#199).
+notice one column wide, build and card centred (#199). At 360 px the
+card area ends on the screen and the notice's first line stands above
+its fade, or the piece is at its least and the area fades (#219); it
+also runs at lower windows (`node e2e/walk-notices.mjs 360 640`) and where the page is wider than the scene (`700 500`).
 `e2e/walk-focus.mjs` (360 × 720) types in the quick form's first answer
 and first step, starts the next day while the field has the focus (the
 hooks `dayChange` and `dataChanged` redraw the view) and checks that the
