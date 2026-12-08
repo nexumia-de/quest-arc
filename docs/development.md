@@ -377,7 +377,12 @@ focus and the caret stay and the next keys land in the field; an emptied
 number field stays empty (#193).
 `e2e/walk-start-date.mjs` (360 × 720) picks a later day under **Pick a
 date** and checks that the stored `run:` and first `stage:` record carry
-that day (#182). Last,
+that day (#182). `e2e/walk-own-texts.mjs` (both sizes) checks that
+the app speaks for itself (#201): the welcome says QuestArc makes the
+tasks, a fresh set-up offers no existing task and suggests an alarm, the
+journey's menu has no Settings, the Data tab opens "How QuestArc
+motivates you" and removes QuestArc's data "on this device", and after
+the removal the kept task is offered at the next set-up. Last,
 `e2e/pwa.mjs` checks the build as a PWA at the root, as
 Cloudflare serves it: installable, every file
 cached, offline, updated by a new build ([PWA release](pwa-release.md)).

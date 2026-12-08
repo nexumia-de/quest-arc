@@ -211,9 +211,29 @@ const start = async (root: HTMLElement): Promise<void> => {
       },
     });
   };
-  const draw = async (): Promise<void> => {
-    keepData(store.data.taskRepeatCfg.ids.length > 0);
-    drawToday();
+  /** The keys of the records QuestArc holds; removed ones are empty until the next load. */
+  const stored = (records: State['records']): string[] =>
+    Object.keys(records).filter((key) => records[key] !== '');
+  /** The Data tab's own state: the motivates page open, the removal asked. */
+  let motivates = false;
+  let confirmRemove = false;
+  // Removes QuestArc's records, never tasks, and starts the journey
+  // view again from the welcome, as the plugin's settings screen does.
+  const removeRecords = async (): Promise<void> => {
+    try {
+      const next = await game.write(
+        Object.fromEntries(stored((await game.state()).records).map((key) => [key, ''])),
+      );
+      confirmRemove = false;
+      journey.update(next);
+      journey.welcome();
+      shell.show('journey');
+    } catch {
+      shell.message(t('ui.error.write'));
+    }
+    void draw();
+  };
+  const drawData = (): void => {
     renderData(shell.views.data, {
       dayStart: dayStartTime(store.data),
       setDayStart: (time) => void replace(withDayStart(store.data, time)),
@@ -232,12 +252,35 @@ const start = async (root: HTMLElement): Promise<void> => {
         applyAppearance(document.documentElement, choice);
         void draw();
       },
+      motivates,
+      setMotivates: (open) => {
+        motivates = open;
+        drawData();
+        shell.views.data
+          .querySelector<HTMLElement>(open ? '#app-data-back' : '#app-motivates')
+          ?.focus();
+      },
+      removeData: {
+        count: stored(known?.records ?? {}).length,
+        confirming: confirmRemove,
+        setConfirming: (on) => {
+          confirmRemove = on;
+          drawData();
+        },
+        remove: () => void removeRecords(),
+      },
     });
+  };
+  const draw = async (): Promise<void> => {
+    keepData(store.data.taskRepeatCfg.ids.length > 0);
+    drawToday();
+    drawData();
     try {
       const state = await game.state();
       if (state !== known) {
         known = state;
         drawToday();
+        drawData();
       }
       journey.update(state);
     } catch {
