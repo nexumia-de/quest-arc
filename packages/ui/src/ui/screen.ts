@@ -92,4 +92,6 @@ export interface Screen {
   readonly layout?: 'scroll' | 'fill';
   /** Called after the screen was opened (not after a redraw). */
   readonly onShow?: () => void;
+  /** Called after every draw, with the screen's scrolling page in the document. */
+  readonly onDrawn?: (main: HTMLElement) => void;
 }

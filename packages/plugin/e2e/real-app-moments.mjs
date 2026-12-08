@@ -90,6 +90,19 @@ try {
   expect(moments.includes('Today: done.'), 'the growing step says today is done');
   expect((await view().locator('.qa-valley-place').count()) === 1, 'one place in the Valley');
   expect((await view().locator('.qa-home input').count()) === 0, 'the home has no boxes to tick');
+  // #197: the growing card, its state line included, stands on the first screen.
+  expect(
+    await view()
+      .locator('.qa-growing')
+      .evaluate((card) => {
+        const main = card.closest('.qa-main');
+        return (
+          main.scrollTop === 0 &&
+          card.getBoundingClientRect().bottom <= main.getBoundingClientRect().bottom + 0.5
+        );
+      }),
+    'the growing card stands on the first screen',
+  );
   await name('1-home');
   // Home → place → back: the growing place opens its journey, back leads to the Valley.
   await view().locator('.qa-valley-place').click();

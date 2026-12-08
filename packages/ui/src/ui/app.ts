@@ -206,6 +206,7 @@ export const createApp = (root: HTMLElement, client: Client, host: ViewHost) => 
       el.scrollTop = kept.get(el.dataset.scrollKey ?? 'main') ?? 0;
     }
     restoreFocus(root, focus);
+    screen.onDrawn?.(main as HTMLElement);
     if (navigated) screen.onShow?.();
   };
 

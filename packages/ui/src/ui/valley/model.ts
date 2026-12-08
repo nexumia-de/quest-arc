@@ -99,15 +99,39 @@ const wording = (
 const EMPTY_HEIGHT = 240;
 
 /**
- * The scene's height in layout units (360 wide) for a window: about two
- * thirds of its height, so the growing card starts on the first screen
- * (#145), never below 480, the height at which the layout's checks hold
- * for six places and beyond (`valleyProblems`). The page is `pixels`
- * wide and the scene stands as wide as it, so units are scaled to it.
+ * The least height of the Valley's scene in layout units (360 wide) for
+ * `places` places: 80 per place, as six fill 480, and never below 160;
+ * from six places on 480, as the scene grows longer with more. The
+ * layout's checks hold there for every choice of sides with one to three
+ * things at each place (`valleyProblems`; they fail first at about 95,
+ * 140, 215, 285, 355 and 430 for one to six places).
  */
-export const MIN_SCENE_HEIGHT = 480;
-export const sceneHeight = (windowHeight: number, pixels: number): number =>
-  Math.max(MIN_SCENE_HEIGHT, Math.round(((2 / 3) * windowHeight * 360) / Math.max(pixels, 1)));
+const MIN_PLACE_HEIGHT = 80;
+export const minSceneHeight = (places: number): number =>
+  MIN_PLACE_HEIGHT * Math.min(6, Math.max(2, places));
+
+/**
+ * The scene's height in layout units (360 wide) for a window: about two
+ * thirds of its height (#145), but no more than `free`, the height that
+ * leaves the whole growing card below it on the first screen (#197,
+ * valley/fit.ts), and never below the least for its number of places.
+ * The page is `pixels` wide and the scene stands as wide as it, so units
+ * are scaled to it.
+ */
+export const sceneHeight = (
+  windowHeight: number,
+  pixels: number,
+  places: number,
+  free?: number,
+): number =>
+  Math.max(
+    minSceneHeight(places),
+    Math.min(
+      Math.round(((2 / 3) * windowHeight * 360) / Math.max(pixels, 1)),
+      // down, so the card's end never stands a fraction of a pixel below the page
+      Math.floor(free ?? Infinity),
+    ),
+  );
 
 /**
  * The flowers of a growing thing (#152): each is a picture in the build's
@@ -132,7 +156,7 @@ export interface ModelOptions {
   readonly height?: number;
   /**
    * One place's own page: the height is used as given, below the Valley's
-   * minimum (which keeps the layout's checks for six places and beyond).
+   * minimum for its number of places (`minSceneHeight`).
    */
   readonly own?: boolean;
   /** The journey whose page it is: the place is about its thing. */
@@ -154,7 +178,7 @@ export const valleyModel = (
       ? EMPTY_HEIGHT
       : options.height === undefined || options.own
         ? options.height
-        : Math.max(options.height, MIN_SCENE_HEIGHT);
+        : Math.max(options.height, minSceneHeight(places.length));
   const geometry = valleyLayout({
     sides: places.map((p) => p.side),
     things: places.map((p) => p.things.length),

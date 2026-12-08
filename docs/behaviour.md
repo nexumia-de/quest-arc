@@ -136,10 +136,20 @@ design](journey-design.md#the-place-piece-the-valley-127)); demo
   thing and version, the growing step, the sign). The drawing itself is
   hidden from them.
 - **Size.** The scene is 360 units wide and about **two thirds of the
-  window high** (480 units in a 720-high window, never less: the
-  layout's checks hold from 480 for any number of places), so the growing
-  card starts on the first screen; `valleyLayout` takes the height, the
-  screen draws nothing of its own. With more than six places the scene is
+  window high**, but no higher than leaves the **whole growing card**
+  below it on the first screen (#197): measured where the screen stands,
+  after the header, the action bar, the app's tab bar and a message bar
+  that is showing, again whenever the page or the card changes size. It
+  is never lower than **80 units per place, at least 160, at most 480**
+  (the layout's checks hold there for every choice of sides and one to
+  three things), so at 360 × 720 the card stands on the first screen
+  with up to four places (a plan of two lines); with five or six the
+  scene keeps its least height and only the card's first lines show.
+  A scene drawn again at another height keeps what grows in it, the
+  keyboard on a focused place, and a page scrolled down keeps the card
+  where it stood.
+  `valleyLayout` takes the height, the screen draws nothing of its own.
+  With more than six places the scene is
   longer and scrolls with the page. It is as wide as the page up to 440
   px, so there is no horizontal scrolling at 360 or narrower; the names'
   text size follows its width. Where the page is wider, the scene stands
