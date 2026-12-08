@@ -81,7 +81,7 @@ export const journeyScreen = (ctx: Context): Screen => {
       label: t('ui.menu.end'),
       onSelect: () =>
         void (async () => {
-          const ended = await endedDraft(ctx, run.runId, station?.stageId, t(journey.title));
+          const ended = await endedDraft(ctx, run, station?.stageId, t(journey.title));
           await ctx.write(endJourney(run.runId, today));
           ctx.reset({ name: 'home' }, { ended });
         })(),

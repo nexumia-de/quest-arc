@@ -19,7 +19,7 @@ import { isStopped, stopHabit, undoStop } from '../store/stop-habit';
 import type { Store } from '../store/store';
 import { at } from '../texts';
 import { dayInWords } from './day-words';
-import { renderHabit } from './habit';
+import { renderHabit, type HabitProps } from './habit';
 import { boundConfigs, growingConfigs, type Game } from './today-moments';
 
 /**
@@ -68,10 +68,15 @@ export const createHabitPage = (options: HabitPageOptions): HabitPage => {
   const tasksNow = () =>
     Object.values(store.data.task.entities).filter((task) => task !== undefined);
 
-  /** Whether a journey grows this habit now: then ending the journey stops it (#195). */
-  const grownByJourney = (cfgId: string): boolean => {
+  /**
+   * Whether a journey grows this habit now: then ending the journey stops
+   * it (#195). Before the game state is known, nothing is offered.
+   */
+  const stopping = (cfg: StoredRepeatCfg): HabitProps['stopping'] => {
+    if (isStopped(cfg, today())) return 'stopped';
     const game = options.game();
-    return !!game && growingConfigs(game, tasksNow()).has(cfgId);
+    if (!game) return 'unknown';
+    return growingConfigs(game, tasksNow()).has(cfg.id) ? 'journey' : 'offered';
   };
 
   /** The plan sentence of the journey's step that uses this habit, in the user's words. */
@@ -145,11 +150,7 @@ export const createHabitPage = (options: HabitPageOptions): HabitPage => {
           ),
         leftOut: leftOut(cfg, today()),
         takeBack: (day) => void change((data) => takeBack(data, cfgId, day, today())),
-        stopping: isStopped(cfg, today())
-          ? 'stopped'
-          : grownByJourney(cfgId)
-            ? 'journey'
-            : 'offered',
+        stopping: stopping(cfg),
         stop: () => {
           const day = today();
           const before = cfg.repeatUntilDay ?? undefined;

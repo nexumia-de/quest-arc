@@ -1,7 +1,8 @@
-import { withdraw } from '@questarc/engine';
+import { withdraw, type RunView } from '@questarc/engine';
 
 import { t } from '../shared/texts';
 import { h } from './dom';
+import { configOfStage, growingConfigs } from './growing-configs';
 import type { Context } from './screen';
 
 /**
@@ -21,27 +22,35 @@ export interface Ended {
   readonly undoStop?: () => Promise<void>;
 }
 
-/** What to keep in the home's draft after ending `runId`: the task's repeat, if it can be stopped. */
+/**
+ * What to keep in the home's draft after ending `run`: the task's
+ * repeat, if it can be stopped. Not when another open journey grows the
+ * same repeat: only ending that one stops it.
+ */
 export const endedDraft = async (
   ctx: Context,
-  runId: string,
+  run: RunView,
   stageId: string | undefined,
   title: string,
 ): Promise<Ended> => {
+  const { runId } = run;
   if (!ctx.host.stopHabit || stageId === undefined) return { runId, title };
-  const binding = ctx.state.records[`binding:${runId}:${stageId}`] as
-    { taskId?: string; repeatCfgId?: string } | undefined;
-  // A binding written before its task repeated names no config: the task's own is used.
-  const cfgId =
-    binding?.repeatCfgId ??
-    (binding?.taskId
-      ? (await ctx.host.getAppState()).tasks[binding.taskId]?.repeatCfgId
-      : undefined);
-  return cfgId ? { runId, title, cfgId } : { runId, title };
+  const { tasks } = await ctx.host.getAppState();
+  const cfgOfTask = (taskId: string) => tasks[taskId]?.repeatCfgId ?? undefined;
+  const cfgId = configOfStage(ctx.state.records, cfgOfTask)(run, stageId);
+  return cfgId && !growingConfigs(ctx.state, cfgOfTask, runId).has(cfgId)
+    ? { runId, title, cfgId }
+    : { runId, title };
 };
 
-const button = (label: string, onclick: () => void): Node =>
-  h('button', { class: 'qa-btn qa-btn-text', type: 'button', onclick }, label);
+const button = (label: string, onclick: () => void, id?: string): Node =>
+  h(
+    'button',
+    { class: 'qa-btn qa-btn-text', type: 'button', onclick, ...(id ? { id } : {}) },
+    label,
+  );
+
+const UNDO_ID = 'qa-ended-undo';
 
 export const endedBanner = (ctx: Context): HTMLElement | null => {
   const ended = ctx.draft.ended as Ended | undefined;
@@ -57,6 +66,8 @@ export const endedBanner = (ctx: Context): HTMLElement | null => {
     const undoStop = await stopHabit(ended.cfgId);
     ctx.draft.ended = { ...ended, undoStop };
     ctx.redraw();
+    // The button is gone: the keyboard stays on the message, at its Undo.
+    document.getElementById(UNDO_ID)?.focus();
   };
   return h(
     'div',
@@ -66,7 +77,7 @@ export const endedBanner = (ctx: Context): HTMLElement | null => {
       {},
       t(ended.undoStop ? 'ui.banner.ended-stopped' : 'ui.banner.ended', { title: ended.title }),
     ),
-    button(t('ui.action.undo'), undo),
+    button(t('ui.action.undo'), undo, UNDO_ID),
     stopHabit && ended.cfgId && !ended.undoStop
       ? button(t('ui.banner.stop-task'), () => void stop())
       : null,

@@ -59,6 +59,9 @@ const storedWhen = async (ready) => {
   }
   return data;
 };
+/** Whether the keyboard is on the element (after a choice its button is gone). */
+const focused = (selector) =>
+  page.evaluate((sel) => document.activeElement?.matches(sel) ?? false, selector);
 const fits = async (where) => {
   const seen = await page.evaluate(() => ({
     wide: document.documentElement.scrollWidth > innerWidth,
@@ -142,6 +145,7 @@ try {
   await journey.getByText('Your earlier task makes no new tasks.', { exact: false }).waitFor();
   let data = await storedWhen((d) => cfg(d, water).repeatUntilDay === day(4));
   expect(cfg(data, water).repeatUntilDay === day(4), 'replace ends the earlier repeat with today');
+  expect(await focused('#qa-earlier-undo'), 'after Replace the keyboard is on its Undo');
   await journey.getByRole('button', { name: 'Undo' }).scrollIntoViewIfNeeded();
   await shot('1-replaced');
   await journey.getByRole('button', { name: 'Undo' }).click();
@@ -149,6 +153,7 @@ try {
   expect(!('repeatUntilDay' in cfg(data, water)), 'undo takes the end date back');
   await journey.getByRole('button', { name: 'Keep Both' }).click();
   await journey.getByText('You keep both tasks.').waitFor();
+  expect(await focused('#qa-earlier-kept'), 'after Keep Both the keyboard is on its text');
   await journey.getByRole('button', { name: 'Create the task' }).click();
   await page.getByRole('checkbox', { name: STRETCH }).waitFor();
   data = await stored();
@@ -213,6 +218,7 @@ try {
   await journey.getByText(/and stopped its task/).waitFor();
   data = await storedWhen((d) => cfg(d, stretch).repeatUntilDay === day(5));
   expect(cfg(data, stretch).repeatUntilDay === day(5), 'Stop the Task Too ends its repeat');
+  expect(await focused('#qa-ended-undo'), 'after Stop the Task Too the keyboard is on Undo');
   await journey.getByText(/and stopped its task/).scrollIntoViewIfNeeded();
   await shot('6-ended-stopped');
   await journey.getByRole('button', { name: 'Undo' }).click();

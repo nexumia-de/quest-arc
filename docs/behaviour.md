@@ -485,11 +485,12 @@ Opened from the growing step of a moment (screen 0); back leads there.
   Settings). **End journey**
   happens at once and offers **Undo** (it writes one record, withdrawn
   by Undo). In the standalone app the message also offers **Stop the
-  Task Too** (#195) when the station had a task: it ends that task's
+  Task Too** (#195) when the station had a task that no other open
+  journey grows: it ends that task's
   repeat with today as **Stop This Habit** does (screen 12), the message
   then says "You ended "A gentle morning" and stopped its task.", and
-  Undo takes back both. In Super Productivity the task stays the
-  user's to end there.
+  Undo takes back both; after the stop the keyboard is on Undo. In
+  Super Productivity the task stays the user's to end there.
 - **The build** (#100, #110, #130, [journey
   design](journey-design.md#the-journey-screen-with-the-build)). The
   title is the place's name. The upper part is the **place piece drawn
@@ -961,6 +962,10 @@ In Pensum, step 2 creates the repeat itself.
    does, then "Your earlier task makes no new tasks. What you did stays
    counted." with **Undo**) and **Keep Both** (writes nothing, then "You
    keep both tasks."). Neither is suggested; choosing none keeps both.
+   After a choice the keyboard is on what took its place (Undo or the
+   text). When another open journey grows the earlier task, it says
+   "Your earlier task stays: another journey grows it. To stop it, end
+   that journey: it then offers to stop the task too." instead.
 5. Last stage: the ending story, the journey moves to the shelf, the
    habit stays as a maintained habit and stands at its moment; **Done**
    leads to the home (screen 0).

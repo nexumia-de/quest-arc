@@ -127,12 +127,8 @@ export const setupScreen = (ctx: Context, runId?: string): Screen => {
         ? h('p', { class: 'qa-muted' }, reminderQuestion(run, 'ui.setup.reminder'))
         : null,
       pairField(ctx, run, stage, plan),
-      prevTask && !target.habit && station.state === 'unbound' && !task
-        ? earlierTask(
-            ctx,
-            prevTask,
-            prevTask.repeatCfgId ? app?.taskRepeatCfgs[prevTask.repeatCfgId] : undefined,
-          )
+      app && prevTask && !target.habit && station.state === 'unbound' && !task
+        ? earlierTask(ctx, prevTask, app)
         : null,
       Object.keys(skip).length > 0
         ? h(

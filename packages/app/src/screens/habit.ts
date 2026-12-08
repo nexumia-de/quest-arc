@@ -40,9 +40,10 @@ export interface HabitProps {
   readonly takeBack: (day: string) => void;
   /**
    * `offered`: **Stop This Habit**; `journey`: the growing step of an open
-   * journey, stopped by ending the journey; `stopped`: no task after today.
+   * journey, stopped by ending the journey; `stopped`: no task after today;
+   * `unknown`: the game state is not read yet, so no stop is offered.
    */
-  readonly stopping: 'offered' | 'journey' | 'stopped';
+  readonly stopping: 'offered' | 'journey' | 'stopped' | 'unknown';
   readonly stop: () => void;
   readonly back: () => void;
 }
@@ -231,7 +232,7 @@ const habitCards = (props: HabitProps): Node[] => [
       ),
     ),
   ),
-  stopCard(props),
+  ...(props.stopping === 'unknown' ? [] : [stopCard(props)]),
 ];
 
 const stopCard = (props: HabitProps): Node =>

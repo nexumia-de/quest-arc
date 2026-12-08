@@ -333,6 +333,7 @@
   "ui.setup.keep-both": "Keep Both",
   "ui.setup.replaced": "Your earlier task makes no new tasks. What you did stays counted.",
   "ui.setup.kept": "You keep both tasks.",
+  "ui.setup.earlier-grown": "Your earlier task stays: another journey grows it. To stop it, end that journey: it then offers to stop the task too.",
   "ui.setup.skip": "Is this already part of your day? You could pass this station. It shows as already yours and counts nothing.",
   "ui.pick.title": "Use an existing task",
   "ui.pick.loading": "Reading your recurring tasks…",

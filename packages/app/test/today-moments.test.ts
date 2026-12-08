@@ -3,6 +3,7 @@ import type { AnchorView, GameView, RunView, ValleyPlace } from '@questarc/engin
 import { createBrain } from '@questarc/ui/adapter/brain';
 import { builtInJourneys } from '@questarc/ui/shared/content';
 import '@questarc/ui/shared/languages';
+import { growingConfigs as growingIn } from '@questarc/ui/ui/growing-configs';
 import { describe, expect, it } from 'vitest';
 
 import { createHost } from '../src/host';
@@ -154,6 +155,19 @@ describe('Today by moments', () => {
       [task('now', 'c1')],
     );
     expect([...grown].sort()).toEqual(['c1', 'c3']);
+  });
+
+  it('leaves out the journey that ends when it names the habits other journeys grow', () => {
+    const state = game(
+      { active: run('r1', 'a1'), paused: [run('r3', 'a3')] },
+      {
+        [`binding:r1:${stage.id}`]: { taskId: 't1', repeatCfgId: 'c1' },
+        [`binding:r3:${stage.id}`]: { taskId: 't3' },
+      },
+    );
+    const cfgOfTask = (taskId: string) => (taskId === 't3' ? 'c3' : undefined);
+    expect([...growingIn(state, cfgOfTask, 'r1')]).toEqual(['c3']);
+    expect([...growingIn(state, cfgOfTask, 'r3')]).toEqual(['c1']);
   });
 
   it('is a plain list until the game is known, and nothing when nothing is due', () => {

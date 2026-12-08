@@ -493,6 +493,21 @@ describe('the journey after these changes', () => {
     brain.stop();
   });
 
+  it('gives a second stop of the same day the first one’s undo (a double tap)', async () => {
+    const { store, cfgId, brain, host } = await setup();
+    const first = await host.view.stopHabit?.(cfgId);
+    const second = await host.view.stopHabit?.(cfgId);
+    expect(second).toBe(first);
+    await second?.();
+    expect(store.data.taskRepeatCfg.entities[cfgId]).not.toHaveProperty('repeatUntilDay');
+    // Stopped again after the undo: a new stop with its own undo.
+    const again = await host.view.stopHabit?.(cfgId);
+    expect(again).not.toBe(first);
+    await again?.();
+    expect(store.data.taskRepeatCfg.entities[cfgId]).not.toHaveProperty('repeatUntilDay');
+    brain.stop();
+  });
+
   it('keeps the stage followed after a schedule change', async () => {
     const { change, cfgId, brain } = await setup();
     const state = await change((data) =>

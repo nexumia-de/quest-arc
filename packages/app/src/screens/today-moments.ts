@@ -2,6 +2,7 @@ import type { RunView } from '@questarc/engine';
 import { capitalise } from '@questarc/ui/shared/plan';
 import type { State } from '@questarc/ui/shared/protocol';
 import { stageAction } from '@questarc/ui/shared/texts';
+import { configOfStage, growingConfigs as growingIn } from '@questarc/ui/ui/growing-configs';
 import { anchorTitle } from '@questarc/ui/ui/journey/moment';
 
 import type { StoredTask } from '../store/dataset';
@@ -31,7 +32,6 @@ export interface TodayMoment {
 }
 
 export type Game = Pick<State, 'view' | 'journeys' | 'records'>;
-type Binding = { taskId?: string; repeatCfgId?: string } | undefined;
 
 /** What a bound repeat config is in the game: its run and stage, and how it stands. */
 export interface Bound {
@@ -41,20 +41,11 @@ export interface Bound {
   readonly stageId: string;
 }
 
-/** The repeat config a run's stage is bound to. */
-const configOfStage = (
-  records: Game['records'],
-  allTasks: readonly StoredTask[],
-): ((run: RunView, stageId: string) => string | undefined) => {
+const cfgOfTasks = (allTasks: readonly StoredTask[]): ((taskId: string) => string | undefined) => {
   const cfgOfTask = new Map(
     allTasks.flatMap((task) => (task.repeatCfgId ? [[task.id, task.repeatCfgId] as const] : [])),
   );
-  return (run, stageId) => {
-    const binding = records[`binding:${run.runId}:${stageId}`] as Binding;
-    // A binding written before its task repeated names no config: the
-    // bound task's own is used, as the engine does.
-    return binding?.repeatCfgId ?? cfgOfTask.get(binding?.taskId ?? '');
-  };
+  return (taskId) => cfgOfTask.get(taskId);
 };
 
 /**
@@ -62,19 +53,8 @@ const configOfStage = (
  * or paused (#195): the step a journey grows, which only ending the
  * journey stops.
  */
-export const growingConfigs = (
-  { view, records }: Game,
-  allTasks: readonly StoredTask[],
-): Set<string> => {
-  const cfgOf = configOfStage(records, allTasks);
-  return new Set(
-    [...view.paused, ...(view.active ? [view.active] : [])].flatMap((run) => {
-      const stageId = run.stations[run.position.stage]?.stageId;
-      const cfgId = stageId === undefined ? undefined : cfgOf(run, stageId);
-      return cfgId ? [cfgId] : [];
-    }),
-  );
-};
+export const growingConfigs = (game: Game, allTasks: readonly StoredTask[]): Set<string> =>
+  growingIn(game, cfgOfTasks(allTasks));
 
 /**
  * What each bound repeat config is in the game. A config bound to
@@ -85,7 +65,7 @@ export const boundConfigs = (
   { view, records }: Game,
   allTasks: readonly StoredTask[],
 ): Map<string, Bound> => {
-  const cfgOf = configOfStage(records, allTasks);
+  const cfgOf = configOfStage(records, cfgOfTasks(allTasks));
   const found = new Map<string, Bound>();
   const rank = { 'by-itself': 0, followed: 1, growing: 2 };
   const put = (run: RunView, stageId: string, kind: Bound['kind']) => {

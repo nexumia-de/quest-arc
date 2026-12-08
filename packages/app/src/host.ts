@@ -109,15 +109,25 @@ export const createHost = ({
     return { taskId, repeatCfgId };
   };
 
+  // The undo of each stop still open, by repeat and day: a second tap
+  // before the screen redraws gets the first one's, which knows the end
+  // date the repeat had before.
+  const stops = new Map<string, () => Promise<void>>();
   const stopHabit: NonNullable<ViewHost['stopHabit']> = async (cfgId) => {
     const day = dayContext(store.data, now()).todayStr;
+    const key = `${cfgId}:${day}`;
+    const open = stops.get(key);
+    if (open && store.data.taskRepeatCfg.entities[cfgId]?.repeatUntilDay === day) return open;
     const before = store.data.taskRepeatCfg.entities[cfgId]?.repeatUntilDay ?? undefined;
     await store.update((data) => stopRepeat(data, cfgId, day));
     emit('dataChanged');
-    return async () => {
+    const undo = async () => {
+      if (stops.get(key) === undo) stops.delete(key);
       await store.update((data) => undoStop(data, cfgId, day, before));
       emit('dataChanged');
     };
+    stops.set(key, undo);
+    return undo;
   };
 
   const view: ViewHost = {

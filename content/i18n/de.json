@@ -333,6 +333,7 @@
   "ui.setup.keep-both": "Beide behalten",
   "ui.setup.replaced": "Aus deiner früheren Aufgabe entstehen keine neuen Aufgaben. Was du getan hast, zählt weiter.",
   "ui.setup.kept": "Du behältst beide Aufgaben.",
+  "ui.setup.earlier-grown": "Deine frühere Aufgabe bleibt: An ihr wächst eine andere Reise. Um sie zu beenden, beende diese Reise: Sie bietet dann an, auch die Aufgabe zu beenden.",
   "ui.setup.skip": "Gehört das schon zu deinem Tag? Du könntest diese Station überspringen. Sie erscheint als „schon deins“ und zählt nichts.",
   "ui.pick.title": "Vorhandene Aufgabe nehmen",
   "ui.pick.loading": "Deine wiederkehrenden Aufgaben werden gelesen …",
