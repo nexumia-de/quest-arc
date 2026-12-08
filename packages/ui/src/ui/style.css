@@ -308,10 +308,13 @@
 }
 
 @media (min-width: 720px) {
+  /* The build (440 px and its margin) and the card area (560 px and its
+     padding) side by side, centred, no strip between them (#199). */
   .qa-journey {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 456px) minmax(0, 592px);
     grid-template-rows: minmax(0, 1fr);
+    justify-content: center;
     gap: 0 var(--s2, 16px);
   }
 
@@ -455,6 +458,7 @@
 }
 
 .qa-card-area > .qa-station-card {
+  align-self: stretch;
   max-height: none;
   margin: 0;
   overflow: visible;
@@ -469,11 +473,12 @@
   }
 }
 
+/* The text, then its buttons in one row at the end: always in the same place (#199). */
 .qa-banner {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: var(--s-half, 4px) var(--s, 8px);
   padding: var(--s, 8px) var(--s, 8px) var(--s, 8px) var(--s2, 16px);
   border-radius: var(--card-border-radius, 8px);
@@ -481,7 +486,7 @@
 }
 
 .qa-banner > p {
-  flex: 1 1 200px;
+  flex: 1 1 100%;
   margin: 0;
 }
 
