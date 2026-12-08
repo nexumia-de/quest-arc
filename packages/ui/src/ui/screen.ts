@@ -1,6 +1,6 @@
 import type { KeptJourney } from '@questarc/engine';
 
-import type { QuickForm, QuickResult } from '../adapter/brain';
+import type { QuickDraft, QuickForm, QuickResult } from '../adapter/brain';
 
 import type { State } from '../shared/protocol';
 import type { ViewHost } from './view-host';
@@ -24,7 +24,11 @@ export type Route =
   | {
       readonly name: 'quick';
       readonly step: number;
-      readonly answers: Partial<QuickForm>;
+      /**
+       * The answers: one object for every question of this form, so going
+       * back and forward keeps all of them (#198).
+       */
+      readonly form: QuickDraft;
       readonly anchorId?: string;
     }
   | { readonly name: 'settings' }

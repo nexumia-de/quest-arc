@@ -360,8 +360,10 @@ page offers **Won't Do** for the two earlier ones (and Undo), and on a
 day left out ahead the newest open task stands "from Friday" and,
 ticked off, leaves no older one in its place (#196).
 `e2e/walk-quick.mjs` (both sizes) walks the quick form (#89): an empty
-answer, the five questions, the steps with the kind hint, Keep, the
-start from the user's moment, the recurring task on the chosen
+answer, the five questions, typed with a tap and then the keys (the tap
+on **Last step** right after **First step** changed must land, #198),
+the steps with the kind hint, back to question 3 and forward again with
+every answer kept, Keep, the start from the user's moment, the recurring task on the chosen
 weekdays, the record `journey:own-…` and the first completion.
 `e2e/walk-focus.mjs` (360 × 720) types in the quick form's first answer
 and first step, starts the next day while the field has the focus (the

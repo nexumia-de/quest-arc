@@ -43,7 +43,7 @@ export const screenFor = (route: Route, ctx: Context): Screen => {
     case 'preview':
       return previewScreen(ctx, route.journeyId, route.anchorId);
     case 'quick':
-      return quickScreen(ctx, route.step, route.answers, route.anchorId);
+      return quickScreen(ctx, route.step, route.form, route.anchorId);
     case 'import':
       return importScreen(ctx, route.file, route.kept, route.anchorId);
     case 'settings':
