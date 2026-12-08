@@ -145,6 +145,9 @@ design](journey-design.md#the-place-piece-the-valley-127)); demo
   three things), so at 360 × 720 the card stands on the first screen
   with up to four places (a plan of two lines); with five or six the
   scene keeps its least height and only the card's first lines show.
+  A scene drawn again at another height keeps what grows in it, the
+  keyboard on a focused place, and a page scrolled down keeps the card
+  where it stood.
   `valleyLayout` takes the height, the screen draws nothing of its own.
   With more than six places the scene is
   longer and scrolls with the page. It is as wide as the page up to 440

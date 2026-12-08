@@ -126,7 +126,11 @@ export const sceneHeight = (
 ): number =>
   Math.max(
     minSceneHeight(places),
-    Math.round(Math.min(((2 / 3) * windowHeight * 360) / Math.max(pixels, 1), free ?? Infinity)),
+    Math.min(
+      Math.round(((2 / 3) * windowHeight * 360) / Math.max(pixels, 1)),
+      // down, so the card's end never stands a fraction of a pixel below the page
+      Math.floor(free ?? Infinity),
+    ),
   );
 
 /**

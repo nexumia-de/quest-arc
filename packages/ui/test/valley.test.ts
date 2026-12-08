@@ -296,8 +296,8 @@ describe('the scene is about two thirds of the window high', () => {
   });
 
   it('leaves the growing card on the first screen where it would not fit (#197)', () => {
-    expect(sceneHeight(720, 360, 1, 301.6)).toBe(302);
-    expect(sceneHeight(720, 360, 3, 301.6)).toBe(302);
+    expect(sceneHeight(720, 360, 1, 301.6)).toBe(301);
+    expect(sceneHeight(720, 360, 3, 301.6)).toBe(301);
     expect(sceneHeight(720, 360, 3, 100)).toBe(240);
     expect(sceneHeight(720, 360, 8, 100)).toBe(480);
     // never more than two thirds of the window, nor where the card stands beside (undefined)
@@ -311,18 +311,19 @@ describe('the scene is about two thirds of the window high', () => {
     ]);
   });
 
-  it('passes the layout checks at the least height, for every choice of sides and 1 to 3 things', () => {
+  it('passes the layout checks at the least height, for every choice of sides and 1 to 3 things in every turn', () => {
     const kinds = [1, 2, 3, 'mixed'] as const;
     for (let n = 1; n <= 6; n += 1)
       for (let m = 0; m < 2 ** n; m += 1) {
         const sides = Array.from({ length: n }, (_, i) =>
           (m >> i) & 1 ? ('left' as const) : ('right' as const),
         );
-        for (const k of kinds) {
-          const things = sides.map((_, i) => (k === 'mixed' ? (i % 3) + 1 : k));
-          const layout = valleyLayout({ sides, things, height: minSceneHeight(n) });
-          expect(valleyProblems(layout), `${sides.join(' ')} ${k}`).toEqual([]);
-        }
+        for (const k of kinds)
+          for (const from of k === 'mixed' ? [0, 1, 2] : [0]) {
+            const things = sides.map((_, i) => (k === 'mixed' ? ((i + from) % 3) + 1 : k));
+            const layout = valleyLayout({ sides, things, height: minSceneHeight(n) });
+            expect(valleyProblems(layout), `${sides.join(' ')} ${k} ${from}`).toEqual([]);
+          }
       }
     for (const n of [7, 12]) {
       const sides = Array.from(

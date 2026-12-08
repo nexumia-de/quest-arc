@@ -7,6 +7,8 @@
  * view is shown or the window turns.
  */
 
+import { rememberFocus, restoreFocus } from '../keep-focus';
+
 /**
  * The scene's height in layout units (360 wide) that lets the card below
  * it end at the bottom of the scrolling page `main`; undefined where the
@@ -52,4 +54,22 @@ export const watchFit = (
   });
   observer.observe(main);
   observer.observe(card);
+};
+
+/**
+ * Puts the scene `next` in the place of `drawn`: a focused place keeps the
+ * keyboard (the message bar going away swaps the scene under it), and a
+ * page scrolled down keeps the card where it stood on the screen.
+ */
+export const swapScene = (
+  main: HTMLElement,
+  drawn: HTMLElement,
+  next: HTMLElement,
+  card: HTMLElement,
+): void => {
+  const focus = rememberFocus(drawn);
+  const top = card.getBoundingClientRect().top;
+  drawn.replaceWith(next);
+  restoreFocus(next, focus);
+  if (main.scrollTop > 0) main.scrollTop += card.getBoundingClientRect().top - top;
 };

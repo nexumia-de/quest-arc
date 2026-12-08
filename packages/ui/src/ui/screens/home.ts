@@ -6,7 +6,7 @@ import { h } from '../dom';
 import { habitBanners } from '../habit-banners';
 import type { Context, Screen } from '../screen';
 import { confirmCard, growingStep } from '../valley/growing';
-import { watchFit } from '../valley/fit';
+import { swapScene, watchFit } from '../valley/fit';
 import { sceneHeight, valleyModel } from '../valley/model';
 import { valleyScene } from '../valley/scene';
 import { readOnlyScreen } from './read-only';
@@ -31,23 +31,29 @@ export const homeScreen = (ctx: Context): Screen => {
   // The scene is as wide as the page up to 440 px, from 640 px beside a card of at least
   // 240 px (style.css), and two thirds of the window high, less where the growing card
   // below it would not fit on the first screen (#197).
-  const viewport = document.documentElement.clientWidth;
-  const page = viewport - 32;
-  const pixels = Math.min(440, Math.max(viewport >= 640 ? page - 24 - 240 : page, 1));
+  // Read at every fit, as the window may have turned since the screen was drawn.
+  const pixels = () => {
+    const viewport = document.documentElement.clientWidth;
+    const page = viewport - 32;
+    return Math.min(440, Math.max(viewport >= 640 ? page - 24 - 240 : page, 1));
+  };
   const heightFor = (free: number | undefined) =>
-    sceneHeight(window.innerHeight, pixels, view.valley.length, free);
-  const draw = (height: number) =>
+    sceneHeight(window.innerHeight, pixels(), view.valley.length, free);
+  const draw = (height: number, again = false) =>
     valleyScene(
       valleyModel(view.valley, view.anchors, journeys, art(), { height }),
       ({ view: place }) =>
         ctx.go(place.growing ? { name: 'journey' } : { name: 'place', anchorId: place.anchorId }),
       t('ui.valley.label'),
+      again,
     );
   const active = view.anchors.some((a) => a.growing) ? view.active : undefined;
   const growing = active ? growingStep(ctx, active) : null;
   let height = heightFor(growing ? lastFree : undefined);
   let scene = draw(height);
   // Once the screen stands, the scene takes what is free above the card (valley/fit.ts).
+  // The first fit comes before the scene was shown, so what grows in it grows in its swap.
+  let shown = false;
   const onDrawn = (main: HTMLElement) => {
     if (!growing) return;
     watchFit(
@@ -55,13 +61,15 @@ export const homeScreen = (ctx: Context): Screen => {
       () => scene.element,
       growing,
       (free) => {
+        const again = !shown;
+        shown = true;
         lastFree = free;
         const next = heightFor(free);
         if (next === height) return;
         const drawn = scene.element;
         height = next;
-        scene = draw(next);
-        drawn.replaceWith(scene.element);
+        scene = draw(next, again);
+        swapScene(main, drawn, scene.element, growing);
       },
     );
   };

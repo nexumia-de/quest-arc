@@ -434,7 +434,9 @@ side of the centre line at every height and reaches the slot's far side,
 the doorstep lies on the bay, the path runs edge to edge. With one to
 three things at each place (#151; every count and mix for 1 to 12
 places from either side, every choice of sides up to six, at 720, 480
-and one place's 230 high, and at 720 wide): every thing behind stays in
+and one place's 230 high, and at 720 wide; the home's least height for
+one to six places, 80 per place from 160, with every choice of sides
+in `packages/ui/test/valley.test.ts`): every thing behind stays in
 the scene, 15 from the centre line and clear of every other place,
 stands higher and smaller than the first and overlaps its box, covers no
 other thing behind, stands on its own patch under its base line that

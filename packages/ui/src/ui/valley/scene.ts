@@ -33,11 +33,16 @@ const n1 = (v: number): string => String(Math.round(v * 10) / 10);
 let drawn: Map<string, number> | undefined;
 /** How many marker elements each growing thing showed at the last draw. */
 let shown = new Map<string, number>();
+/** Both as they were before the last draw, for that scene drawn again at another height. */
+let drawnBefore: Map<string, number> | undefined;
+let shownBefore = new Map<string, number>();
 
 /** Forget the last draw (tests, a new view). */
 export const forgetValley = (): void => {
   drawn = undefined;
   shown = new Map();
+  drawnBefore = undefined;
+  shownBefore = new Map();
 };
 
 /** The surface the scene stands on: the host's card, as for every picture. */
@@ -63,15 +68,24 @@ export interface ValleyScene {
   readonly slot: (layer: Layer, index: number) => SVGElement | undefined;
 }
 
-/** Without `open` the scene is a picture only (the place's own pages), with no tap areas. */
+/**
+ * Without `open` the scene is a picture only (the place's own pages), with no tap areas.
+ * `again`: the last drawn scene once more at another height, before it was shown (the home's
+ * fit, #197), so what grew in it grows in this one.
+ */
 export const valleyScene = (
   model: ValleyModel,
   open: ((place: PlaceModel) => void) | undefined,
   label: string,
+  again = false,
 ): ValleyScene => {
   const { geometry } = model;
   const { width, height } = geometry;
-  const { grown, versions } = grownSince(drawn, model);
+  if (!again) {
+    drawnBefore = drawn;
+    shownBefore = shown;
+  }
+  const { grown, versions } = grownSince(drawnBefore, model);
   drawn = versions;
 
   const layers = new Map<Layer, SVGElement[]>();
@@ -190,7 +204,7 @@ export const valleyScene = (
 
   // The marker in front of every thing, so nothing hides it, at the foot of
   // the growing thing; its new elements grow in, as on the journey screen.
-  const before = shown;
+  const before = shownBefore;
   shown = new Map();
   model.places.forEach(({ marker, markerRunId, view }, i) => {
     const slot = layers.get('marker')?.[i];
