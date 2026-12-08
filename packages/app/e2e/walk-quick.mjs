@@ -57,8 +57,7 @@ const stored = () =>
 try {
   await page.goto(site.url, { waitUntil: 'load' });
   await page.locator('.app-tabs').waitFor();
-  await page.getByRole('button', { name: 'Open the Journey' }).click();
-  await journey.getByRole('button', { name: 'Choose a journey' }).click();
+  await page.getByRole('button', { name: 'Choose a Journey' }).click();
   await journey.getByRole('button', { name: 'Your Own Habit' }).click();
 
   // 1. What: nothing focused on opening, an empty answer says what is missing.
@@ -112,10 +111,32 @@ try {
   await shot('6-steps');
   await journey.getByRole('button', { name: 'Keep This Journey' }).click();
 
-  // Screen 3: the moment is the user's words, then the journey starts.
+  // Screen 3: the moment is the user's words as a line with Change, not a
+  // second question (#202); Change opens the fields, filled in.
   await journey.getByText('Your moment', { exact: true }).waitFor();
+  await journey.getByText('After brushing my teeth in the evening', { exact: true }).waitFor();
+  expect(
+    (await journey.locator('#qa-moment-words').count()) === 0,
+    'the start screen does not ask for the moment again',
+  );
+  // fits() would count the start's text-field labels, which are no tap targets.
+  const change = await journey
+    .getByRole('button', { name: 'Change', exact: true })
+    .first()
+    .boundingBox();
+  expect(
+    (await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)) &&
+      change.height >= 44,
+    'the start: no horizontal scrolling, Change at least 44 px high',
+  );
+  await shot('6b-start');
+  await journey.getByRole('button', { name: 'Change', exact: true }).first().click();
+  expect(
+    (await journey.locator('#qa-moment-words').inputValue()) === 'brushing my teeth in the evening',
+    'Change opens the moment, filled with the answer',
+  );
   await journey.getByRole('button', { name: 'Start', exact: true }).click();
-  await journey.getByRole('button', { name: 'Create the task' }).click();
+  await journey.getByRole('button', { name: 'Create the Task' }).click();
   const habit = page.getByRole('checkbox', { name: TASK });
   await habit.waitFor();
   const data = await stored();

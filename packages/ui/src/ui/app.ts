@@ -141,7 +141,8 @@ export const createApp = (root: HTMLElement, client: Client, host: ViewHost) => 
   const header = (screen: Screen, ctx: Context): HTMLElement =>
     h(
       'header',
-      { class: 'qa-header' },
+      // Without a back button the title starts at the edge, as on the app's tabs (#202).
+      { class: stack.length > 1 ? 'qa-header' : 'qa-header qa-header-root' },
       stack.length > 1
         ? h(
             'button',
@@ -154,7 +155,7 @@ export const createApp = (root: HTMLElement, client: Client, host: ViewHost) => 
             },
             icon(ICONS.back),
           )
-        : h('span', { class: 'qa-header-spacer' }),
+        : null,
       h('h1', { class: 'qa-title' }, screen.title),
       screen.menu ? menuButton(screen.menu, ctx) : settingsButton(screen, ctx),
     ) as HTMLElement;
@@ -256,6 +257,17 @@ export const createApp = (root: HTMLElement, client: Client, host: ViewHost) => 
     openJourney: () => {
       if (!state?.view.active) return;
       stack = [entry({ name: 'home' }), entry({ name: 'journey' })];
+      render(true);
+    },
+    /**
+     * Opens the list of journeys on top of the home (the app's empty
+     * Today, #202); the running journey instead, should one have started.
+     */
+    chooseJourney: () => {
+      if (!state) return;
+      menuOpen = false;
+      const next: Route = state.view.active ? { name: 'journey' } : { name: 'choose' };
+      stack = [entry({ name: 'home' }), entry(next)];
       render(true);
     },
     showError: (text: string, detail?: string) => {

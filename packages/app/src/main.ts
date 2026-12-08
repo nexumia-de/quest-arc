@@ -203,7 +203,12 @@ const start = async (root: HTMLElement): Promise<void> => {
         panel = undefined;
         habitPage.open(cfgId);
       },
+      journeyActive: known?.view.active !== undefined,
       openJourney: () => shell.show('journey'),
+      chooseJourney: () => {
+        shell.show('journey');
+        journey.chooseJourney();
+      },
     });
   };
   const draw = async (): Promise<void> => {

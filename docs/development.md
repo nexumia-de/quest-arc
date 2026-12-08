@@ -221,7 +221,7 @@ finished journey and three high weekly answers written through the
 view's own message to plugin.js (`questarc:write`, so they pass
 `guardWrite`); the offer, **Not Now** as a choice record with the
 shelf keeping **Let It Graduate**, the page with its two choices, "Runs by
-itself" with **Open the task**, the shelf, no message when the task is
+itself" with **Open the Task**, the shelf, no message when the task is
 ticked afterwards, no question after 13 days, the question after 14,
 **Not Really**, **Bring It Back** and the habit on the shelf again.
 `e2e/real-app-moments.mjs` walks the moments (#96): a journey started
@@ -236,7 +236,7 @@ Productivity's own dialogs (`makeRecurring` with `time` in
 `e2e/sp.mjs`), QuestArc reading it (`reminder.set`, the `reminder-seen`
 record), and, with two weekly answers of 5 or more written through
 plugin.js, the banner "You may not need the reminder any more" with
-**Open the task**.
+**Open the Task**.
 `e2e/real-app-panel.mjs` checks
 the side panel setting: no button by default, the button after turning
 it on, QuestArc in the right panel (320 px wide at 1200 px).
@@ -311,7 +311,7 @@ a habit's page ([behaviour](behaviour.md#12-a-habit-standalone-app);
 its writes are `src/store/habit-actions.ts`, each tested in
 `test/habit-actions.test.ts` with a check that the dataset is still a
 backup), export and import. Its host
-offers `createHabit`, so "Create the task" makes the recurring task with
+offers `createHabit`, so **Create the Task** makes the recurring task with
 the stage's schedule and binds it at once. Texts that name the host are
 replaced by the app's own (`src/host-texts.ts`; a test keeps keys and
 placeholders equal to `content/i18n`). What it showed and
@@ -367,7 +367,7 @@ start from the user's moment, the recurring task on the chosen
 weekdays, the record `journey:own-…` and the first completion.
 `e2e/walk-notices.mjs` (both sizes) opens the journey screen after a
 week without ticks: the station's card first, under it one notice at a
-time (hard week with **Got it**, weekly look back, "Try this", the
+time (hard week with **Got It**, weekly look back, "Try this", the
 reminder question), its buttons under its text, and at 1200 px card and
 notice one column wide, build and card centred (#199).
 `e2e/walk-focus.mjs` (360 × 720) types in the quick form's first answer

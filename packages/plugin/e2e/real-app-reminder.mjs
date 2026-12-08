@@ -56,15 +56,15 @@ try {
   // Set-up suggests the task's own reminder; QuestArc sends none.
   await page.goto(`${BASE}#/plugins/questarc/index`);
   await page.keyboard.press('Escape');
-  await view().getByRole('button', { name: 'Choose a journey' }).click();
+  await view().getByRole('button', { name: 'Choose a Journey' }).click();
   await view()
     .getByRole('button', { name: /A gentle morning/ })
     .click();
-  await view().getByRole('button', { name: 'Start this journey' }).click();
+  await view().getByRole('button', { name: 'Start This Journey' }).click();
   await view().getByRole('button', { name: 'Start', exact: true }).click();
   // Wait for the set-up screen: the start screen can still be showing.
   await view()
-    .getByRole('button', { name: 'Create the task' })
+    .getByRole('button', { name: 'Create the Task' })
     .waitFor()
     .catch(() => {});
   const setUp = await view().locator('.qa-main').innerText();
@@ -74,7 +74,7 @@ try {
     `set-up suggests a reminder on the task (${setUp})`,
   );
   await name('0-set-up');
-  await view().getByRole('button', { name: 'Create the task' }).click();
+  await view().getByRole('button', { name: 'Create the Task' }).click();
   await page.waitForTimeout(2500);
 
   // The user sets a start time and a reminder on the repeat; QuestArc reads it.
@@ -111,7 +111,7 @@ try {
   await questArc();
   await journey(view);
   // One thing at a time: the station's nugget is put away first.
-  const gotIt = view().getByRole('button', { name: 'Got it' });
+  const gotIt = view().getByRole('button', { name: 'Got It' });
   if ((await gotIt.count()) > 0) await gotIt.click();
   const banner = await view().locator('.qa-banner').first().innerText();
   expect(
@@ -119,7 +119,7 @@ try {
     `the banner says the reminder may not be needed (${banner})`,
   );
   expect(
-    (await view().locator('.qa-banner').getByRole('button', { name: 'Open the task' }).count()) ===
+    (await view().locator('.qa-banner').getByRole('button', { name: 'Open the Task' }).count()) ===
       1,
     'the banner leads to the task',
   );

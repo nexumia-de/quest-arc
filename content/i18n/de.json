@@ -258,7 +258,7 @@
   "ui.quick.form.step": "Frage {n} von {of}",
   "ui.quick.next": "Weiter",
   "ui.quick.making": "Deine Reise wird zusammengestellt …",
-  "ui.quick.missing": "Ein paar Worte hier genügen.",
+  "ui.quick.missing": "Schreib hier ein paar Worte.",
   "ui.quick.q.action": "Was möchtest du tun?",
   "ui.quick.q.action.hint": "In deinen eigenen Worten, in der Grundform, zum Beispiel „lesen“ oder „dehnen“.",
   "ui.quick.q.anchor": "Nach was?",

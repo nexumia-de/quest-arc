@@ -90,24 +90,24 @@ const stored = () =>
 try {
   await open();
   await page.evaluate(() => navigator.serviceWorker.ready);
+  const empty = await page.locator('main').first().innerText();
   expect(
-    (await page.locator('main').first().innerText()).includes('Nothing is due'),
-    'empty Today',
+    empty.includes('Start with one small habit') && !empty.includes('Nothing is due'),
+    'empty Today says what the app is for',
   );
   await noOverflow('on Today');
   await shot('0-today-empty');
   loaded = true;
 
-  // Start a journey; "Create the task" makes the recurring task itself.
-  await page.getByRole('button', { name: 'Open the Journey' }).click();
-  await readable(journey.getByRole('button', { name: 'Choose a journey' }), 'a main button');
-  await journey.getByRole('button', { name: 'Choose a journey' }).click();
+  // Start a journey; "Create the Task" makes the recurring task itself.
+  await readable(page.getByRole('button', { name: 'Choose a Journey' }), 'a main button');
+  await page.getByRole('button', { name: 'Choose a Journey' }).click();
   await journey.getByRole('button', { name: /A gentle morning/ }).click();
-  await journey.getByRole('button', { name: 'Start this journey' }).click();
+  await journey.getByRole('button', { name: 'Start This Journey' }).click();
   await journey.locator('#qa-why').fill('Calmer mornings');
   await shot('1-start');
   await journey.getByRole('button', { name: 'Start', exact: true }).click();
-  await journey.getByRole('button', { name: 'Create the task' }).click();
+  await journey.getByRole('button', { name: 'Create the Task' }).click();
   await habit().waitFor();
   await isTicked(false);
   const made = await stored();
