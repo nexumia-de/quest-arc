@@ -2,7 +2,8 @@
 // and Tuesday stands on Friday as one card, today's. Its page says
 // "Also open from earlier days: 2" and finishes them as "won't do",
 // with Undo. A day without a task of its own (left out ahead) shows
-// the newest open task once, with its day in words. Run after
+// the newest open task once, with its day in words; ticked off, no
+// older one takes its place. Run after
 // `npm run build`.
 //
 //   node e2e/walk-missed.mjs [width height]
@@ -154,6 +155,21 @@ try {
   );
   await fits('Today with a task from an earlier day');
   await shot('2-from-friday');
+
+  // Ticking Friday's off does not bring Tuesday's back in its place.
+  await cards().first().click();
+  data = await storedWhen((d) => left(d, '2026-03-06').isDone);
+  expect(left(data, '2026-03-06').isDone, 'Friday’s task is ticked off');
+  await today.locator('.app-resting').filter({ hasText: TASK }).waitFor();
+  await page.waitForTimeout(300);
+  const ticked = await today.locator('.qa-main').innerText();
+  expect(
+    (await cards().count()) === 0 && !ticked.includes('from '),
+    'an older open task does not take the ticked one’s place; the habit is under "Not today"',
+  );
+  await today.locator('.app-resting').filter({ hasText: TASK }).click();
+  await today.getByRole('heading', { name: 'Also open from earlier days: 2' }).waitFor();
+  await shot('3-ticked');
 } catch (error) {
   await shot('failed').catch(() => undefined);
   throw error;

@@ -136,6 +136,15 @@ describe('a habit’s earlier days (#196)', () => {
     expect(ids(earlierOpen(ticked, 'c', WEDNESDAY))).toHaveLength(2);
   });
 
+  it('does not bring back an older open task when the newest is finished', () => {
+    const thursday = '2026-03-05';
+    const newest = `rpt_c_${WEDNESDAY}`;
+    for (const data of [setDone(missed, newest, true, NOW), wontDo(missed, newest, NOW)]) {
+      expect(todaysTasks(data, thursday)).toEqual([]);
+      expect(ids(earlierOpen(data, 'c', thursday))).toEqual([`rpt_c_${TUESDAY}`, TASK]);
+    }
+  });
+
   it('finishes the earlier ones as won’t do and leaves today’s alone', () => {
     const earlier = ids(earlierOpen(missed, 'c', WEDNESDAY));
     const data = wontDoAll(missed, earlier, NOW);

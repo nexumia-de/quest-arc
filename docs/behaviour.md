@@ -706,7 +706,8 @@ the order, `anchors` and the runs for what stands where) and the
   Valley), in the order of the day (game rules §8). Under it:
   - **The tasks due today** of the steps that start from this moment,
     one card per habit (#196): today's task, or, when today has none,
-    the newest one from an earlier day that is still open. That one
+    its newest one from an earlier day while that is still open (once
+    it is ticked off or left out, no older one takes its place). That one
     says "from Saturday" within the last six days, else "from December
     12" (with the year when it is another one), said neutrally: a
     missed day is a gap, not a debt (design rules 13 and 14). Older
