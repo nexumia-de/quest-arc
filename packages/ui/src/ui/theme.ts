@@ -36,7 +36,11 @@ export const THEME = {
   },
 } as const;
 
-export const themeCss = (mode: 'light' | 'dark'): string =>
-  `:root{${Object.entries({ ...THEME.shared, ...THEME[mode] })
+/** The variables as one `:root` rule; `own` overrides them (the standalone app's accent). */
+export const themeCss = (
+  mode: 'light' | 'dark',
+  own: Readonly<Record<string, string>> = {},
+): string =>
+  `:root{${Object.entries({ ...THEME.shared, ...THEME[mode], ...own })
     .map(([name, value]) => `${name}:${value}`)
     .join(';')}}`;

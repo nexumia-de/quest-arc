@@ -343,7 +343,9 @@ npm run e2e -w @questarc/app
 walks the built app at 360 × 720 and 1200 × 800 (`e2e/walk.mjs`, served
 by `e2e/serve.mjs` on a free port): a journey from start over three
 logical days (Today shows the task under its moment, "Growing here"),
-offline after the first day, export and import; it prints
+offline after the first day, export and import; it measures the
+contrast of a main button, a notice's button and an outlined button in
+light (at least 4.5 : 1, `e2e/contrast.mjs`) and prints
 the start time with the CPU slowed four times. Then `e2e/walk-day-start.mjs`
 sets the day start to 04:00 on the Data screen and checks that a tick at
 01:30 counts for the day before and that the stored configuration is

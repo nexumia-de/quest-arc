@@ -21,6 +21,20 @@ the journey is in [journey design](journey-design.md).
 - The main action of a screen is at the bottom (thumb reach); title,
   back and menu at the top.
 - States are shown with text and shape, never by colour alone.
+- **Contrast** (#200): text has at least 4.5 : 1 against what it stands
+  on (WCAG 2.2 AA), the accent's texts too: a main button's label on
+  the accent, a link or outlined button in the accent, a notice's button
+  on the notice's tint. The plugin takes Super Productivity's theme, so
+  its accent is the user's there. The standalone app has its own accent
+  in light, `#3563c9` (5.2 : 1 on the background, 5.6 : 1 under white
+  text, 4.6 : 1 on a notice; `packages/app/src/theme.ts`), where Super
+  Productivity's `#6495ed` has 2.6 to 3 : 1; the focus ring follows it.
+  Its dark theme keeps `#6495ed`. `test/theme.test.ts` computes the
+  ratios, the app's walk measures them on a main button, an outlined
+  button and a notice's button. Screenshots, light:
+  [main button](screenshots/app-contrast-start-phone-light.png),
+  [outlined buttons](screenshots/app-contrast-data-phone-light.png),
+  [notice](screenshots/app-contrast-journey-desktop-light.png).
 - No text field is focused when a screen opens.
 - A redraw of the open screen (new data from the host, a message, the
   menu) keeps the scroll positions and the keyboard: the field or button

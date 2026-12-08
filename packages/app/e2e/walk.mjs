@@ -10,6 +10,7 @@
 /* global document, innerWidth, indexedDB -- in functions the page runs */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { contrastOf } from './contrast.mjs';
 import { expect, launch, serve } from './serve.mjs';
 
 const [width = 1200, height = 800] = process.argv.slice(2).map(Number);
@@ -54,6 +55,11 @@ const open = async () => {
   await page.goto(site.url, { waitUntil: 'load' });
   await page.locator('.app-tabs').waitFor();
 };
+/** The text of a button has 4.5 : 1 against what it stands on (#200; light, Playwright's default). */
+const readable = async (button, what) => {
+  const ratio = await contrastOf(button);
+  expect(ratio >= 4.5, `${what} has ${ratio.toFixed(2)} : 1`);
+};
 const noOverflow = async (where) => {
   const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   expect(!wide, `no horizontal scrolling ${where}`);
@@ -94,6 +100,7 @@ try {
 
   // Start a journey; "Create the task" makes the recurring task itself.
   await page.getByRole('button', { name: 'Open the Journey' }).click();
+  await readable(journey.getByRole('button', { name: 'Choose a journey' }), 'a main button');
   await journey.getByRole('button', { name: 'Choose a journey' }).click();
   await journey.getByRole('button', { name: /A gentle morning/ }).click();
   await journey.getByRole('button', { name: 'Start this journey' }).click();
@@ -177,6 +184,7 @@ try {
   );
   await shot('4a-moments');
   await openJourney();
+  await readable(journey.getByRole('button', { name: 'Answer' }), 'a button on a notice');
   await journey.getByRole('button', { name: 'Answer' }).click();
   expect(
     (await journey.locator('.qa-title').innerText()) === 'Weekly look back',
@@ -195,6 +203,7 @@ try {
   // Export, then import the file into the same app: nothing changes.
   await tab('Data');
   await noOverflow('on Data');
+  await readable(page.getByRole('button', { name: 'Export a Backup' }), 'an outlined button');
   await shot('7-data');
   const [download] = await Promise.all([
     page.waitForEvent('download'),
