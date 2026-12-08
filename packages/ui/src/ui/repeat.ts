@@ -60,8 +60,19 @@ export const taskOfBinding = (
  * task of a station walked again (game rules §4, stepping back).
  */
 export const hasEnded = (cfg: PluginTaskRepeatCfg | undefined, today: string): boolean => {
+  const until = endDay(cfg);
+  return until !== undefined && until < today;
+};
+
+/** The repeat makes no task after today: it was stopped (#195) or its end date is today or past. */
+export const endsBy = (cfg: PluginTaskRepeatCfg | undefined, today: string): boolean => {
+  const until = endDay(cfg);
+  return until !== undefined && until <= today;
+};
+
+const endDay = (cfg: PluginTaskRepeatCfg | undefined): string | undefined => {
   const until = (cfg as { repeatUntilDay?: string | null } | undefined)?.repeatUntilDay;
-  return typeof until === 'string' && until !== '' && until < today;
+  return typeof until === 'string' && until !== '' ? until : undefined;
 };
 
 export const scheduleText = (schedule: Schedule, weekdayName: (d: string) => string): string => {

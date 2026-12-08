@@ -2,6 +2,7 @@ import type { Schedule } from '@questarc/engine';
 
 import type { Dataset, StoredRepeatCfg, StoredTask } from './dataset';
 import { INBOX_ID } from './dataset';
+import { hasEndedBefore } from './stop-habit';
 import { addDays, instanceId, newInstance, projectFor, withTask, withTodayList } from './instances';
 
 /**
@@ -107,7 +108,11 @@ export const setDone = (data: Dataset, taskId: string, done: boolean, now: numbe
   return { ...data, task: { ...data.task, entities: { ...data.task.entities, [taskId]: next } } };
 };
 
-/** The habits' tasks for today: due today, or due earlier and still open. */
+/**
+ * The habits' tasks for today: due today, or due earlier and still open
+ * while the habit goes on. A habit the user stopped before today leaves
+ * Today (#195); its open tasks stay as they are.
+ */
 export const todaysTasks = (data: Dataset, today: string): StoredTask[] =>
   data.task.ids
     .map((id) => data.task.entities[id])
@@ -115,5 +120,8 @@ export const todaysTasks = (data: Dataset, today: string): StoredTask[] =>
       (task): task is StoredTask =>
         !!task?.repeatCfgId &&
         typeof task.dueDay === 'string' &&
-        (task.dueDay === today || (task.dueDay < today && !task.isDone)),
+        (task.dueDay === today ||
+          (task.dueDay < today &&
+            !task.isDone &&
+            !hasEndedBefore(data.taskRepeatCfg.entities[task.repeatCfgId], today))),
     );

@@ -6,6 +6,7 @@ import { dayContext } from './day';
 import { decodeData } from './store/codec';
 import { PLUGIN_ID, archivedTasks } from './store/dataset';
 import { createHabit as newHabit } from './store/habits';
+import { stopHabit as stopRepeat, undoStop } from './store/stop-habit';
 import type { Store } from './store/store';
 
 /**
@@ -14,7 +15,8 @@ import type { Store } from './store/store';
  * dataset. The screens' side of it (`view`) differs on purpose: the app
  * owns the habits, so it offers `createHabit` and the set-up screen makes
  * the recurring task with the schedule of the stage, where the plugin has
- * to leave the repeat to the user.
+ * to leave the repeat to the user; and `stopHabit`, which ends a repeat
+ * when the user asks for exactly that (#195).
  */
 
 export interface HostOptions {
@@ -107,6 +109,27 @@ export const createHost = ({
     return { taskId, repeatCfgId };
   };
 
+  // The undo of each stop still open, by repeat and day: a second tap
+  // before the screen redraws gets the first one's, which knows the end
+  // date the repeat had before.
+  const stops = new Map<string, () => Promise<void>>();
+  const stopHabit: NonNullable<ViewHost['stopHabit']> = async (cfgId) => {
+    const day = dayContext(store.data, now()).todayStr;
+    const key = `${cfgId}:${day}`;
+    const open = stops.get(key);
+    if (open && store.data.taskRepeatCfg.entities[cfgId]?.repeatUntilDay === day) return open;
+    const before = store.data.taskRepeatCfg.entities[cfgId]?.repeatUntilDay ?? undefined;
+    await store.update((data) => stopRepeat(data, cfgId, day));
+    emit('dataChanged');
+    const undo = async () => {
+      if (stops.get(key) === undo) stops.delete(key);
+      await store.update((data) => undoStop(data, cfgId, day, before));
+      emit('dataChanged');
+    };
+    stops.set(key, undo);
+    return undo;
+  };
+
   const view: ViewHost = {
     getAppState: () => api.getAppState(),
     selectTask: (taskId) => selectTask(taskId),
@@ -115,6 +138,7 @@ export const createHost = ({
     addTask: async ({ title }) =>
       (await createHabit({ title, schedule: { type: 'daily' } })).taskId,
     createHabit,
+    stopHabit,
     // A journey's export (#40): the browser's own download.
     saveFile: async (name, text) => {
       const link = document.createElement('a');

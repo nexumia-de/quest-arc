@@ -56,7 +56,8 @@ format[^spike].
    passed in (`createApp(root, client, host)`); a host that can create a
    recurring task offers `createHabit`, so the app needs no hand-over of
    the repeat ([recurring-task setup](recurring-task-setup.md) stays the
-   plugin's way).
+   plugin's way), and `stopHabit`, which ends a repeat when the user asks
+   for exactly that (#195, design rule 24).
 
 4. **Texts that name the host** stay in `content/i18n` in the plugin's
    wording; the app replaces the few keys that differ with its own
@@ -123,7 +124,8 @@ format[^spike].
   screen offers language and appearance, kept on the device outside the
   dataset (#165, [behaviour](../behaviour.md#11-data-standalone-app)). Today offers "won't do" with undo, and a habit has its page:
   schedule, pause, leaving out the next time (#166,
-  [behaviour](../behaviour.md#12-a-habit-standalone-app)). Open in the
+  [behaviour](../behaviour.md#12-a-habit-standalone-app)), and stopping
+  it, also when a journey moves on or ends (#195). Open in the
   plan (#91) were automatic local backups and the APK with reminders;
   both wait ([decision](standalone-app-after-pwa.md), 2026-11-22).
 

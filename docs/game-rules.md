@@ -378,8 +378,11 @@ open all the time.
 - The user's yes writes a `graduation` record with the day and what
   they do with the task (`graduate`): **end** its repeat themselves, or
   **keep** it repeating quietly. Neither is suggested. QuestArc never
-  ends a repeat (the plugin API cannot, and the task is the user's):
-  the hosts lead to the task.
+  ends a repeat on its own (the plugin API cannot, and the task is the
+  user's): the hosts lead to the task. Only the standalone app ends a
+  repeat, and only when the user asks for exactly that (**Stop This
+  Habit**, #195, design rule 24): it writes the end date
+  `repeatUntilDay`, so the days after it are not due (§2).
 - From that day the habit is **graduated**: it runs by itself. Nothing
   is followed: no due days, no runs, no weekly question, no messages,
   whatever the task does. With **keep**, ticking the task off counts for

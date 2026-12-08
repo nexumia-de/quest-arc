@@ -3,6 +3,7 @@ import { planAnchor, taskAnchor } from '../../shared/plan';
 import { t } from '../../shared/texts';
 import { appState } from '../app-state';
 import { h } from '../dom';
+import { earlierTask } from '../earlier-task';
 import { targetOf } from '../habit';
 import { weekdayOfId } from '../journey/format';
 import { pairField } from '../journey/pair';
@@ -126,13 +127,8 @@ export const setupScreen = (ctx: Context, runId?: string): Screen => {
         ? h('p', { class: 'qa-muted' }, reminderQuestion(run, 'ui.setup.reminder'))
         : null,
       pairField(ctx, run, stage, plan),
-      prevTask && !target.habit && station.state === 'unbound' && !task
-        ? h(
-            'div',
-            { class: 'qa-stack' },
-            h('p', { class: 'qa-muted' }, t('ui.setup.earlier')),
-            btn(t('ui.setup.open-earlier'), open(prevTask.id)),
-          )
+      app && prevTask && !target.habit && station.state === 'unbound' && !task
+        ? earlierTask(ctx, prevTask, app)
         : null,
       Object.keys(skip).length > 0
         ? h(
