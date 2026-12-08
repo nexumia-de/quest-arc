@@ -36,12 +36,21 @@ the journey is in [journey design](journey-design.md).
   in light, `#3563c9` (5.2 : 1 on the background, 5.6 : 1 under white
   text, 4.6 : 1 on a notice; `packages/app/src/theme.ts`), where Super
   Productivity's `#6495ed` has 2.6 to 3 : 1; the focus ring follows it.
-  Its dark theme keeps `#6495ed`, for the focus ring too. `test/theme.test.ts` computes the
-  ratios, the app's walk measures them on a main button, an outlined
-  button and a notice's button. Screenshots, light:
+  In dark (#217) it is the lighter `#8ab4f8` under a near-black label
+  (`#131314`, the dark background): 8.8 : 1 on the background and under
+  the label, 6.0 : 1 on a card, 4.6 : 1 on a notice, where `#6495ed` had
+  2.97 : 1 under white, 4.25 : 1 on a card and 3.5 : 1 on a notice; the
+  focus ring follows it too. A light accent takes a near-black label, a
+  dark one white (phosh-toolkit design.md). `test/theme.test.ts` computes the
+  ratios in both themes, the app's walk measures them on a main button, an
+  outlined button and a notice's button, in light and in dark.
+  Screenshots, light:
   [main button](screenshots/app-contrast-start-phone-light.png),
   [outlined buttons](screenshots/app-contrast-data-phone-light.png),
-  [notice](screenshots/app-contrast-journey-desktop-light.png).
+  [notice](screenshots/app-contrast-journey-desktop-light.png); dark:
+  [main button](screenshots/app-contrast-start-phone-dark.png),
+  [outlined buttons](screenshots/app-contrast-data-phone-dark.png),
+  [notice](screenshots/app-contrast-journey-desktop-dark.png).
 - No text field is focused when a screen opens.
 - A redraw of the open screen (new data from the host, a message, the
   menu) keeps the scroll positions and the keyboard: the field or button
