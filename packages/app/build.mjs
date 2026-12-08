@@ -37,13 +37,14 @@ await build({
 
 // The theme variables Super Productivity sets in plugin views, which the
 // screens' style reads; the plugin's preview has them too (packages/ui/src/ui/theme.ts).
+// The app sets its own accent in light (src/theme.ts, #200).
 const theme = await build({
-  entryPoints: [join('..', 'ui', 'src', 'ui', 'theme.ts')],
+  entryPoints: [join('src', 'theme.ts')],
   bundle: true,
   format: 'esm',
   write: false,
 });
-const { themeCss } = await import(
+const { appThemeCss: themeCss } = await import(
   `data:text/javascript;base64,${Buffer.from(theme.outputFiles[0].text).toString('base64')}`
 );
 // Light and dark follow the system; `data-theme` on the root, the user's
