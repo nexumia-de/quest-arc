@@ -313,8 +313,10 @@ lantern is lit beside the doorstep (#131)._
 
 - Two sentences: what QuestArc does ("QuestArc turns a habit into a
   journey of small steps.") and how ("You keep using your normal tasks;
-  QuestArc shows what grows from them."). Shown while QuestArc has no
-  record at all; nothing is written here.
+  QuestArc shows what grows from them."; in the standalone app, which
+  makes the tasks itself: "QuestArc makes one small recurring task for
+  each step and shows what grows from it.", #201). Shown while QuestArc
+  has no record at all; nothing is written here.
 - When records arrive while only the welcome is open (an imported
   backup, a sync from another device), the view goes to the home.
 - Link: "How QuestArc motivates you" (screen 11).
@@ -694,6 +696,12 @@ view straight on this screen, with the previous screen under it so back
 leads there. Where the host has no such button nothing changes: the
 settings stay in the view's menu.
 
+The standalone app has no settings screen (#201): "How QuestArc
+motivates you" and **Remove QuestArc's data** are on its Data tab
+(screen 11), next to the day start, language and appearance, so its
+settings are in one place. The view there shows no settings button and
+no Settings in its menus (`ViewHost.ownSettings`).
+
 ### 9. How QuestArc motivates you
 
 Plain words, one paragraph each: small steps that grow (reaching a
@@ -824,6 +832,13 @@ plugin leaves to Super Productivity.
   choice holds until the app is closed.
 - Both are native lists with their label, at least 44 px high; after a
   choice the keyboard stays on the list.
+- **How QuestArc motivates you** (#201): a card that opens screen 9 over
+  the Data tab, with the way back in its header; the keyboard goes to
+  Back and, back on Data, to the card.
+- **Your data** (#201): **Remove QuestArc's data** as on the plugin's
+  settings screen, asking first in place: "This removes your journeys,
+  accepted stages and answers on this device. Your tasks stay. It cannot
+  be undone." Afterwards the Journey tab opens on the welcome.
 
 ### 12. A habit (standalone app)
 
@@ -922,7 +937,12 @@ Per [recurring-task setup](decisions/recurring-task-setup.md):
    QuestArc picks it up by itself." The station waits until the task
    repeats.
 3. Or **Use an existing task**: a picker of recurring tasks with a
-   supported schedule.
+   supported schedule. Offered only when at least one of them, not
+   paused, is followed by no journey yet (#201): in a fresh standalone
+   app, or when every recurring task already belongs to a journey, it
+   would lead to an empty list. Without it the sentence above the
+   choices names only creating the task ("… You could create it
+   now.").
 4. If the schedule is not supported: "Journeys work with daily, every
    few days or chosen weekdays."
 
@@ -947,7 +967,9 @@ In Pensum, step 2 creates the repeat itself.
    reminder at the time of your moment help for the first weeks?
    QuestArc sends none itself. You could set a time and a reminder in
    the task's repeat." With a fixed-time moment it names the time
-   ("… a reminder at 21:30 …").
+   ("… a reminder at 21:30 …"). The standalone app has no reminder on a
+   task (#201), so there the last sentence is "You could set an alarm on
+   your phone for your moment." (with a fixed time: "… for it.").
 
 ### C. Continue to the next stage
 
@@ -1122,7 +1144,8 @@ reminder.
   and no other banner stands on the journey: "Would a reminder at the
   time of your moment help for the first weeks? You could set one on
   the task." with **Open the task** and **Not Now** (put away on this
-  device; it is not asked again for this station).
+  device; it is not asked again for this station). In the standalone
+  app: "… You could set an alarm on your phone for it." (#201).
 - **Fading** (`reminder.fade`: a reminder is set and two weekly answers
   in a row are 5 or more): "You may not need the reminder any more. You
   could turn it off on the task; QuestArc never does." with **Open the

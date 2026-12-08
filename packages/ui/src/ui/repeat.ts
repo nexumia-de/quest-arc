@@ -1,5 +1,5 @@
 import { isSupported, toRepeatCfg, type HostRepeatCfg, type Schedule } from '@questarc/engine';
-import type { PluginTaskRepeatCfg, Task } from '@super-productivity/plugin-api';
+import type { PluginAppState, PluginTaskRepeatCfg, Task } from '@super-productivity/plugin-api';
 
 import { t } from '../shared/texts';
 
@@ -33,6 +33,37 @@ export const scheduleOf = (cfg: PluginTaskRepeatCfg): Schedule | undefined => {
     type: 'weekdays',
     days: SHORT.filter((_, i) => cfg[DAYS[i] as keyof PluginTaskRepeatCfg]),
   };
+};
+
+/** The recurring tasks a stage can follow (flow B, step 3): supported and not paused. */
+export const followable = (
+  app: PluginAppState,
+): { cfg: PluginTaskRepeatCfg; schedule: Schedule }[] =>
+  Object.values(app.taskRepeatCfgs).flatMap((cfg) => {
+    const schedule = scheduleOf(cfg);
+    return schedule && !cfg.isPaused ? [{ cfg, schedule }] : [];
+  });
+
+/**
+ * Whether a recurring task a stage can follow is not followed by any
+ * journey yet: only then is "Use an existing task" offered (#201), so a
+ * fresh app does not lead to an empty list.
+ */
+export const hasUnusedRepeat = (
+  app: PluginAppState,
+  records: Readonly<Record<string, unknown>>,
+): boolean => {
+  const tasks = Object.values(app.tasks);
+  const used = new Set(
+    Object.entries(records).flatMap(([key, value]) => {
+      if (!key.startsWith('binding:') || typeof value !== 'object' || value === null) return [];
+      const binding = value as { taskId?: string; repeatCfgId?: string };
+      const cfgId =
+        binding.repeatCfgId ?? tasks.find((task) => task.id === binding.taskId)?.repeatCfgId;
+      return cfgId ? [cfgId] : [];
+    }),
+  );
+  return followable(app).some(({ cfg }) => !used.has(cfg.id));
 };
 
 /** A live task of the config to open: an open one first, else the newest. */
