@@ -940,7 +940,9 @@ Per [recurring-task setup](decisions/recurring-task-setup.md):
    supported schedule. Offered only when at least one of them, not
    paused, is followed by no journey yet (#201): in a fresh standalone
    app, or when every recurring task already belongs to a journey, it
-   would lead to an empty list. Without it the sentence above the
+   would lead to an empty list. A journey the user ended follows its
+   tasks no more, and from station 2 on the earlier station's task
+   counts as one to use, as the set-up offers to take it again. Without it the sentence above the
    choices names only creating the task ("… You could create it
    now.").
 4. If the schedule is not supported: "Journeys work with daily, every

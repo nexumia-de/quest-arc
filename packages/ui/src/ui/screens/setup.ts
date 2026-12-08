@@ -48,6 +48,8 @@ export const setupScreen = (ctx: Context, runId?: string): Screen => {
     app && prevBinding?.repeatCfgId
       ? taskOfCfg(Object.values(app.tasks), prevBinding.repeatCfgId)
       : undefined;
+  // The earlier station's task, which the set-up offers to take again.
+  const offerEarlier = prevTask && !target.habit && station.state === 'unbound' && !task;
 
   const open = (taskId: string) => () => void ctx.host.selectTask(taskId);
   const create = async () => {
@@ -97,8 +99,11 @@ export const setupScreen = (ctx: Context, runId?: string): Screen => {
       binding?.repeatCfgId ? app?.taskRepeatCfgs[binding.repeatCfgId] : undefined,
       view.todayStr,
     );
-    // An existing task is offered only when there is one to use (#201).
-    const existing = app !== undefined && hasUnusedRepeat(app, records);
+    // An existing task is offered only when there is one to use (#201),
+    // the earlier station's among them.
+    const existing =
+      app !== undefined &&
+      hasUnusedRepeat(app, records, offerEarlier ? prevBinding?.repeatCfgId : undefined);
     const key = ended
       ? 'ui.setup.ended'
       : binding && app && !task
@@ -129,7 +134,7 @@ export const setupScreen = (ctx: Context, runId?: string): Screen => {
         ? h('p', { class: 'qa-muted' }, reminderQuestion(run, 'ui.setup.reminder'))
         : null,
       pairField(ctx, run, stage, plan),
-      prevTask && !target.habit && station.state === 'unbound' && !task
+      offerEarlier
         ? h(
             'div',
             { class: 'qa-stack' },

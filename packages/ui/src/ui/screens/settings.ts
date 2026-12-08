@@ -51,7 +51,8 @@ export const settingsScreen = (ctx: Context): Screen => ({
 
 /** Removes QuestArc's own records, never tasks, after asking (remove-data.ts). */
 const removeData = (ctx: Context): Node => {
-  const keys = Object.keys(ctx.state.records);
+  // A removed record stays as an empty value until the records are read again.
+  const keys = Object.keys(ctx.state.records).filter((key) => ctx.state.records[key] !== '');
   return removeDataControl({
     count: keys.length,
     confirming: ctx.draft.confirmRemove === true,

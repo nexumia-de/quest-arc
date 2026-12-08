@@ -47,23 +47,29 @@ export const followable = (
 /**
  * Whether a recurring task a stage can follow is not followed by any
  * journey yet: only then is "Use an existing task" offered (#201), so a
- * fresh app does not lead to an empty list.
+ * fresh app does not lead to an empty list. A journey the user ended
+ * follows its tasks no more; `reusable` is a repeat the set-up offers to
+ * take again (the earlier station's task, flow C step 4).
  */
 export const hasUnusedRepeat = (
   app: PluginAppState,
   records: Readonly<Record<string, unknown>>,
+  reusable?: string,
 ): boolean => {
   const tasks = Object.values(app.tasks);
+  const isRecord = (value: unknown): value is object => typeof value === 'object' && value !== null;
   const used = new Set(
     Object.entries(records).flatMap(([key, value]) => {
-      if (!key.startsWith('binding:') || typeof value !== 'object' || value === null) return [];
+      const [kind, runId] = key.split(':');
+      if (kind !== 'binding' || !isRecord(value) || isRecord(records[`run-end:${runId}`]))
+        return [];
       const binding = value as { taskId?: string; repeatCfgId?: string };
       const cfgId =
         binding.repeatCfgId ?? tasks.find((task) => task.id === binding.taskId)?.repeatCfgId;
       return cfgId ? [cfgId] : [];
     }),
   );
-  return followable(app).some(({ cfg }) => !used.has(cfg.id));
+  return followable(app).some(({ cfg }) => cfg.id === reusable || !used.has(cfg.id));
 };
 
 /** A live task of the config to open: an open one first, else the newest. */

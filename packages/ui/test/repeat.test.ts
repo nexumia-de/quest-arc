@@ -48,4 +48,12 @@ describe('"Use an existing task" is offered (#201)', () => {
     const records = { 'binding:r1:water': { taskId: 't1', repeatCfgId: 'c1' }, settings: '' };
     expect(hasUnusedRepeat(appWith({ c1: {}, c2: {} }), records)).toBe(true);
   });
+
+  it("when its journey was ended, or it is the earlier station's task to take again", () => {
+    const app = appWith({ c1: {} });
+    const bound = { 'binding:r1:water': { taskId: 't1', repeatCfgId: 'c1' } };
+    expect(hasUnusedRepeat(app, { ...bound, 'run-end:r1': { day: '2026-12-01' } })).toBe(true);
+    expect(hasUnusedRepeat(app, { ...bound, 'run-end:r1': '' })).toBe(false);
+    expect(hasUnusedRepeat(app, bound, 'c1')).toBe(true);
+  });
 });
