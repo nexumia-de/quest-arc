@@ -565,17 +565,31 @@ Opened from the growing step of a moment (screen 0); back leads there.
 | met                             | **Continue** (flow C)                               |
 | met, the user stays a while     | **Continue** as a quiet action (flow C)             |
 
-- After a long break (flow D) one card stands on top of the station's
-  card instead of the banners below.
-- A banner on top of the card when needed: paused (with **Resume**, or a
-  note that the repeat is paused in Super Productivity), a hard week
-  (flow D, with the user's reason and their plan for the obstacle), weekly look back due (**Answer**), the
-  station's learning nugget once on arrival (**Got it**), the task's
-  reminder when nothing else is said (flow H), and, for the
-  habit a finished journey left (flow F), at most one each: the
-  question after graduation, the offer to graduate, or its weekly look
-  back. The same habit banners stand on the home (screen 0). Dismissing a banner and skipping the weekly
-  question are remembered on the device only; they are not choices.
+- **At most one notice, under the card** (#199): the station's card
+  comes first, right under the build, since it is what the screen is
+  for. Under it stands one notice, the first of these that applies; the
+  next comes when it is answered or put aside: the undo after ending a
+  journey, paused (with **Resume**, or a note that the repeat is paused
+  in Super Productivity), after a long break the card of flow D (it
+  stands alone: no other notice follows it), a hard week (flow D, with
+  the user's reason and their plan for the obstacle, **Got it**), weekly
+  look back due (**Answer**), the station's learning nugget once on
+  arrival (**Got it**), the task's reminder (flow H), and the habits
+  finished journeys left (flow F; for each habit at most one of: the
+  question after graduation, the offer to graduate, its weekly look
+  back). The same habit banners stand on the home (screen 0). Every
+  informational notice is put aside with the same word, **Got it**; a
+  notice's buttons always stand in one row at the end, under its text.
+  Dismissing a banner and skipping the weekly question are remembered
+  on the device only; they are not choices.
+- At 720 px and wider the build (440 px) and the column of the card and
+  its notice (560 px, both the same width) stand side by side, centred.
+  Screenshots (hard week, after a long break):
+  [phone](screenshots/journey-notices-phone-light.png),
+  [phone, dark](screenshots/journey-notices-phone-dark.png),
+  [desktop](screenshots/journey-notices-desktop-light.png),
+  [desktop, dark](screenshots/journey-notices-desktop-dark.png),
+  [after a long break](screenshots/journey-notices-comeback-desktop-light.png).
 - The card also shows the user's own reason, if they gave one. While
   the user stays at a met station it says "You are staying here a
   while. You can continue whenever you like." After a step back
@@ -976,7 +990,7 @@ In Pensum, step 2 creates the repeat itself.
 - After one missed due day: nothing special; the gap shows in the card's last days.
 - After the second missed due day in a row: banner "A hard week? On hard
   days, doing the earlier step (walk for 5 minutes) counts too." with
-  **Good to know**. Doing the smaller step and ticking off the task
+  **Got it**. It is the first notice under the station's card (screen 4). Doing the smaller step and ticking off the task
   counts as a completion. The banner adds the user's reason, if they
   gave one, and their plan for the obstacle from the plan check, if
   they wrote one ("Your plan for the obstacle: …", screen 3b).
@@ -985,7 +999,7 @@ In Pensum, step 2 creates the repeat itself.
   counted for 14 days, the journey not paused, and the station not
   met, or met and the user stays: at a met station only **Continue**
   stands, with its choice to stay, decided 2026-11-14): instead of the banners,
-  one calm card on top of the station's card: "Good to see you." "Life
+  one calm card under the station's card: "Good to see you." "Life
   happens. How would you like to go on?", the user's own reason, and
   three choices as equal outlined buttons, each with one line below
   that says what it does; none is suggested. The card stands alone:
