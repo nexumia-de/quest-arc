@@ -91,7 +91,7 @@ export const chooseScreen = (ctx: Context, anchorId?: string): Screen => {
             class: 'qa-btn qa-btn-secondary',
             type: 'button',
             onclick: () =>
-              ctx.go({ name: 'quick', step: 1, answers: {}, ...(anchorId ? { anchorId } : {}) }),
+              ctx.go({ name: 'quick', step: 1, form: {}, ...(anchorId ? { anchorId } : {}) }),
           },
           t('ui.choose.quick'),
         ),
