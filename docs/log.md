@@ -1,5 +1,9 @@
 # Directory Update Log
 
+## 2026-12-17
+
+- **Docs** (#231): [architecture](architecture.md) described the standalone app as in progress and journeys of the user's own as later. It now names three hosts, the standalone app as built (#91), own journeys as `journey:<id>` records (#40), and where the standalone app keeps its data: one dataset in Super Productivity's format under one key of the browser's IndexedDB (database `questarc`, store `dataset`, key `current`), on the device only. A `settings` record is listed as written before 3.3 and no longer read.
+
 ## 2026-12-08
 
 - **Fix** (#198): in the quick form the tap on **Last step** right after changing **First step** was lost: leaving **First step** redrew the whole question to propose the steps, so the field under the finger was replaced before the tap landed, the focus went to `body` and the typed last step went nowhere. Leaving a number field now updates the other fields in place, and the list of steps keeps its fields and only adds or drops the rest (`measureFields` in `packages/ui/src/ui/screens/quick-fields.ts`). **Last step** stays empty until the user gives one; filled with the first step, as the redraw did, a tap and "20" made it "520". Going back from "Your steps" to question 3 and forward again emptied the name: each question had its own draft and the answers went forward only with **Next**. The route now carries one form for all questions (`form` of the `quick` route, `packages/ui/src/ui/screens/quick.ts`), so back and forward keep every answer; the steps stay in it when the measure is "it stays the same" and the journey gets none. `packages/app/e2e/walk-quick.mjs` taps and types like a person and goes back and forward; it fails on the old code ([behaviour](behaviour.md) screen 2a, [development](development.md)).

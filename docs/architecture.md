@@ -1,9 +1,9 @@
 ---
 type: Concept
 title: Architecture of QuestArc 3.0
-description: One pure game engine, two native hosts (Super Productivity plugin, Pensum), game state derived from task data, only user choices stored; the prototypes it builds on, risks and the owner's decisions.
+description: One pure game engine, three hosts (Super Productivity plugin, Pensum, the standalone app), game state derived from task data, only user choices stored; the prototypes it builds on, risks and the owner's decisions.
 tags: [architecture, engine, super-productivity, pensum, decisions]
-generated: { by: claude-code/2.1.318, at: 2026-11-05 }
+generated: { by: claude-code/2.1.318, at: 2026-12-17 }
 ---
 
 # Architecture of QuestArc 3.0
@@ -16,8 +16,9 @@ QuestArc 3.0 is written from scratch. It turns habits into journeys
 - as a game page inside Pensum, the native Phosh app that works on Super
   Productivity's data;
 - as a standalone web app for people without Super Productivity, on a
-  small dataset in the same format
-  ([decision](decisions/standalone-app.md), in progress, #91).
+  small dataset in the same format (`packages/app`, #91; released as
+  described in [PWA release](pwa-release.md),
+  [decision](decisions/standalone-app.md)).
 
 The milestones are in the [roadmap](roadmap.md); Super Productivity's
 plugin API and data are described in
@@ -92,14 +93,15 @@ commit `8ec9137`) and on Codeberg (GoVenture, HeroicRPG).
 
 ## Where data lives
 
-| Data                                                               | Where                                                                 | Why                                                                                                                                                              |
-| ------------------------------------------------------------------ | --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Tasks, done dates, time spent, repeat configs                      | Super Productivity's normal data                                      | Already synced and shown by both hosts                                                                                                                           |
-| Built-in journeys                                                  | `content/journeys/*.json`, shipped in the plugin and pinned in Pensum | Same content in both hosts; others add journeys by pull request ([decision](decisions/journeys-by-pull-request.md))                                              |
-| Pictures (symbolic, no own colours)                                | `content/art/*.svg` and ladders `*.ladder.json`, chosen by name       | One file for both hosts, each fills the roles from its theme ([decision](decisions/shared-pictures.md))                                                          |
-| Private journeys (later, #40)                                      | QuestArc plugin data                                                  | Synced with the user's data; the same file as a published journey                                                                                                |
-| Choices (journey started, stage accepted, task bindings, settings) | QuestArc plugin data, **one key per record**                          | Each key is its own `pluginUserData` entry, resolved per entry, so two devices adding records do not overwrite each other ([facts](super-productivity-facts.md)) |
-| Everything computable                                              | Nowhere                                                               | Rule 1                                                                                                                                                           |
+| Data                                                              | Where                                                                                                                                                                                                                               | Why                                                                                                                                                                                                                                                                    |
+| ----------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tasks, done dates, time spent, repeat configs (plugin, Pensum)    | Super Productivity's normal data                                                                                                                                                                                                    | Already synced and shown by both hosts                                                                                                                                                                                                                                 |
+| The standalone app's tasks, repeat configs and choice records     | One dataset in Super Productivity's format, kept whole under one key in the browser's IndexedDB (database `questarc`, store `dataset`, key `current`; `packages/app/src/store/idb.ts`), on this device only; a backup file moves it | No account and no server; the same format lets a backup be imported into Super Productivity ([behaviour](behaviour.md#11-data-standalone-app))                                                                                                                         |
+| Built-in journeys                                                 | `content/journeys/*.json`, shipped in the plugin and pinned in Pensum                                                                                                                                                               | Same content in every host; others add journeys by pull request ([decision](decisions/journeys-by-pull-request.md))                                                                                                                                                    |
+| Pictures (symbolic, no own colours)                               | `content/art/*.svg` and ladders `*.ladder.json`, chosen by name                                                                                                                                                                     | One file for every host, each fills the roles from its theme ([decision](decisions/shared-pictures.md))                                                                                                                                                                |
+| Journeys of the user's own (#40)                                  | A `journey:<id>` choice record ([data model](data-model.md))                                                                                                                                                                        | Synced with the user's data; the same file as a published journey; `packages/engine/src/own-journeys.ts`                                                                                                                                                               |
+| Choices (journey started, stage accepted, task bindings, answers) | QuestArc plugin data, **one key per record**; in the standalone app, the `pluginUserData` of its dataset                                                                                                                            | Each key is its own `pluginUserData` entry, resolved per entry, so two devices adding records do not overwrite each other ([facts](super-productivity-facts.md)). A `settings` record written before 3.3 is left alone and not read (`packages/engine/src/choices.ts`) |
+| Everything computable                                             | Nowhere                                                                                                                                                                                                                             | Rule 1                                                                                                                                                                                                                                                                 |
 
 ## Running the engine in Pensum
 
