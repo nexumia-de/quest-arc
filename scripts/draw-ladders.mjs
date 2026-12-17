@@ -10,9 +10,12 @@
 //
 //   node scripts/draw-ladders.mjs
 //
+// With `--check` it writes nothing and fails if content/art/ differs from
+// what it would write (a test runs this).
+//
 // The rules the numbers follow are in docs/journey-design.md, "Builds and
 // ladders". Own work, CC BY-SA 4.0 like everything in content/.
-import { readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { box, grow, minus, within } from './ladder-geometry.mjs';
 import { valleyLayout } from '../packages/engine/src/valley-layout.ts';
@@ -866,6 +869,7 @@ ladder(
   {
     title: 'Home',
     hue: 'meadow',
+    markers: ['flowers'],
     water: false,
     ways: HOME_WAYS,
     versions: [
@@ -894,6 +898,7 @@ ladder(
   {
     title: 'Garden',
     hue: 'moss',
+    markers: ['flowers'],
     water: false,
     ways: GARDEN_WAYS,
     versions: [
@@ -921,6 +926,7 @@ ladder(
   {
     title: 'Well',
     hue: 'water',
+    markers: ['flowers'],
     water: false,
     ways: WELL_WAYS,
     versions: [
@@ -948,6 +954,7 @@ ladder(
   {
     title: 'Lookout',
     hue: 'rust',
+    markers: ['flowers'],
     water: false,
     ways: LOOKOUT_WAYS,
     versions: [
@@ -1089,13 +1096,32 @@ if (refused) {
 
 // JSON as prettier writes it, so `npm run check` passes without a second step.
 const { format } = await import('prettier');
+const output = new Map();
 for (const [name, text] of files)
-  writeFileSync(
-    join(out, name),
-    name.endsWith('.json') ? await format(text, { parser: 'json' }) : text,
-  );
+  output.set(name, name.endsWith('.json') ? await format(text, { parser: 'json' }) : text);
 // Generated pictures this run no longer writes are removed.
 const generated = /^(build-|marker-|place-|setting-[a-z]+-cord-)/;
-for (const name of readdirSync(out))
-  if (generated.test(name) && !files.has(name)) rmSync(join(out, name));
-console.log(`Wrote ${files.size} files to content/art/`);
+const stale = readdirSync(out).filter((name) => generated.test(name) && !output.has(name));
+
+// `--check` writes nothing and fails when content/art/ is not exactly what
+// this script writes (#207): the committed files cannot drift from it.
+if (process.argv.includes('--check')) {
+  const differ = [...output]
+    .filter(
+      ([name, text]) =>
+        !existsSync(join(out, name)) || readFileSync(join(out, name), 'utf8') !== text,
+    )
+    .map(([name]) => name);
+  for (const name of [...differ, ...stale]) console.error(`differs: content/art/${name}`);
+  if (differ.length || stale.length) {
+    console.error(
+      'content/art/ is not what scripts/draw-ladders.mjs writes: run it and commit its output.',
+    );
+    process.exit(1);
+  }
+  console.log(`content/art/ matches the ${output.size} files this script writes`);
+  process.exit(0);
+}
+for (const [name, text] of output) writeFileSync(join(out, name), text);
+for (const name of stale) rmSync(join(out, name));
+console.log(`Wrote ${output.size} files to content/art/`);
