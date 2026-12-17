@@ -2,6 +2,7 @@
 
 ## 2026-12-17
 
+- **Docs** (#231): [architecture](architecture.md) described the standalone app as in progress and journeys of the user's own as later. It now names three hosts, the standalone app as built (#91), own journeys as `journey:<id>` records (#40), and where the standalone app keeps its data: one dataset in Super Productivity's format under one key of the browser's IndexedDB (database `questarc`, store `dataset`, key `current`), on the device only. A `settings` record is listed as written before 3.3 and no longer read.
 - **Fix** (#207): `scripts/draw-ladders.mjs` dropped `"markers": ["flowers"]` from the four ladder files that #158 added by hand, so the next run would have removed the flower marker. The script now writes `markers`, and its new `--check` mode (run by `packages/engine/test/art-generated.test.ts`) fails when `content/art/` is not exactly its output ([development](development.md)).
 
 ## 2026-12-08
