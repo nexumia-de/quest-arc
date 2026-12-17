@@ -24,7 +24,12 @@ import type { Context, Screen } from '../screen';
  * builds (screen 3a in place, #100).
  */
 
-export const startScreen = (ctx: Context, journeyId: string, anchorId?: string): Screen => {
+export const startScreen = (
+  ctx: Context,
+  journeyId: string,
+  anchorId?: string,
+  momentGiven = false,
+): Screen => {
   const { view, journeys } = ctx.state;
   const journey = journeys.find((j) => j.id === journeyId);
   if (!journey) return { title: t('ui.app.name'), body: h('p', {}, t('ui.error.gone')) };
@@ -105,7 +110,7 @@ export const startScreen = (ctx: Context, journeyId: string, anchorId?: string):
     body: h(
       'div',
       { class: 'qa-stack' },
-      momentPart(ctx, journey, anchorId),
+      momentPart(ctx, journey, anchorId, momentGiven),
       h(
         'div',
         { class: 'qa-field' },

@@ -4,7 +4,7 @@ import { appState } from '../app-state';
 import { h } from '../dom';
 import { targetOf } from '../habit';
 import { weekdayOfId } from '../journey/format';
-import { scheduleOf, scheduleText, taskOfCfg } from '../repeat';
+import { followable, scheduleText, taskOfCfg } from '../repeat';
 import type { Context, Screen } from '../screen';
 
 /**
@@ -19,12 +19,7 @@ export const pickTaskScreen = (ctx: Context, runId?: string): Screen => {
   const { run, stage } = target;
 
   const tasks = app ? Object.values(app.tasks) : [];
-  const choices = app
-    ? Object.values(app.taskRepeatCfgs).flatMap((cfg) => {
-        const schedule = scheduleOf(cfg);
-        return schedule && !cfg.isPaused ? [{ cfg, schedule }] : [];
-      })
-    : [];
+  const choices = app ? followable(app) : [];
 
   const choose = (cfgId: string) => async () => {
     const taskId = taskOfCfg(tasks, cfgId)?.id ?? cfgId;

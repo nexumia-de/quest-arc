@@ -25,14 +25,14 @@ try {
   // Start the journey and create the task.
   await page.goto(`${BASE}#/plugins/questarc/index`);
   await page.keyboard.press('Escape');
-  await view().getByRole('button', { name: 'Choose a journey' }).click();
+  await view().getByRole('button', { name: 'Choose a Journey' }).click();
   await view()
     .getByRole('button', { name: /A gentle morning/ })
     .click();
-  await view().getByRole('button', { name: 'Start this journey' }).click();
+  await view().getByRole('button', { name: 'Start This Journey' }).click();
   await view().locator('#qa-why').fill('Calmer mornings');
   await view().getByRole('button', { name: 'Start', exact: true }).click();
-  await view().getByRole('button', { name: 'Create the task' }).click();
+  await view().getByRole('button', { name: 'Create the Task' }).click();
   await page.waitForTimeout(2500);
   await shot('', '2-created');
   expect(

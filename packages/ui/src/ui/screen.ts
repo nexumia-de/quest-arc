@@ -33,7 +33,13 @@ export type Route =
     }
   | { readonly name: 'settings' }
   | { readonly name: 'station'; readonly index: number }
-  | { readonly name: 'start'; readonly journeyId: string; readonly anchorId?: string }
+  | {
+      readonly name: 'start';
+      readonly journeyId: string;
+      readonly anchorId?: string;
+      /** The quick form asked for the moment already: it stands as a line with Change (#202). */
+      readonly momentGiven?: boolean;
+    }
   | { readonly name: 'setup'; readonly runId?: string }
   | { readonly name: 'pick-task'; readonly runId?: string }
   | { readonly name: 'continue' }
@@ -96,4 +102,6 @@ export interface Screen {
   readonly layout?: 'scroll' | 'fill';
   /** Called after the screen was opened (not after a redraw). */
   readonly onShow?: () => void;
+  /** Called after every draw, with the screen's scrolling page in the document. */
+  readonly onDrawn?: (main: HTMLElement) => void;
 }

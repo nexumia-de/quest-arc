@@ -115,6 +115,8 @@ export const createHost = ({
     addTask: async ({ title }) =>
       (await createHabit({ title, schedule: { type: 'daily' } })).taskId,
     createHabit,
+    // Settings are on the Data tab (#201), not in the journey's menu.
+    ownSettings: true,
     // A journey's export (#40): the browser's own download.
     saveFile: async (name, text) => {
       const link = document.createElement('a');

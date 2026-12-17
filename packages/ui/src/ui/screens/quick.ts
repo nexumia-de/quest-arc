@@ -90,6 +90,8 @@ export const quickScreen = (
   return review(ctx, answers, (journeyId) => {
     // The questions leave the stack: back from the start leads to Choose.
     ctx.back(QUICK_STEPS + 1);
-    ctx.go({ name: 'start', journeyId, ...(anchorId ? { anchorId } : {}) });
+    // Without a moment to extend, the answer to "After what?" is the
+    // start's new moment: a line with Change, not a second question (#202).
+    ctx.go({ name: 'start', journeyId, ...(anchorId ? { anchorId } : { momentGiven: true }) });
   });
 };

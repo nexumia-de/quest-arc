@@ -44,7 +44,10 @@ export interface TodayProps {
   readonly toggle: (task: StoredTask) => void;
   readonly wontDo: (task: StoredTask) => void;
   readonly openHabit: (cfgId: string) => void;
+  /** Whether a journey runs: then the button opens it, else the list to choose from. */
+  readonly journeyActive: boolean;
   readonly openJourney: () => void;
+  readonly chooseJourney: () => void;
 }
 
 const CHECK = 'M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z';
@@ -219,11 +222,12 @@ export const renderToday = (root: HTMLElement, props: TodayProps): void =>
           { class: 'qa-stack' },
           h('p', { class: 'qa-muted' }, dayInWords(props.today)),
           ...props.moments.map((group, index) => moment(group, index, props)),
-          props.moments.some((group) => group.rows.length > 0)
-            ? null
-            : h('p', {}, at('today.empty')),
+          props.hasHabits ? null : h('h2', { class: 'qa-heading' }, at('today.start')),
+          props.hasHabits ? null : h('p', {}, at('today.none')),
+          props.hasHabits && !props.moments.some((group) => group.rows.length > 0)
+            ? h('p', {}, at('today.empty'))
+            : null,
           resting(props),
-          props.hasHabits ? null : h('p', { class: 'qa-muted' }, at('today.none')),
         ),
       ),
       ...(props.hasHabits
@@ -234,8 +238,12 @@ export const renderToday = (root: HTMLElement, props: TodayProps): void =>
               { class: 'qa-actions' },
               h(
                 'button',
-                { class: 'qa-btn qa-btn-primary', type: 'button', onclick: props.openJourney },
-                at('today.open-journey'),
+                {
+                  class: 'qa-btn qa-btn-primary',
+                  type: 'button',
+                  onclick: props.journeyActive ? props.openJourney : props.chooseJourney,
+                },
+                at(props.journeyActive ? 'today.open-journey' : 'today.choose-journey'),
               ),
             ),
           ]),

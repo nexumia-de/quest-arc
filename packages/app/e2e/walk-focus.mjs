@@ -50,8 +50,7 @@ const focused = () =>
 try {
   await page.goto(site.url, { waitUntil: 'load' });
   await page.locator('.app-tabs').waitFor();
-  await page.getByRole('button', { name: 'Open the Journey' }).click();
-  await journey.getByRole('button', { name: 'Choose a journey' }).click();
+  await page.getByRole('button', { name: 'Choose a Journey' }).click();
   await journey.getByRole('button', { name: 'Your Own Habit' }).click();
 
   // A text field: the caret in the middle of the answer stays there.

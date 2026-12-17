@@ -10,6 +10,7 @@
 /* global document, innerWidth, indexedDB -- in functions the page runs */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { contrastOf } from './contrast.mjs';
 import { expect, launch, serve } from './serve.mjs';
 
 const [width = 1200, height = 800] = process.argv.slice(2).map(Number);
@@ -54,6 +55,17 @@ const open = async () => {
   await page.goto(site.url, { waitUntil: 'load' });
   await page.locator('.app-tabs').waitFor();
 };
+/**
+ * The text of a button has 4.5 : 1 against what it stands on, in light
+ * (#200; Playwright's default) and in dark (#217).
+ */
+const readable = async (button, what) => {
+  for (const colorScheme of ['dark', 'light']) {
+    await page.emulateMedia({ colorScheme });
+    const ratio = await contrastOf(button);
+    expect(ratio >= 4.5, `${what} has ${ratio.toFixed(2)} : 1 in ${colorScheme}`);
+  }
+};
 const noOverflow = async (where) => {
   const wide = await page.evaluate(() => document.documentElement.scrollWidth > innerWidth);
   expect(!wide, `no horizontal scrolling ${where}`);
@@ -84,23 +96,24 @@ const stored = () =>
 try {
   await open();
   await page.evaluate(() => navigator.serviceWorker.ready);
+  const empty = await page.locator('main').first().innerText();
   expect(
-    (await page.locator('main').first().innerText()).includes('Nothing is due'),
-    'empty Today',
+    empty.includes('Start with one small habit') && !empty.includes('Nothing is due'),
+    'empty Today says what the app is for',
   );
   await noOverflow('on Today');
   await shot('0-today-empty');
   loaded = true;
 
-  // Start a journey; "Create the task" makes the recurring task itself.
-  await page.getByRole('button', { name: 'Open the Journey' }).click();
-  await journey.getByRole('button', { name: 'Choose a journey' }).click();
+  // Start a journey; "Create the Task" makes the recurring task itself.
+  await readable(page.getByRole('button', { name: 'Choose a Journey' }), 'a main button');
+  await page.getByRole('button', { name: 'Choose a Journey' }).click();
   await journey.getByRole('button', { name: /A gentle morning/ }).click();
-  await journey.getByRole('button', { name: 'Start this journey' }).click();
+  await journey.getByRole('button', { name: 'Start This Journey' }).click();
   await journey.locator('#qa-why').fill('Calmer mornings');
   await shot('1-start');
   await journey.getByRole('button', { name: 'Start', exact: true }).click();
-  await journey.getByRole('button', { name: 'Create the task' }).click();
+  await journey.getByRole('button', { name: 'Create the Task' }).click();
   await habit().waitFor();
   await isTicked(false);
   const made = await stored();
@@ -164,8 +177,20 @@ try {
     moments.includes('After getting up') && /growing here/i.test(moments),
     'the home shows the moment with its growing step',
   );
+  // #197: the growing card, its state line included, stands on the first screen, also under the message.
+  expect(
+    await journey.locator('.qa-growing').evaluate((card) => {
+      const main = card.closest('.qa-main');
+      return (
+        main.scrollTop === 0 &&
+        card.getBoundingClientRect().bottom <= main.getBoundingClientRect().bottom + 0.5
+      );
+    }),
+    'the growing card stands on the first screen',
+  );
   await shot('4a-moments');
   await openJourney();
+  await readable(journey.getByRole('button', { name: 'Answer' }), 'a button on a notice');
   await journey.getByRole('button', { name: 'Answer' }).click();
   expect(
     (await journey.locator('.qa-title').innerText()) === 'Weekly look back',
@@ -184,6 +209,7 @@ try {
   // Export, then import the file into the same app: nothing changes.
   await tab('Data');
   await noOverflow('on Data');
+  await readable(page.getByRole('button', { name: 'Export a Backup' }), 'an outlined button');
   await shot('7-data');
   const [download] = await Promise.all([
     page.waitForEvent('download'),
