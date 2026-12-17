@@ -33,6 +33,8 @@ export const indexedDbPersistence = (factory: IDBFactory = indexedDB): Persisten
       return new Promise<Dataset | undefined>((resolve, reject) => {
         const failed = () =>
           reject(kept.transaction.error ?? new Error('QuestArc: IndexedDB failed'));
+        // An abort at commit (a full disk) fires no request's onerror.
+        kept.transaction.onabort = failed;
         const read = kept.get(KEY);
         read.onerror = failed;
         read.onsuccess = () => {
