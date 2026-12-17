@@ -2,6 +2,7 @@
 
 ## 2026-12-17
 
+- **Docs** (#231): [architecture](architecture.md) described the standalone app as in progress and journeys of the user's own as later. It now names three hosts, the standalone app as built (#91), own journeys as `journey:<id>` records (#40), and where the standalone app keeps its data: one dataset in Super Productivity's format under one key of the browser's IndexedDB (database `questarc`, store `dataset`, key `current`), on the device only. A `settings` record is listed as written before 3.3 and no longer read.
 - **Fix** (test only): every `real-app-newest` walk failed on Super Productivity 20.3.2 (#226) with `locator.setInputFiles: Timeout` in `install` (`packages/plugin/e2e/sp.mjs`). Since 20.3 the Plugins page has its own tabs (Features, Integrations, Community); the ZIP upload sits on **Community**, and a tab's content exists only while it is selected, so the file input was not in the page. The plugin is a row of a list (`li.plugin-row`) instead of a card. `install` now opens **Community** when that tab exists and finds the switch in a card or a row, so 19.3.1, 20.2.0 and 20.3.2 work. At 360 px in 20.3.2 the first click on **Schedule Task** for the second station's task sometimes opened no dialog (`real-app-return`); `makeRecurring` repeats it until the repeat dialog is there. The plugin itself is unchanged.
 
 ## 2026-12-08
