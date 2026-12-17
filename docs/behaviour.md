@@ -900,6 +900,12 @@ plugin leaves to Super Productivity.
   settings screen, asking first in place: "This removes your journeys,
   accepted stages and answers on this device. Your tasks stay. It cannot
   be undone." Afterwards the Journey tab opens on the welcome.
+- **Open twice** (#230): the app may be open in two windows or tabs (the
+  installed window and a browser tab). Each change is applied to the
+  dataset as it is kept, not to the window's own copy, so a habit ticked
+  in one window never undoes a journey started in the other. The other
+  window reads the dataset again and redraws when it hears of the change
+  (`BroadcastChannel`) and whenever it comes to the front.
 
 ### 12. A habit (standalone app)
 
