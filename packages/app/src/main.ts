@@ -62,6 +62,8 @@ applyAppearance(document.documentElement, preferences.appearance());
 
 const start = async (root: HTMLElement): Promise<void> => {
   const store = await openStore(indexedDbPersistence(), freshDataset);
+  // Other windows or tabs of the app hear about each kept change (#230).
+  const others = 'BroadcastChannel' in window ? new BroadcastChannel('questarc-data') : undefined;
   const shell = createShell(root);
   const today = () => dayContext(store.data, new Date()).todayStr;
 
@@ -289,13 +291,28 @@ const start = async (root: HTMLElement): Promise<void> => {
   };
 
   host.onChange(() => void draw());
+  // A change kept by another window: read the dataset again and redraw.
+  let reloading = false;
+  const reload = async (): Promise<void> => {
+    if (!(await store.reload())) return;
+    reloading = true;
+    try {
+      host.emit('persistedDataChanged', 'dataChanged');
+    } finally {
+      reloading = false;
+    }
+  };
+  host.onChange(() => {
+    if (!reloading) others?.postMessage('changed');
+  });
+  if (others) others.onmessage = () => void reload();
   await newDay();
   await draw();
   performance.mark('questarc-ready');
 
   setInterval(() => void newDay(), DAY_CHECK_MS);
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') void newDay();
+    if (document.visibilityState === 'visible') void reload().then(newDay);
   });
 };
 
