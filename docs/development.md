@@ -194,7 +194,7 @@ the home (#129) has `valley-1`, `valley-3`, `valley-6` and `valley-6-stacked` (#
 `preview.tick()` in the console ticks today off, to see new marker
 elements grow in. The plugin bundles only the pictures of the ladders
 (`esbuildLadderArt` in `packages/ui/art.mjs`); the preview pages have all of them. The ladders' files
-come from `node scripts/draw-ladders.mjs`, which measures every version before it writes and stops with the broken rule ([decision](decisions/ladder-geometry.md)). Day Planner's demo draws the same parts
+come from `node scripts/draw-ladders.mjs`, which measures every version before it writes and stops with the broken rule ([decision](decisions/ladder-geometry.md)). `node scripts/draw-ladders.mjs --check` writes nothing and fails when `content/art/` differs from what the script writes; `packages/engine/test/art-generated.test.ts` runs it, so a field the script does not write (#207) or a hand edit cannot slip in. Day Planner's demo draws the same parts
 (`tests/art_demo.py sizes|sequence-<ladder>|journey-<ladder>|palette` in
 nexumia-de/pensum, through phosh-toolkit's `screenshot.sh -c light|dark`).
 
