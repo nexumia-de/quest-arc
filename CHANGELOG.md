@@ -5,6 +5,36 @@ Changes that users notice, newest first. Versions follow the plugin's
 [GitHub release](https://github.com/nexumia-de/quest-arc/releases) with the
 plugin ZIP.
 
+## 4.6.0
+
+- **Start tomorrow.** **When to start** now offers Tomorrow too. And a
+  day you choose under **Pick a date** is the day the journey starts;
+  before, it started today all the same.
+- **The step that grows now comes first.** On a phone its card stands on
+  the first screen of the Valley, however many places you have.
+- **One notice at a time.** A journey opens with the card of its station,
+  and under it stands at most one notice, such as the offer after a hard
+  week or the weekly look back. The next one comes when you have answered
+  it.
+- **Your own habit, smoother.** Going back and forward between the
+  questions keeps every answer, a tap on **Last step** lands at once, and
+  the moment you named is not asked again before the start.
+- **Easier to read.** Long titles wrap instead of being cut off, and the
+  pictures under "What grows" are larger.
+- **Use an Existing Task** is offered only when there is a recurring task
+  that no journey follows yet.
+- **Typing is not interrupted.** A text field keeps the focus and the
+  cursor when the page refreshes itself.
+- **In the standalone app:**
+  - Today shows one card per habit. Days still open from before are on
+    the habit's page, where you can leave them out together.
+  - You can stop a habit, replace the earlier task when a step grows, and
+    stop the task when you end a journey, each with Undo.
+  - Two open windows no longer overwrite each other's changes.
+  - Its texts speak of the app instead of Super Productivity, the
+    settings are in one place, and buttons and links are easier to read
+    in light and dark.
+
 ## 4.5.1
 
 - **The valley fills the page.** On a wide window the land goes on to
