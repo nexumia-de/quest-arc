@@ -54,11 +54,19 @@ export const install = async (page) => {
   const settingsText = await page.locator('body').innerText();
   await tab.click();
   await page.waitForTimeout(1500);
+  // From 20.3 the plugin page has its own tabs and the upload sits on
+  // "Community"; tabs render only when selected, so open it first.
+  const community = page.locator('[role=tab]').filter({ hasText: /^\s*Community\s*$/ });
+  if ((await community.count()) > 0) {
+    await community.first().click();
+    await page.waitForTimeout(500);
+  }
   await page.locator('input[type=file]').first().setInputFiles(ZIP);
   await page.locator('mat-dialog-container button').filter({ hasText: 'Install Plugin' }).click();
   await page.waitForTimeout(2000);
   await page
-    .locator('mat-card')
+    // a card before 20.3, a row of the plugin list from 20.3 on
+    .locator('mat-card, li.plugin-row')
     .filter({ hasText: 'QuestArc' })
     .locator('[role=switch]')
     .first()
@@ -100,11 +108,14 @@ export const journey = async (view) => {
  * docs/super-productivity-facts.md §5).
  */
 export const makeRecurring = async (page, { time } = {}) => {
-  await page.getByText('Schedule Task', { exact: true }).click({ force: true });
-  await page
-    .locator('mat-dialog-container')
-    .getByText('Repeat', { exact: true })
-    .click({ force: true });
+  // At 360 px in 20.3 a click while the task's panel still slides in can
+  // open nothing, so the click is repeated until the dialog is there.
+  const repeat = page.locator('mat-dialog-container').getByText('Repeat', { exact: true });
+  for (let i = 0; i < 3 && !(await repeat.isVisible()); i += 1) {
+    await page.getByText('Schedule Task', { exact: true }).click({ force: true });
+    await repeat.waitFor({ timeout: 5000 }).catch(() => undefined);
+  }
+  await repeat.click({ force: true });
   if (time) {
     await page.locator('mat-dialog-container .planned-start-date-btn').last().click();
     const picker = page.locator('mat-dialog-container').last();
