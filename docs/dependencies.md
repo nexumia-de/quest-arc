@@ -67,10 +67,13 @@ QuestArc, and compatible with its AGPL-3.0-or-later.
 
 ## Overrides
 
-- `minimatch` 11.0.4 (BlueOak-1.0.0, permissive) instead of 10.2.6, which ESLint and
-  typescript-eslint pull in: 10.2.6 has a moderate denial-of-service
-  advisory (GHSA-g3hv-75wg-m249). Development only; lint was checked to
-  still report errors. `npm audit` is clean.
+None. Until #238 `package.json` held `minimatch` at one version, because
+ESLint and typescript-eslint pulled in one with an advisory
+(GHSA-g3hv-75wg-m249). Both now ask for 11 themselves, and the override
+only kept its fixes out. When `npm audit` reports a package that others
+pull in, first try `npm update <package>`; an override is for a fix their
+ranges do not allow, and goes once they do. `npm audit` was clean on
+2026-12-22, in the root and in `tools/wrangler`.
 
 ## Runtime
 
