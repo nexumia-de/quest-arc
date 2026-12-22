@@ -2,6 +2,7 @@
 
 ## 2026-12-22
 
+- **Update** (#237): development dependencies `@types/node` 22.20.8, `eslint` 10.17.0, `playwright` 1.66.0, `prettier` 3.10.3, `typescript-eslint` 8.76.0 ([dependencies](dependencies.md), whose rows for these, `fflate`, `vitest` and `@super-productivity/plugin-api` had stayed at older versions). The lockfile loses `esrecurse` and `@types/esrecurse`, which `eslint-scope` 9.1.3 no longer needs, and no licence changes. Engine, plugin and app build to the same bytes as before.
 - **Update** (#235): wrangler 4.173.1 in `tools/wrangler` ([dependencies](dependencies.md)); the table had stayed at 4.171.0 through #227. The lockfile now holds 136 packages: new are `@cloudflare/workers-types` (MIT OR Apache-2.0), `@types/ws` and `zod` (MIT), no licence is new. wrangler, miniflare and undici 8 now need Node 22.19 or newer; `.nvmrc` has 22.23.4. The options of `deploy`, `preview` and `preview delete` are the same as in 4.171.1, and `wrangler deploy --dry-run` reads the same 12 files of `dist/app`. In coding-agent sessions wrangler now prints a banner recommending Cloudflare's `cf` CLI; QuestArc stays with wrangler.
 
 ## 2026-12-17
