@@ -1,5 +1,9 @@
 # Directory Update Log
 
+## 2026-12-22
+
+- **Update** (#236): `softprops/action-gh-release` 3.0.5 → 3.0.6 in the release workflow ([dependencies](dependencies.md), whose `actions/setup-node` had stayed at 7.1.0). Upstream changed only bundled packages (`glob` 14 → 15 and others), not its own source or inputs; its `dist/index.js` rebuilds byte for byte from the tagged source. Against a mock of GitHub's API with the workflow's inputs and files, both versions send the same requests for a new release, an existing one and a rerun. Not proved: a real release, which only a pushed tag makes.
+
 ## 2026-12-17
 
 - **Docs** (#231): [architecture](architecture.md) described the standalone app as in progress and journeys of the user's own as later. It now names three hosts, the standalone app as built (#91), own journeys as `journey:<id>` records (#40), and where the standalone app keeps its data: one dataset in Super Productivity's format under one key of the browser's IndexedDB (database `questarc`, store `dataset`, key `current`), on the device only. A `settings` record is listed as written before 3.3 and no longer read.
