@@ -74,6 +74,8 @@ generic motivational quotes; no promised number of days.
 
 A tag `v<version>` runs the release workflow (plugin ZIP, engine
 archive and checksums on a GitHub release); the tag's version wins over
-`packages/plugin/src/manifest.json`. The owner tags releases; agents do
-not, but may start the workflow by hand with an existing release's tag
-to attach missing files ([development](docs/development.md#ci-and-releases)).
+`packages/plugin/src/manifest.json`. Only the firm tags releases: first
+merge the pull request that sets the version there and adds its
+`CHANGELOG.md` section, then tag that merge commit. Any session may start
+the workflow by hand with an existing release's tag to attach missing
+files ([development](docs/development.md#ci-and-releases)).

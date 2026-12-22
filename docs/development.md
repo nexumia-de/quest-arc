@@ -66,8 +66,9 @@ journey checker ([story format](story-format.md#the-journey-checker)).
   without building anything, so v4.4.0 and v4.5.1, made on the release
   page from a `main` that still said 4.5.0, got no files (#192);
   v4.5.1 has had them since a run by hand (#194). Only
-  the owner makes tags: merge the pull request that sets the version and
-  adds its `CHANGELOG.md` section, then tag the merge commit on `main`
+  the firm (GitHub account `identical7`) makes tags: merge the pull
+  request that sets the version and adds its `CHANGELOG.md` section, then
+  tag the merge commit on `main`
   (`git tag v3.0.0 && git push origin v3.0.0`) or publish a release for
   it on the release page. A release that already exists keeps its text;
   only a release the workflow creates for a pushed tag gets generated
