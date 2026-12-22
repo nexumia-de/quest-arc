@@ -54,8 +54,8 @@ reusing everything prepared here.
 
 ## Consequences
 
-- A merged journey appears only with the next release; the owner tags
-  releases.
+- A merged journey appears only with the next release; the firm tags
+  releases (until 2026-12-22 the owner did).
 - Nobody can use a journey without publishing it until #40.
 - Journeys written by the project have no `author`.
 - Pensum receives the journeys through the release archive, which
