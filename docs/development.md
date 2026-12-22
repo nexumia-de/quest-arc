@@ -76,7 +76,7 @@ journey checker ([story format](story-format.md#the-journey-checker)).
   hand with its tag; it checks out the tag and attaches the files, and
   refuses a tag without a release, with a draft, or with a release that
   has all its files (Pensum pins the engine archive's SHA-256):
-  `gh workflow run release.yml -f tag=v4.5.1`. The README's install
+  `gh workflow run release.yml -f tag=v<version>`. The README's install
   steps link to the latest release.
 - Dependabot opens weekly pull requests for npm packages and GitHub
   Actions; actions are pinned to a commit SHA with the release as a
