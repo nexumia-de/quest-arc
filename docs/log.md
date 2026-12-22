@@ -1,5 +1,9 @@
 # Directory Update Log
 
+## 2026-12-22
+
+- **Update** (#235): wrangler 4.173.1 in `tools/wrangler` ([dependencies](dependencies.md)); the table had stayed at 4.171.0 through #227. The lockfile now holds 136 packages: new are `@cloudflare/workers-types` (MIT OR Apache-2.0), `@types/ws` and `zod` (MIT), no licence is new. wrangler, miniflare and undici 8 now need Node 22.19 or newer; `.nvmrc` has 22.23.4. The options of `deploy`, `preview` and `preview delete` are the same as in 4.171.1, and `wrangler deploy --dry-run` reads the same 12 files of `dist/app`. In coding-agent sessions wrangler now prints a banner recommending Cloudflare's `cf` CLI; QuestArc stays with wrangler.
+
 ## 2026-12-17
 
 - **Docs** (#231): [architecture](architecture.md) described the standalone app as in progress and journeys of the user's own as later. It now names three hosts, the standalone app as built (#91), own journeys as `journey:<id>` records (#40), and where the standalone app keeps its data: one dataset in Super Productivity's format under one key of the browser's IndexedDB (database `questarc`, store `dataset`, key `current`), on the device only. A `settings` record is listed as written before 3.3 and no longer read.
