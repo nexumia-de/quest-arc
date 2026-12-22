@@ -5,8 +5,8 @@
 # the release page from a main without the version pull request, #192),
 # the build takes the tag's version and the run shows a warning.
 # A release that already exists (published on the release page, or
-# started by hand with the tag of a published release to build its files
-# again) keeps its text; only a release the workflow creates for a pushed
+# started by hand with the tag of a published release whose files are
+# missing) keeps its text; only a release the workflow creates for a pushed
 # tag gets generated notes.
 name: Release
 
@@ -38,16 +38,25 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if draft=$(gh release view "$TAG" --repo "$GITHUB_REPOSITORY" --json isDraft --jq .isDraft); then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            draft=
-            echo "exists=false" >> "$GITHUB_OUTPUT"
-          fi
-          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] && [ "$draft" != false ]; then
-            echo "::error::$TAG has no published release; started by hand, the workflow only attaches files to one."
-            exit 1
-          fi
+          # "<draft> <missing files>" per release of the tag; drafts are
+          # listed too. A failed request ends the run here: taken for "no
+          # release", generated notes would replace the release's text.
+          found=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases?per_page=100" --jq '
+            (env.TAG | ltrimstr("v")) as $v
+            | .[] | select(.tag_name == env.TAG)
+            | [.assets[] | select(.state == "uploaded") | .name] as $have
+            | "\(.draft) \(["questarc-\($v).zip", "questarc-engine-\($v).tar.gz", "SHA256SUMS"] - $have | length)"')
+          if [ -n "$found" ]; then echo "exists=true"; else echo "exists=false"; fi >> "$GITHUB_OUTPUT"
+          [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || exit 0
+          case "$found" in
+            *"false 0"*)
+              echo "::error::$TAG already has all its files; they are not replaced, Pensum pins their checksums."
+              exit 1 ;;
+            *false*) ;;
+            *)
+              echo "::error::$TAG has no published release; started by hand, the workflow only attaches files to one."
+              exit 1 ;;
+          esac
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: refs/tags/${{ env.TAG }}
@@ -92,4 +101,5 @@ jobs:
             packages/plugin/dist/SHA256SUMS
           tag_name: ${{ env.TAG }}
           generate_release_notes: ${{ steps.release.outputs.exists != 'true' }}
-          prerelease: ${{ contains(env.TAG, '-') }}
+          # Empty, not false: false would clear the flag of an existing release.
+          prerelease: ${{ contains(env.TAG, '-') || '' }}

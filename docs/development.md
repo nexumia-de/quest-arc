@@ -73,7 +73,8 @@ journey checker ([story format](story-format.md#the-journey-checker)).
   notes. To build the files of a published release again (a failed run;
   rerunning that run would use the old workflow), start the workflow by
   hand with its tag; it checks out the tag and attaches the files, and
-  refuses a tag without a release or with a draft:
+  refuses a tag without a release, with a draft, or with a release that
+  has all its files (Pensum pins the engine archive's SHA-256):
   `gh workflow run release.yml -f tag=v4.5.1`. The README's install
   steps link to the latest release.
 - Dependabot opens weekly pull requests for npm packages and GitHub
