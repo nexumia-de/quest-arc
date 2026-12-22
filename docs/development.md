@@ -64,7 +64,8 @@ journey checker ([story format](story-format.md#the-journey-checker)).
   writes the tag's version into it and the run shows a warning, also
   when `CHANGELOG.md` has no section for it. It used to stop there
   without building anything, so v4.4.0 and v4.5.1, made on the release
-  page from a `main` that still said 4.5.0, got no files (#192). Only
+  page from a `main` that still said 4.5.0, got no files (#192);
+  v4.5.1 has had them since a run by hand (#194). Only
   the owner makes tags: merge the pull request that sets the version and
   adds its `CHANGELOG.md` section, then tag the merge commit on `main`
   (`git tag v3.0.0 && git push origin v3.0.0`) or publish a release for
@@ -75,7 +76,7 @@ journey checker ([story format](story-format.md#the-journey-checker)).
   hand with its tag; it checks out the tag and attaches the files, and
   refuses a tag without a release, with a draft, or with a release that
   has all its files (Pensum pins the engine archive's SHA-256):
-  `gh workflow run release.yml -f tag=v4.5.1`. The README's install
+  `gh workflow run release.yml -f tag=v<version>`. The README's install
   steps link to the latest release.
 - Dependabot opens weekly pull requests for npm packages and GitHub
   Actions; actions are pinned to a commit SHA with the release as a
