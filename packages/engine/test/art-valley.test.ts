@@ -4,6 +4,8 @@ import { pathPoints, VALLEY, valleyLayout, type Side } from '../src/valley-layou
 
 // The Valley's place pieces (#127, docs/journey-design.md "The place
 // piece"): laid out by rule and measured. `npm run journeys` runs this file.
+// The tests that measure many layouts have a limit of 60 s: a busy machine
+// needs several times the usual 4 s, more than Vitest's 5 s (#243).
 const alternating = (n: number, first: Side): Side[] =>
   Array.from({ length: n }, (_, i) => ((i % 2 === 0) === (first === 'right') ? 'right' : 'left'));
 const every = (n: number): Side[][] =>
@@ -31,7 +33,7 @@ describe('the place pieces, measured', () => {
   it('holds for every choice of sides up to six places', () => {
     for (let n = 1; n <= 6; n += 1)
       for (const sides of every(n)) expect(messages(sides), sides.join(' ')).toEqual([]);
-  });
+  }, 60_000);
 
   it('holds drawn larger, at 720 wide', () => {
     expect(messages(alternating(6, 'right'), 720, 1440)).toEqual([]);
@@ -43,18 +45,22 @@ describe('the things behind the first, measured', () => {
   const places = Array.from({ length: 12 }, (_, i) => i + 1);
   const kinds = [1, 2, 3, 'mixed'] as const;
   // the Valley's own heights: the layout's, the home's least (480) and one place's page (230)
-  it.each(places)('%i places, both sides, 1 to 3 things each: nothing hides or crosses', (n) => {
-    for (const first of ['right', 'left'] as const)
-      for (const k of kinds)
-        for (const from of [0, 1, 2])
-          for (const height of [720, 480]) {
-            const sides = alternating(n, first);
-            expect(
-              messages(sides, 360, height, counts(n, k, from)),
-              `${first} ${k} ${height}`,
-            ).toEqual([]);
-          }
-  });
+  it.each(places)(
+    '%i places, both sides, 1 to 3 things each: nothing hides or crosses',
+    (n) => {
+      for (const first of ['right', 'left'] as const)
+        for (const k of kinds)
+          for (const from of [0, 1, 2])
+            for (const height of [720, 480]) {
+              const sides = alternating(n, first);
+              expect(
+                messages(sides, 360, height, counts(n, k, from)),
+                `${first} ${k} ${height}`,
+              ).toEqual([]);
+            }
+    },
+    60_000,
+  );
 
   it('holds for every choice of sides up to six places, with three things at each', () => {
     for (let n = 1; n <= 6; n += 1)
@@ -62,7 +68,7 @@ describe('the things behind the first, measured', () => {
         expect(messages(sides, 360, 720, counts(n, 3)), sides.join(' ')).toEqual([]);
         expect(messages(sides, 360, 480, counts(n, 'mixed')), sides.join(' ')).toEqual([]);
       }
-  });
+  }, 60_000);
 
   it('holds for one place drawn as its own page, and at 720 wide', () => {
     for (const side of ['right', 'left'] as const)
