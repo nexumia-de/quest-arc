@@ -24,19 +24,19 @@ below are MIT, Apache-2.0, BlueOak-1.0.0 or BSL-1.0 and compatible with it.
 | Package                          | Version | Licence    | Use                                                                                                                                                    |
 | -------------------------------- | ------- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `esbuild`                        | 0.28.2  | MIT        | Bundling engine and plugin                                                                                                                             |
-| `fflate`                         | 0.8.3   | MIT        | Packing the plugin ZIP                                                                                                                                 |
+| `fflate`                         | 0.8.4   | MIT        | Packing the plugin ZIP                                                                                                                                 |
 | `typescript`                     | 6.0.3   | Apache-2.0 | Type checking                                                                                                                                          |
-| `vitest`                         | 5.1.0   | MIT        | Tests                                                                                                                                                  |
+| `vitest`                         | 5.1.2   | MIT        | Tests                                                                                                                                                  |
 | `ajv`                            | 8.20.0  | MIT        | Journey schema check in tests                                                                                                                          |
-| `eslint`                         | 10.14.0 | MIT        | Lint                                                                                                                                                   |
+| `eslint`                         | 10.17.0 | MIT        | Lint                                                                                                                                                   |
 | `@eslint/js`                     | 10.0.1  | MIT        | Lint rules                                                                                                                                             |
-| `typescript-eslint`              | 8.72.1  | MIT        | Lint for TypeScript                                                                                                                                    |
+| `typescript-eslint`              | 8.76.0  | MIT        | Lint for TypeScript                                                                                                                                    |
 | `globals`                        | 17.15.0 | MIT        | Lint globals                                                                                                                                           |
-| `prettier`                       | 3.10.2  | MIT        | Formatting                                                                                                                                             |
-| `@types/node`                    | 22.20.5 | MIT        | Types for tests and scripts                                                                                                                            |
-| `playwright`                     | 1.65.2  | Apache-2.0 | Screenshots, real-app test, the standalone app's walk and PWA check, rendering its PNG icons (`npm run icons`, committed)                              |
+| `prettier`                       | 3.10.3  | MIT        | Formatting                                                                                                                                             |
+| `@types/node`                    | 22.20.8 | MIT        | Types for tests and scripts                                                                                                                            |
+| `playwright`                     | 1.66.0  | Apache-2.0 | Screenshots, real-app test, the standalone app's walk and PWA check, rendering its PNG icons (`npm run icons`, committed)                              |
 | `clipper2-ts`                    | 3.0.0   | BSL-1.0    | Outlines, cut-outs and measuring in `scripts/draw-ladders.mjs` ([decision](decisions/ladder-geometry.md)); read from its LICENSE file; no dependencies |
-| `@super-productivity/plugin-api` | 20.0.0  | MIT        | Plugin API types (`import type` only, nothing bundled; the package ships no LICENSE file, its `package.json` and README say MIT, (c) Johannes Millan)  |
+| `@super-productivity/plugin-api` | 20.3.2  | MIT        | Plugin API types (`import type` only, nothing bundled; the package ships no LICENSE file, its `package.json` and README say MIT, (c) Johannes Millan)  |
 
 The real-app test (CI job `real-app`) runs Super Productivity's Docker
 image `johannesjo/super-productivity` v19.3.1, pinned by digest in
@@ -57,9 +57,9 @@ workspace and nothing of it ships.
 
 | Package    | Version | Licence           | Use                                                                                                                                                                                                                                                                    |
 | ---------- | ------- | ----------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `wrangler` | 4.171.0 | MIT OR Apache-2.0 | Uploading the standalone app to Cloudflare Workers static assets and its previews. The package ships no licence file; its `package.json` says `MIT OR Apache-2.0`, and the workers-sdk repository has `LICENSE-MIT` and `LICENSE-APACHE` at the tag `wrangler@4.171.0` |
+| `wrangler` | 4.173.1 | MIT OR Apache-2.0 | Uploading the standalone app to Cloudflare Workers static assets and its previews. The package ships no licence file; its `package.json` says `MIT OR Apache-2.0`, and the workers-sdk repository has `LICENSE-MIT` and `LICENSE-APACHE` at the tag `wrangler@4.171.0` |
 
-Its lockfile holds 133 packages: MIT, Apache-2.0, ISC, 0BSD, BSD-2-Clause,
+Its lockfile holds 136 packages: MIT, Apache-2.0, ISC, 0BSD, BSD-2-Clause,
 BSD-3-Clause, CC0-1.0 and,
 for `sharp`'s prebuilt libvips binaries (pulled in by miniflare),
 LGPL-3.0-or-later. All are tools run in CI only, never distributed with
