@@ -5,6 +5,11 @@ Changes that users notice, newest first. Versions follow the plugin's
 [GitHub release](https://github.com/nexumia-de/quest-arc/releases) with the
 plugin ZIP.
 
+## 4.5.1
+
+- **The valley fills the page.** On a wide window the land goes on to
+  both sides, and the scene stands in its middle.
+
 ## 4.5.0
 
 - **Your own habit.** **Your Own Habit** on the Choose page asks five
