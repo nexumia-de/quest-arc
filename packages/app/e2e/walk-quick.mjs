@@ -1,9 +1,10 @@
 // Walks a journey of the user's own in the built standalone app (#89),
 // from the quick form's first question to the first completion: the
-// five questions, the steps it builds with the kind hint, keeping it,
-// starting it from the moment the user named, the recurring task the
-// app creates on the chosen weekdays, and the tick on Today. Run after
-// `npm run build`.
+// five questions, typed with a tap and the keys, the steps it builds
+// with the kind hint, back and forward keeping every answer (#198),
+// keeping it, starting it from the moment the user named, the recurring
+// task the app creates on the chosen weekdays, and the tick on Today.
+// Run after `npm run build`.
 //
 //   node e2e/walk-quick.mjs [width height]
 /* global document, innerWidth, indexedDB -- in functions the page runs */
@@ -57,8 +58,13 @@ const stored = () =>
 try {
   await page.goto(site.url, { waitUntil: 'load' });
   await page.locator('.app-tabs').waitFor();
-  await page.getByRole('button', { name: 'Open the Journey' }).click();
-  await journey.getByRole('button', { name: 'Choose a journey' }).click();
+  await page.getByRole('button', { name: 'Choose a Journey' }).click();
+  // Today's button opens the list; back from it is the welcome, as from the welcome's own button.
+  await journey.getByRole('button', { name: 'Your Own Habit' }).waitFor();
+  await journey.getByRole('button', { name: 'Back', exact: true }).click();
+  await journey.getByRole('heading', { name: 'Welcome to QuestArc' }).waitFor();
+  expect(true, 'back from the list opened on Today leads to the welcome');
+  await journey.getByRole('button', { name: 'Choose a Journey' }).click();
   await journey.getByRole('button', { name: 'Your Own Habit' }).click();
 
   // 1. What: nothing focused on opening, an empty answer says what is missing.
@@ -77,12 +83,21 @@ try {
   await answer('brushing my teeth in the evening');
   await next();
   // 3. How it grows: pages from 5 to 30, the steps between proposed.
+  // Typed as a person does, a tap and then the keys: the tap on "Last
+  // step" right after changing "First step" must reach it (#198).
   await journey.getByText('In pages').click();
   const amounts = journey.locator('input[type=number]');
-  await amounts.nth(0).fill('5');
-  await amounts.nth(0).press('Tab');
-  await amounts.nth(1).fill('30');
-  await amounts.nth(1).press('Tab');
+  const type = async (field, keys) => {
+    await field.click();
+    await page.keyboard.type(keys);
+  };
+  await type(amounts.nth(0), '5');
+  await type(amounts.nth(1), '30');
+  expect(
+    await amounts.nth(1).evaluate((el) => el === document.activeElement && el.value === '30'),
+    'the tap on Last step after First step changed lands, and its digits stay its own',
+  );
+  await journey.getByRole('heading', { name: 'How should it grow?' }).click();
   await journey.getByText('Step 3').waitFor();
   await fits('question 3');
   await shot('3-grow');
@@ -110,12 +125,56 @@ try {
   );
   await fits('the steps');
   await shot('6-steps');
+
+  // Back to question 3 and forward again: every answer stays (#198).
+  const back = () => page.getByRole('button', { name: 'Back', exact: true }).click();
+  await back();
+  await back();
+  await back();
+  await journey.getByRole('heading', { name: 'How should it grow?' }).waitFor();
+  expect(
+    (await amounts.evaluateAll((els) => els.map((el) => el.value))).join(' ') === '5 30 5 10 15 30',
+    'question 3 shows the first, the last and the steps between as they were',
+  );
+  await next();
+  await next();
+  expect(
+    (await journey.locator('input[type=text]').inputValue()) === 'Reading at night',
+    'the name is kept after going back and forward',
+  );
+  await next();
+  await journey.getByRole('button', { name: 'Keep This Journey' }).waitFor();
   await journey.getByRole('button', { name: 'Keep This Journey' }).click();
 
-  // Screen 3: the moment is the user's words, then the journey starts.
+  // Screen 3: the moment is the user's words as a line with Change, not a
+  // second question (#202); Change opens the fields, filled in.
   await journey.getByText('Your moment', { exact: true }).waitFor();
+  await journey.getByText('After brushing my teeth in the evening', { exact: true }).waitFor();
+  expect(
+    (await journey.locator('#qa-moment-words').count()) === 0,
+    'the start screen does not ask for the moment again',
+  );
+  // fits() would count the start's text-field labels, which are no tap targets.
+  const change = await journey
+    .getByRole('button', { name: 'Change', exact: true })
+    .first()
+    .boundingBox();
+  expect(
+    (await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)) &&
+      change.height >= 44,
+    'the start: no horizontal scrolling, Change at least 44 px high',
+  );
+  await shot('6b-start');
+  await journey.getByRole('button', { name: 'Change', exact: true }).first().focus();
+  await page.keyboard.press('Enter');
+  expect(
+    (await journey.locator('#qa-moment-words').inputValue()) ===
+      'brushing my teeth in the evening' &&
+      (await page.evaluate(() => document.activeElement?.id)) === 'qa-moment-words',
+    'Change opens the moment, filled with the answer, and the keyboard goes on in it',
+  );
   await journey.getByRole('button', { name: 'Start', exact: true }).click();
-  await journey.getByRole('button', { name: 'Create the task' }).click();
+  await journey.getByRole('button', { name: 'Create the Task' }).click();
   const habit = page.getByRole('checkbox', { name: TASK });
   await habit.waitFor();
   const data = await stored();

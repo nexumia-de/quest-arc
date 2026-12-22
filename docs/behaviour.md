@@ -19,9 +19,46 @@ the journey is in [journey design](journey-design.md).
 - Works at 360 × 720 and on the desktop; no horizontal scrolling; touch
   targets at least 44 × 44 px.
 - The main action of a screen is at the bottom (thumb reach); title,
-  back and menu at the top.
+  back and menu at the top. A screen without a back button (the Valley,
+  the welcome, the app's tabs) starts its title at the edge, 16 px in,
+  so the title does not jump between tabs; a long title (a task's, a
+  journey the user named) wraps in the header, never cut off (#202).
+- **Buttons and menu items** use English header capitalisation (#202):
+  "Choose a Journey", "Start This Journey", "Create the Task", "Got It";
+  titles, headings, options and labels are written as sentences ("Your
+  moment", "Every few days"). German follows German spelling (below).
 - States are shown with text and shape, never by colour alone.
+- **Contrast** (#200): text has at least 4.5 : 1 against what it stands
+  on (WCAG 2.2 AA), the accent's texts too: a main button's label on
+  the accent, a link or outlined button in the accent, a notice's button
+  on the notice's tint. The plugin takes Super Productivity's theme, so
+  its accent is the user's there. The standalone app has its own accent
+  in light, `#3563c9` (5.2 : 1 on the background, 5.6 : 1 under white
+  text, 4.6 : 1 on a notice; `packages/app/src/theme.ts`), where Super
+  Productivity's `#6495ed` has 2.6 to 3 : 1; the focus ring follows it.
+  In dark (#217) it is the lighter `#8ab4f8` under a near-black label
+  (`#131314`, the dark background): 8.8 : 1 on the background and under
+  the label, 6.0 : 1 on a card, 4.6 : 1 on a notice, where `#6495ed` had
+  2.97 : 1 under white, 4.25 : 1 on a card and 3.5 : 1 on a notice; the
+  focus ring follows it too. A light accent takes a near-black label, a
+  dark one white (phosh-toolkit design.md). `test/theme.test.ts` computes the
+  ratios in both themes, the app's walk measures them on a main button, an
+  outlined button and a notice's button, in light and in dark.
+  Screenshots, light:
+  [main button](screenshots/app-contrast-start-phone-light.png),
+  [outlined buttons](screenshots/app-contrast-data-phone-light.png),
+  [notice](screenshots/app-contrast-journey-desktop-light.png); dark:
+  [main button](screenshots/app-contrast-start-phone-dark.png),
+  [outlined buttons](screenshots/app-contrast-data-phone-dark.png),
+  [notice](screenshots/app-contrast-journey-desktop-dark.png).
 - No text field is focused when a screen opens.
+- A redraw of the open screen (new data from the host, a message, the
+  menu) keeps the scroll positions and the keyboard: the field or button
+  that had the focus has it again, a text field with its caret, a number
+  field with what it showed and the caret at the end. A button gets it
+  back only with the same text, so a list that changed under it does not
+  hand the focus to another row; a new screen (also one the host opens)
+  focuses nothing.
 - **The plan sentence** is one whole sentence per form in
   `content/i18n` (`ui.plan.sentence`, `-place`, `-pair`, `-place-pair`),
   filled with the stage's anchor, action and place and, for a stage of a
@@ -129,10 +166,29 @@ design](journey-design.md#the-place-piece-the-valley-127)); demo
   thing and version, the growing step, the sign). The drawing itself is
   hidden from them.
 - **Size.** The scene is 360 units wide and about **two thirds of the
-  window high** (480 units in a 720-high window, never less: the
-  layout's checks hold from 480 for any number of places), so the growing
-  card starts on the first screen; `valleyLayout` takes the height, the
-  screen draws nothing of its own. With more than six places the scene is
+  window high**, but no higher than leaves the **whole growing card**
+  below it on the first screen (#197): measured where the screen stands,
+  after the header, the action bar, the app's tab bar and a message bar
+  that is showing, again whenever the page or the card changes size. It
+  is never lower than **80 units per place, at least 160, at most 480**
+  (the layout's checks hold there for every choice of sides and one to
+  three things), so at 360 × 720 the card stands below the scene on the
+  first screen with up to four places (a plan of two lines). Where the
+  free height is below that least height (five or six places at 360 ×
+  720, more places, a message showing), the **growing card stands right
+  above the scene** instead, under the header, and the scene keeps its
+  least height below it (#213): the card is in view, the scene starts on
+  the first screen, and the banners stay below the scene. The free
+  height is the same whichever stands first, so the card does not jump
+  back and forth; it moves back below the scene when the window grows or
+  turns, and into the column beside the scene at 640 px and wider. The
+  page's order follows what is seen, so the keyboard reaches the card
+  first, and a focused card keeps the keyboard when it moves.
+  A scene drawn again at another height keeps what grows in it, the
+  keyboard on a focused place, and a page scrolled down keeps the card
+  where it stood.
+  `valleyLayout` takes the height, the screen draws nothing of its own.
+  With more than six places the scene is
   longer and scrolls with the page. It is as wide as the page up to 440
   px, so there is no horizontal scrolling at 360 or narrower; the names'
   text size follows its width. Where the page is wider, the scene stands
@@ -216,7 +272,7 @@ design](journey-design.md#the-place-piece-the-valley-127)); demo
   written at once, as the engine's `movePlace`, `choosePlaceSide`,
   `choosePlaceHue`, `choosePlaceKind` or `choosePlaceMarker` makes it
   (`place:<anchorId>` records); the screen
-  keeps what was typed above. **Use the suggestion** (only while
+  keeps what was typed above. **Use the Suggestion** (only while
   something was chosen) withdraws all (`withdrawPlace`): the place
   goes back to its position by the kind of moment, the alternating side,
   the hue by position, the ladder the first journey's file names and flowers. The hue belongs to the place, not to the
@@ -258,7 +314,7 @@ lantern is lit beside the doorstep (#131)._
   things behind, opens "Change this moment" (screen 0a). Where nothing stands yet the piece is plain land with the
   name.
 - **The versions that stand**, as on the journey screen (the row of
-  small pictures with their numbers; a version that stands for a skipped
+  small pictures with their numbers, from the second version on; a version that stands for a skipped
   stage says "already yours"), and the line of state ("A well house
   stands"), once per thing: where the place holds more than one (up to
   three, game rules §8) each row is headed by the title of the journey
@@ -282,12 +338,14 @@ lantern is lit beside the doorstep (#131)._
 
 - Two sentences: what QuestArc does ("QuestArc turns a habit into a
   journey of small steps.") and how ("You keep using your normal tasks;
-  QuestArc shows what grows from them."). Shown while QuestArc has no
-  record at all; nothing is written here.
+  QuestArc shows what grows from them."; in the standalone app, which
+  makes the tasks itself: "QuestArc makes one small recurring task for
+  each step and shows what grows from it.", #201). Shown while QuestArc
+  has no record at all; nothing is written here.
 - When records arrive while only the welcome is open (an imported
   backup, a sync from another device), the view goes to the home.
 - Link: "How QuestArc motivates you" (screen 11).
-- Main action: **Choose a journey**.
+- Main action: **Choose a Journey**.
 
 ### 2. Choose a journey
 
@@ -297,7 +355,7 @@ lantern is lit beside the doorstep (#131)._
   door).").
 - Tapping one opens its preview: description, "Written by …" when
   present, all stations as plan sentences.
-- Main action in the preview: **Start this journey**.
+- Main action in the preview: **Start This Journey**.
 - Only one journey runs at a time; if one is active, starting another
   pauses it after a confirmation that says so (it can be resumed).
 - Opened by **A New Moment** or, for one moment, by **Extend This
@@ -318,14 +376,19 @@ The quick form (#89), in the plugin and the standalone app: **Your Own
 Habit** on the Choose page ("A journey of your own from five short
 questions.") opens it. One question per screen with "Question n of 5",
 nothing focused on opening, **Next** at the bottom, back (the header's)
-to the previous question at any time; an empty answer stays and says
-"A few words here are enough.":
+to the previous question at any time, keeping every answer, also those
+of later questions (#198); an empty answer stays and says
+"Write a few words here.":
 
 1. **What do you want to do?** The action in the user's words.
 2. **After what?** The moment, the same for every step (rule 2).
 3. **How should it grow?** Minutes, pages, times or "it stays the
    same", with a first and a last step; the steps between are proposed
-   (`proposeSteps`) and each can be changed.
+   (`proposeSteps`) and each can be changed. Leaving a number field
+   updates the other fields in place, without building the question
+   again, so the tap on the next field lands (#198); **Last step**
+   stays empty until the user gives one, so its digits are never added
+   to the first step's.
 4. **How often?** Every day, every few days (how many days apart, 2 to 7) or chosen weekdays (at least one stays ticked).
 5. **Name your journey.** What it builds is chosen on screen 3 with
    **Change**, as for every journey, so the form does not ask twice.
@@ -336,8 +399,11 @@ step be smaller? …", never a block (rule 1), before **Keep This
 Journey**. What it writes is the engine's, built and checked in
 plugin.js (`questarc:quick`), since the checker does not fit in the
 view ([story format](story-format.md#the-quick-journey)); the journey
-then starts like any other (screen 3), with the user's words for the
-moment filled in and back leading to Choose. The checker's errors are
+then starts like any other (screen 3), back leading to Choose. The
+moment was asked already, so screen 3 shows it as a line ("After
+brushing my teeth") with **Change**, which opens the usual choice
+filled with the user's words, the keyboard in its field (#202); from **Extend This Moment** the
+moment is chosen as usual. The checker's errors are
 shown in plain words; warnings are not shown for a quick journey. Day
 Planner builds the same form (pensum#80). An own
 journey that no run uses can be removed from its preview, with Undo
@@ -409,7 +475,7 @@ runs first, the same as in CI (`keepJourney`):
   place holds one to three things of the same kind, engine #148/#149;
   until then the place shows its first thing only); nothing is written
   for the build.
-- Main action: **Start**. Then the flow "Set up the task" (flow B) for
+- Main action: **Start**. Then the flow "Set Up the Task" (flow B) for
   the first stage. A changed build is written with the start, as one
   `build:<runId>` record ([data model](data-model.md)); an unchanged one
   writes nothing, so the journey's own build applies.
@@ -421,7 +487,9 @@ as their own page from **What you build** in the journey's menu
 (screen 4).
 
 - **What grows**: one option per ladder (Home, Garden, Well, Lookout), each with
-  its first version as a small picture and its name in words, and
+  its first version as a picture 96 × 64 px, large enough to tell them
+  apart (#202), and its name in words, every option laid out the same
+  (radio, picture, name with the note under it), and
   nothing of the versions to come; the journey's suggestion says
   "Suggested by the journey". Under the heading: "This is the kind of thing
   this moment builds. Later journeys here build more of the same kind."
@@ -440,14 +508,14 @@ as their own page from **What you build** in the journey's menu
   written to the place's record (`choosePlaceKind`, `choosePlaceMarker`),
   so one choice covers every thing there, also after it has grown; the
   thing is then drawn as the new kind at the version it has reached.
-  **Use the suggestion** withdraws both fields and the kind chosen when the
+  **Use the Suggestion** withdraws both fields and the kind chosen when the
   journey started (`build:<runId>` of the first journey): the journey's own
   ladder applies again.
 - On screen 3 the choice is written with **Start**; from the menu each
   change is written at once (`chooseBuild`). Only what the user picked
   is stored; the rest follows the journey. Changing later loses nothing:
   the version and the marker are derived from the stages, so the same
-  progress is drawn as the other thing. **Use the journey's suggestion**
+  progress is drawn as the other thing. **Use the Journey's Suggestion**
   withdraws the record.
 
 | ![The chooser, phone, light](screenshots/place-kind-chooser-phone-light.png)     | ![The chooser, phone, dark](screenshots/place-kind-chooser-phone-dark.png)     |
@@ -475,7 +543,7 @@ Opened from the growing step of a moment (screen 0); back leads there.
 - Top: the place's name (the journey's title for a journey from before
   anchors); menu (Pause or Resume, End journey, **What you
   build** (screen 3a), **Plan check** (screen 3b), **Stations**, Shelf,
-  Settings). **End journey**
+  Settings). **End Journey**
   happens at once and offers **Undo** (it writes one record, withdrawn
   by Undo).
 - **The build** (#100, #110, #130, [journey
@@ -503,8 +571,9 @@ Opened from the growing step of a moment (screen 0); back leads there.
 
   Below the place the row of
   versions (the standing ones as small pictures with their number,
-  nothing further: no box or step for the next version), then one
-  line of state in words, only what stands ("A hut stands", never "… is
+  nothing further: no box or step for the next version; only from the
+  second version on, since the first alone is the scene again, #202), then one
+  line of state in words, the scene's caption while one version stands, only what stands ("A hut stands", never "… is
   on its way" or "… is ready", #155; the journey's own version names only while the run's ladder is the journey's own, else the ladder's titles, #115), then the card. The picture's text for
   screen readers says the same and the flowers in words: "A hut,
   version 3 of 5; 3 of 6 flowers, in bud; not ready yet" ("6 of 6
@@ -528,23 +597,58 @@ Opened from the growing step of a moment (screen 0); back leads there.
 
 | Station state                   | Main action                                         |
 | ------------------------------- | --------------------------------------------------- |
-| unbound (no recurring task yet) | **Set up the task** (flow B)                        |
-| unsupported repeat              | **Change how often** (explains the supported kinds) |
+| unbound (no recurring task yet) | **Set Up the Task** (flow B)                        |
+| unsupported repeat              | **Change How Often** (explains the supported kinds) |
 | current, condition not met      | none: the habit is done in the task list            |
 | met                             | **Continue** (flow C)                               |
 | met, the user stays a while     | **Continue** as a quiet action (flow C)             |
 
-- After a long break (flow D) one card stands on top of the station's
-  card instead of the banners below.
-- A banner on top of the card when needed: paused (with **Resume**, or a
-  note that the repeat is paused in Super Productivity), a hard week
-  (flow D, with the user's reason and their plan for the obstacle), weekly look back due (**Answer**), the
-  station's learning nugget once on arrival (**Got it**), the task's
-  reminder when nothing else is said (flow H), and, for the
-  habit a finished journey left (flow F), at most one each: the
-  question after graduation, the offer to graduate, or its weekly look
-  back. The same habit banners stand on the home (screen 0). Dismissing a banner and skipping the weekly
-  question are remembered on the device only; they are not choices.
+- **At most one notice, under the card** (#199): the station's card
+  comes first, right under the build, since it is what the screen is
+  for. Under it stands one notice, the first of these that applies; the
+  next comes when it is answered or put aside: the undo after ending a
+  journey, paused (with **Resume**, or a note that the repeat is paused
+  in Super Productivity), after a long break the card of flow D (it
+  stands alone: no other notice follows it), a hard week (flow D, with
+  the user's reason and their plan for the obstacle, **Got It**), weekly
+  look back due (**Answer**), the station's learning nugget once on
+  arrival (**Got It**), the task's reminder (flow H), and the habits
+  finished journeys left (flow F; for each habit at most one of: the
+  question after graduation, the offer to graduate, its weekly look
+  back). The same habit banners stand on the home (screen 0). Every
+  informational notice is put aside with the same word, **Got It**; a
+  notice's buttons always stand in one row at the end, under its text.
+  Dismissing a banner and skipping the weekly question are remembered
+  on the device only; they are not choices.
+- **The notice's first line on the first screen** (#219): on a phone
+  the card area takes what the page leaves under the build and scrolls
+  on its own, so it ends at the page's end (above the app's tab bar and
+  the action bar). While a notice stands, the place piece gives up
+  height, from its 230 units down to the least for one place (160, as
+  in the Valley), until the first line of the notice's text stands in
+  the card area's view; it takes its height back when there is room
+  again (the window grows or turns). Where more of the card area is
+  below its view, its last 24 px fade out, a cue that there is more to
+  scroll; where even the least height is not enough (a met station with
+  **Continue** and a version row, or a window lower than 720), the
+  fade is the cue: the first line stands in it or further down (at 360 ×
+  560 the card alone fills the view). The scale from pixels to units is
+  the scene's width, which stops at 440 px, not the page's. Measured
+  where the screen stands, again
+  whenever the page or the card area changes size
+  (`packages/ui/src/ui/journey/fit.ts`). Screenshots: the app at 360 ×
+  720, 640 and 560
+  ([app](screenshots/journey-notice-app-phone.png)), a met station in
+  the plugin ([met](screenshots/journey-notice-met-phone-light.png)).
+- At 720 px and wider the build (440 px) and the column of the card and
+  its notice (560 px, both the same width) stand side by side, centred;
+  the piece keeps its height there.
+  Screenshots (hard week, after a long break):
+  [phone](screenshots/journey-notices-phone-light.png),
+  [phone, dark](screenshots/journey-notices-phone-dark.png),
+  [desktop](screenshots/journey-notices-desktop-light.png),
+  [desktop, dark](screenshots/journey-notices-desktop-dark.png),
+  [after a long break](screenshots/journey-notices-comeback-desktop-light.png).
 - The card also shows the user's own reason, if they gave one. While
   the user stays at a met station it says "You are staying here a
   while. You can continue whenever you like." After a step back
@@ -619,7 +723,7 @@ Opened from the growing step of a moment (screen 0); back leads there.
   "Keeps repeating as a normal task.", and
   quiet actions when they apply: **Let It Graduate**, **Weekly look
   back**. A habit whose task no longer repeats says so and offers
-  **Set up the task** (flow B for that habit); one that was brought
+  **Set Up the Task** (flow B for that habit); one that was brought
   back says "Back with you since 11 Nov. Nothing was lost."
 - **Running by themselves**: graduated habits: plan sentence, "Runs by
   itself since 28 Oct." instead of days and a run, and one action: **Answer One Question** while
@@ -637,7 +741,7 @@ Opened from the growing step of a moment (screen 0); back leads there.
   because a plugin cannot remove that button ([Super Productivity
   facts](super-productivity-facts.md) §7); the text says so.
 - "How QuestArc motivates you".
-- **Remove QuestArc's data**: withdraws all of QuestArc's records, never
+- **Remove QuestArc's Data**: withdraws all of QuestArc's records, never
   tasks; it cannot be undone, so it asks first, in place.
 - Data: "QuestArc stores only your choices (journeys, accepted stages,
   answers) with your Super Productivity data. Removing the plugin deletes
@@ -648,6 +752,12 @@ The settings button of QuestArc in Super Productivity's plugin list
 view straight on this screen, with the previous screen under it so back
 leads there. Where the host has no such button nothing changes: the
 settings stay in the view's menu.
+
+The standalone app has no settings screen (#201): "How QuestArc
+motivates you" and **Remove QuestArc's data** are on its Data tab
+(screen 11), next to the day start, language and appearance, so its
+settings are in one place. The view there shows no settings button and
+no Settings in its menus (`ViewHost.ownSettings`).
 
 ### 9. How QuestArc motivates you
 
@@ -698,8 +808,14 @@ the order, `anchors` and the runs for what stands where) and the
   user gave it, else "After getting up" or "At 21:30", as in the
   Valley), in the order of the day (game rules §8). Under it:
   - **The tasks due today** of the steps that start from this moment,
-    and those from an earlier day that are still open ("from <day>",
-    said neutrally: a missed day is a gap, not a debt). Each is a card
+    one card per habit (#196): today's task, or, when today has none,
+    its newest one from an earlier day while that is still open (once
+    it is ticked off or left out, no older one takes its place). That one
+    says "from Saturday" within the last six days, else "from December
+    12" (with the year when it is another one), said neutrally: a
+    missed day is a gap, not a debt (design rules 13 and 14). Older
+    open tasks of the same habit are not listed here; its page has them
+    (screen 12). Each is a card
     with two buttons: the task with its box, at least 44 px high and as
     wide as the card allows (a tap ticks it off, another opens it
     again), and beside it **More** (44 × 44 px, "More about <task>" for
@@ -738,9 +854,13 @@ the order, `anchors` and the runs for what stands where) and the
   paused habit is reached to resume it. What runs by itself is not
   listed here.
 - **Nothing due:** "Nothing is due today." under whatever runs by
-  itself. Without any habit: "Your habits come from a journey: each
-  stage adds one small habit here." and **Open the Journey** at the
-  bottom.
+  itself. Without any habit (a first start, #202) the screen says what
+  the app is for instead: "Start with one small habit" and "Your habits
+  come from a journey: each stage adds one small habit here.", with
+  **Choose a Journey** at the bottom, which opens the list of journeys
+  (screen 2), back from it leading to the welcome as from the welcome's
+  own button; while a journey runs without a task yet it is **Open the
+  Journey**.
 - Until the engine has looked at the data (the first moment after the
   start) the tasks stand as a plain list; a tick shows at once and the
   moments follow.
@@ -773,6 +893,19 @@ plugin leaves to Super Productivity.
   choice holds until the app is closed.
 - Both are native lists with their label, at least 44 px high; after a
   choice the keyboard stays on the list.
+- **How QuestArc motivates you** (#201): a card that opens screen 9 over
+  the Data tab, with the way back in its header; the keyboard goes to
+  Back and, back on Data, to the card.
+- **Your data** (#201): **Remove QuestArc's data** as on the plugin's
+  settings screen, asking first in place: "This removes your journeys,
+  accepted stages and answers on this device. Your tasks stay. It cannot
+  be undone." Afterwards the Journey tab opens on the welcome.
+- **Open twice** (#230): the app may be open in two windows or tabs (the
+  installed window and a browser tab). Each change is applied to the
+  dataset as it is kept, not to the window's own copy, so a habit ticked
+  in one window never undoes a journey started in the other. The other
+  window reads the dataset again and redraws when it hears of the change
+  (`BroadcastChannel`) and whenever it comes to the front.
 
 ### 12. A habit (standalone app)
 
@@ -788,6 +921,13 @@ deletes a task or reopens one.
 - **Title**: the task's title. Under it the **plan sentence** in the
   user's words ("After getting up, I will drink a glass of water"),
   when a journey's step uses the habit.
+- **Also open from earlier days: 2** (#196), only when the habit has
+  open tasks from earlier days that Today does not list: "Today lists
+  only the newest. Won't Do closes these without counting them; for
+  the journey a missed day is a gap, not a debt." **Won't Do** finishes
+  all of them as on Today (screen 10) and leaves today's task alone; a
+  message "Earlier days left out." offers **Undo**, which opens again
+  those still left out.
 - **Schedule**: "Now: Every day" and the three schedules a stage may
   use ([game rules](game-rules.md) §2): **Every day**, **Every few
   days** (2 to 7, a list), **On chosen weekdays** (seven boxes).
@@ -851,20 +991,27 @@ All texts of screens and messages are in `content/i18n/en.json` (keys
 `ui.*` and `event.*`), next to the journeys' texts, so Pensum can use the same
 words.
 
-### B. Set up the task
+### B. Set Up the Task
 
 Per [recurring-task setup](decisions/recurring-task-setup.md):
 
 1. "Your plan: After lunch, I will walk for 5 minutes. Suggested: daily."
-2. **Create the task**: QuestArc creates the task, titled with the
+2. **Create the Task**: QuestArc creates the task, titled with the
    plan in short and in the user's words ("My first coffee: drink a
    glass of water"; the title of an existing task is never changed),
    and opens it. "Open
    the task, choose Schedule Task, then Repeat, and set it to: Every day.
    QuestArc picks it up by itself." The station waits until the task
    repeats.
-3. Or **Use an existing task**: a picker of recurring tasks with a
-   supported schedule.
+3. Or **Use an Existing Task**: a picker of recurring tasks with a
+   supported schedule. Offered only when at least one of them, not
+   paused, is followed by no journey yet (#201): in a fresh standalone
+   app, or when every recurring task already belongs to a journey, it
+   would lead to an empty list. A journey the user ended follows its
+   tasks no more, and from station 2 on the earlier station's task
+   counts as one to use, as the set-up offers to take it again. Without it the sentence above the
+   choices names only creating the task ("… You could create it
+   now.").
 4. If the schedule is not supported: "Journeys work with daily, every
    few days or chosen weekdays."
 
@@ -889,7 +1036,9 @@ In Pensum, step 2 creates the repeat itself.
    reminder at the time of your moment help for the first weeks?
    QuestArc sends none itself. You could set a time and a reminder in
    the task's repeat." With a fixed-time moment it names the time
-   ("… a reminder at 21:30 …").
+   ("… a reminder at 21:30 …"). The standalone app has no reminder on a
+   task (#201), so there the last sentence is "You could set an alarm on
+   your phone for your moment." (with a fixed time: "… for it.").
 
 ### C. Continue to the next stage
 
@@ -919,9 +1068,9 @@ In Pensum, step 2 creates the repeat itself.
    up the station that was left instead: no story, no new checkpoint,
    "This is the step you left to start smaller. It kept what it
    counted, and the days in between do not count."; its task is still
-   bound, or the journey offers **Set up the task**.
+   bound, or the journey offers **Set Up the Task**.
 4. "You could end or change your earlier task 'walk for 5 minutes' so
-   you don't keep both." with **Open the earlier task**; QuestArc never
+   you don't keep both." with **Open the Earlier Task**; QuestArc never
    ends it itself.
 5. Last stage: the ending story, the journey moves to the shelf, the
    habit stays as a maintained habit and stands at its moment; **Done**
@@ -932,7 +1081,7 @@ In Pensum, step 2 creates the repeat itself.
 - After one missed due day: nothing special; the gap shows in the card's last days.
 - After the second missed due day in a row: banner "A hard week? On hard
   days, doing the earlier step (walk for 5 minutes) counts too." with
-  **Good to know**. Doing the smaller step and ticking off the task
+  **Got It**. It is the first notice under the station's card (screen 4). Doing the smaller step and ticking off the task
   counts as a completion. The banner adds the user's reason, if they
   gave one, and their plan for the obstacle from the plan check, if
   they wrote one ("Your plan for the obstacle: …", screen 3b).
@@ -941,7 +1090,7 @@ In Pensum, step 2 creates the repeat itself.
   counted for 14 days, the journey not paused, and the station not
   met, or met and the user stays: at a met station only **Continue**
   stands, with its choice to stay, decided 2026-11-14): instead of the banners,
-  one calm card on top of the station's card: "Good to see you." "Life
+  one calm card under the station's card: "Good to see you." "Life
   happens. How would you like to go on?", the user's own reason, and
   three choices as equal outlined buttons, each with one line below
   that says what it does; none is suggested. The card stands alone:
@@ -983,7 +1132,7 @@ In Pensum, step 2 creates the repeat itself.
 
 ### E. Pause and resume
 
-Menu → **Pause journey**: banner "Paused since 12 Nov. Paused days don't
+Menu → **Pause Journey**: banner "Paused since 12 Nov. Paused days don't
 count." with **Resume**. Pausing the repeat in Super Productivity has the
 same effect.
 
@@ -1029,7 +1178,7 @@ counted down, and nothing is said before it holds.
 4. **Runs by itself** (the same page afterwards): what happens now, and
    for the first choice how to end the repeat ("open the task, choose
    Schedule Task, then Repeat, and remove the repeat. QuestArc does not
-   do this for you.") with **Open the task** while the repeat exists.
+   do this for you.") with **Open the Task** while the repeat exists.
    **Done** leads home. The habit stands on the shelf under "Running by
    themselves" and produces no messages any more.
 5. **One question** 2 and 6 weeks later, then at most twice a year
@@ -1047,7 +1196,7 @@ counted down, and nothing is said before it holds.
    button, because bringing back cannot be undone with one tap: the
    habit would have to earn its graduation again. Afterwards the shelf
    shows the habit under "Habits that stay"; if its repeat is gone,
-   with **Set up the task**.
+   with **Set Up the Task**.
 
 ### H. Reminders
 
@@ -1063,8 +1212,9 @@ reminder.
 - **In a station's first two weeks**, while its task has no reminder
   and no other banner stands on the journey: "Would a reminder at the
   time of your moment help for the first weeks? You could set one on
-  the task." with **Open the task** and **Not Now** (put away on this
-  device; it is not asked again for this station).
+  the task." with **Open the Task** and **Not Now** (put away on this
+  device; it is not asked again for this station). In the standalone
+  app: "… You could set an alarm on your phone for it." (#201).
 - **Fading** (`reminder.fade`: a reminder is set and two weekly answers
   in a row are 5 or more): "You may not need the reminder any more. You
   could turn it off on the task; QuestArc never does." with **Open the
@@ -1084,7 +1234,7 @@ reminder.
 
 | Situation                                                  | What the user sees                                                                                                                                        |
 | ---------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| the bound repeat was deleted                               | Station unbound: "The task for this station is gone." **Set up the task**                                                                                 |
+| the bound repeat was deleted                               | Station unbound: "The task for this station is gone." **Set Up the Task**                                                                                 |
 | Super Productivity older than the plugin needs             | "QuestArc needs Super Productivity 19.3 or newer."                                                                                                        |
 | journey definition changed while walking                   | Nothing, unless the current stage was removed: "This journey was updated; you continue at …"                                                              |
 | no moment yet                                              | Empty state with **A New Moment**                                                                                                                         |

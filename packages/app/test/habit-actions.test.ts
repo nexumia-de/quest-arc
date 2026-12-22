@@ -17,8 +17,9 @@ import {
   setSchedule,
   takeBack,
   wontDo,
+  wontDoAll,
 } from '../src/store/habit-actions';
-import { createHabit, setDone, todaysTasks } from '../src/store/habits';
+import { createHabit, earlierOpen, setDone, todaysTasks } from '../src/store/habits';
 import { createInstances, localNoon } from '../src/store/instances';
 import { memory, openStore } from '../src/store/store';
 
@@ -114,6 +115,49 @@ describe('won’t do', () => {
     const ticked = setDone(open, TASK, true, NOW + 2).task.entities[TASK];
     expect(ticked && isWontDo(ticked)).toBe(false);
     importable(open, MONDAY, before);
+  });
+});
+
+describe('a habit’s earlier days (#196)', () => {
+  const ids = (tasks: readonly { id: string }[]) => tasks.map((task) => task.id);
+  // Open on Monday and Tuesday, not ticked; Wednesday has its own task.
+  const missed = createInstances(createInstances(habit(), TUESDAY), WEDNESDAY);
+
+  it('lists one task per habit on Today: today’s, else the newest open one', () => {
+    expect(ids(todaysTasks(missed, WEDNESDAY))).toEqual([`rpt_c_${WEDNESDAY}`]);
+    expect(ids(earlierOpen(missed, 'c', WEDNESDAY))).toEqual([`rpt_c_${TUESDAY}`, TASK]);
+    // Before Thursday's task is made, Wednesday's stands for the habit.
+    const thursday = '2026-03-05';
+    expect(ids(todaysTasks(missed, thursday))).toEqual([`rpt_c_${WEDNESDAY}`]);
+    expect(ids(earlierOpen(missed, 'c', thursday))).toEqual([`rpt_c_${TUESDAY}`, TASK]);
+    // Today's task ticked off still is the one card; the old ones stay off Today.
+    const ticked = setDone(missed, `rpt_c_${WEDNESDAY}`, true, NOW);
+    expect(ids(todaysTasks(ticked, WEDNESDAY))).toEqual([`rpt_c_${WEDNESDAY}`]);
+    expect(ids(earlierOpen(ticked, 'c', WEDNESDAY))).toHaveLength(2);
+  });
+
+  it('does not bring back an older open task when the newest is finished', () => {
+    const thursday = '2026-03-05';
+    const newest = `rpt_c_${WEDNESDAY}`;
+    for (const data of [setDone(missed, newest, true, NOW), wontDo(missed, newest, NOW)]) {
+      expect(todaysTasks(data, thursday)).toEqual([]);
+      expect(ids(earlierOpen(data, 'c', thursday))).toEqual([`rpt_c_${TUESDAY}`, TASK]);
+    }
+  });
+
+  it('finishes the earlier ones as won’t do and leaves today’s alone', () => {
+    const earlier = ids(earlierOpen(missed, 'c', WEDNESDAY));
+    const data = wontDoAll(missed, earlier, NOW);
+    for (const id of earlier) {
+      const task = data.task.entities[id];
+      expect(task && isWontDo(task)).toBe(true);
+    }
+    expect(data.task.entities[`rpt_c_${WEDNESDAY}`]).toBe(
+      missed.task.entities[`rpt_c_${WEDNESDAY}`],
+    );
+    expect(earlierOpen(data, 'c', WEDNESDAY)).toEqual([]);
+    expect(ids(todaysTasks(data, WEDNESDAY))).toEqual([`rpt_c_${WEDNESDAY}`]);
+    importable(data, WEDNESDAY, missed);
   });
 });
 

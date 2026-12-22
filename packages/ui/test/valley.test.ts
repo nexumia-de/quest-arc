@@ -6,7 +6,14 @@ import garden from '../../../content/art/garden.ladder.json';
 import home from '../../../content/art/home.ladder.json';
 import '../src/shared/languages';
 import type { Ladder } from '../src/ui/ladder';
-import { grownSince, MIN_SCENE_HEIGHT, sceneHeight, valleyModel } from '../src/ui/valley/model';
+import { freeHeight } from '../src/ui/valley/fit';
+import {
+  cardFirst,
+  grownSince,
+  minSceneHeight,
+  sceneHeight,
+  valleyModel,
+} from '../src/ui/valley/model';
 
 // The Valley as the home (#129): what is drawn and said per place, from the
 // engine's valley view and its layout. The DOM is walked in the real-app test.
@@ -282,25 +289,73 @@ describe('the place piece drawn large (#130)', () => {
 });
 
 describe('the scene is about two thirds of the window high', () => {
-  it('is 480 units on a 360 × 720 phone, so the growing card starts on the first screen', () => {
-    expect(sceneHeight(720, 360)).toBe(480);
-    expect(sceneHeight(900, 360)).toBe(600);
+  it('is 480 units on a 360 × 720 phone with six places', () => {
+    expect(sceneHeight(720, 360, 6)).toBe(480);
+    expect(sceneHeight(900, 360, 6)).toBe(600);
   });
 
-  it("is scaled to the scene's width, and never below the checked minimum", () => {
-    expect(sceneHeight(700, 440)).toBe(MIN_SCENE_HEIGHT);
-    expect(sceneHeight(300, 360)).toBe(MIN_SCENE_HEIGHT);
+  it("is scaled to the scene's width, and never below the least for its places", () => {
+    expect(sceneHeight(700, 440, 6)).toBe(480);
+    expect(sceneHeight(300, 360, 6)).toBe(480);
+    expect(sceneHeight(300, 360, 1)).toBe(200);
+    expect(sceneHeight(100, 360, 1)).toBe(160);
   });
 
-  it('passes the layout checks at the minimum for one to twelve places', () => {
-    for (let n = 1; n <= 12; n += 1) {
+  it('leaves the growing card on the first screen where it would not fit (#197)', () => {
+    expect(sceneHeight(720, 360, 1, 301.6)).toBe(301);
+    expect(sceneHeight(720, 360, 3, 301.6)).toBe(301);
+    expect(sceneHeight(720, 360, 3, 100)).toBe(240);
+    expect(sceneHeight(720, 360, 8, 100)).toBe(480);
+    // never more than two thirds of the window, nor where the card stands beside (undefined)
+    expect(sceneHeight(720, 360, 1, 900)).toBe(480);
+    expect(sceneHeight(720, 360, 1, undefined)).toBe(480);
+  });
+
+  it('puts the card above the scene where the scene cannot shrink enough (#213)', () => {
+    // 360 × 720: about 395 units are free in the plugin, about 260 in the app under a message
+    expect([1, 3, 4, 5, 6, 9].map((n) => cardFirst(n, 395))).toEqual([
+      false,
+      false,
+      false,
+      true,
+      true,
+      true,
+    ]);
+    expect([1, 3, 4, 5].map((n) => cardFirst(n, 260))).toEqual([false, false, true, true]);
+    expect(cardFirst(5, 400.4)).toBe(false);
+    expect(cardFirst(5, 399.9)).toBe(true);
+    // beside the scene (640 px and wider) or not yet measured
+    expect(cardFirst(6, undefined)).toBe(false);
+  });
+
+  it('is 80 units per place at least, 160 to 480', () => {
+    expect([1, 2, 3, 4, 5, 6, 7, 12].map(minSceneHeight)).toEqual([
+      160, 160, 240, 320, 400, 480, 480, 480,
+    ]);
+  });
+
+  it('passes the layout checks at the least height, for every choice of sides and 1 to 3 things in every turn', () => {
+    const kinds = [1, 2, 3, 'mixed'] as const;
+    for (let n = 1; n <= 6; n += 1)
+      for (let m = 0; m < 2 ** n; m += 1) {
+        const sides = Array.from({ length: n }, (_, i) =>
+          (m >> i) & 1 ? ('left' as const) : ('right' as const),
+        );
+        for (const k of kinds)
+          for (const from of k === 'mixed' ? [0, 1, 2] : [0]) {
+            const things = sides.map((_, i) => (k === 'mixed' ? ((i + from) % 3) + 1 : k));
+            const layout = valleyLayout({ sides, things, height: minSceneHeight(n) });
+            expect(valleyProblems(layout), `${sides.join(' ')} ${k} ${from}`).toEqual([]);
+          }
+      }
+    for (const n of [7, 12]) {
       const sides = Array.from(
         { length: n },
-        (_, i) => (i % 2 === 0 ? 'right' : 'left') as 'right' | 'left',
+        (_, i) => (i % 2 ? 'left' : 'right') as 'right' | 'left',
       );
-      expect(valleyProblems(valleyLayout({ sides, height: MIN_SCENE_HEIGHT }))).toEqual([]);
+      expect(valleyProblems(valleyLayout({ sides, height: minSceneHeight(n) }))).toEqual([]);
     }
-  });
+  }, 60_000);
 
   it('is the height of the layout, longer beyond six places', () => {
     const six = Array.from({ length: 6 }, (_, i) =>
@@ -310,5 +365,45 @@ describe('the scene is about two thirds of the window high', () => {
     expect(valleyModel(six, [], journeys, pack, { height: 480 }).geometry.height).toBe(480);
     expect(valleyModel(eight, [], journeys, pack, { height: 480 }).geometry.height).toBe(640);
     expect(valleyModel(six, [], journeys, pack, { height: 300 }).geometry.height).toBe(480);
+  });
+});
+
+describe('the free height above the growing card (#197)', () => {
+  const box = (top: number, bottom: number, left = 16, right = 344) => ({
+    getBoundingClientRect: () => ({ top, bottom, left, right }),
+  });
+  const page = (clientHeight: number, scrollTop = 0) =>
+    ({ ...box(56, 56 + clientHeight), clientHeight, scrollTop }) as unknown as HTMLElement;
+  const land = (top: number, bottom: number, width = 328, left = 16) =>
+    ({
+      ...box(top, bottom, left, left + width),
+      querySelector: () => ({ clientWidth: width }),
+    }) as unknown as HTMLElement;
+  const card = (top: number, bottom: number, left = 16, right = 344) =>
+    box(top, bottom, left, right) as unknown as HTMLElement;
+
+  it('lets the card end where the page ends, in scene units', () => {
+    // page 56–590, scene from 72 (16 padding), card 16 below the scene and 150 high
+    const free = freeHeight(page(534), land(72, 509), card(525, 675));
+    expect(free).toBeCloseTo(((534 - 16 - 16 - 150) * 360) / 328);
+  });
+
+  it('reads the same while the page is scrolled', () => {
+    const free = freeHeight(page(534, 100), land(-28, 409), card(425, 575));
+    expect(free).toBeCloseTo(((534 - 16 - 16 - 150) * 360) / 328);
+  });
+
+  it('reads the same with the card right above the scene (#213)', () => {
+    // card 72–222, the scene 16 below it
+    const free = freeHeight(page(534), land(238, 675), card(72, 222));
+    expect(free).toBeCloseTo(((534 - 16 - 16 - 150) * 360) / 328);
+  });
+
+  it('has nothing to say where the card stands beside the scene or nothing is shown', () => {
+    expect(freeHeight(page(534), land(72, 509, 400), card(72, 222, 440, 700))).toBeUndefined();
+    // beside, but in the first column (just turned from a phone with the card above)
+    expect(freeHeight(page(534), land(72, 509, 400, 300), card(72, 222, 16, 280))).toBeUndefined();
+    expect(freeHeight(page(0), land(72, 509), card(525, 675))).toBeNull();
+    expect(freeHeight(page(534), land(72, 509, 0), card(525, 675))).toBeNull();
   });
 });

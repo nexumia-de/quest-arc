@@ -266,7 +266,7 @@ defaults, `packages/app/src/store/dataset.ts`.)
   habit's page (schedule, pause, end), adding a habit without a journey,
   reminders, automatic local backups, language, a light and dark switch
   (the app follows the system), two tabs open at once (the last write
-  wins).
+  wins; built since, #230).
 - **Only Chromium was tried**, headless, on a desktop machine. Not tried:
   Firefox, Safari and iOS, a real phone, installing the app from the
   browser, and whether the browser keeps IndexedDB for a site that is not

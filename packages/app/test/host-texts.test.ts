@@ -35,4 +35,13 @@ describe('the host-naming texts of the app', () => {
         expect(text).not.toMatch(/task list|Aufgabenliste|Super Productivity/);
     }
   });
+
+  it('offer no reminder on the task, no normal tasks and no other devices (#201)', () => {
+    for (const texts of Object.values(hostTexts)) {
+      for (const text of Object.values(texts))
+        expect(text).not.toMatch(
+          /on the task|an der Aufgabe|repeat|Wiederholung|normal tasks|normalen Aufgaben|all your devices|allen deinen Geräten/,
+        );
+    }
+  });
 });

@@ -8,13 +8,16 @@ import type { Dataset, StoredRepeatCfg } from '../store/dataset';
 import {
   canChangeSchedule,
   isHabit,
+  isWontDo,
   leaveOut,
   leftOut,
   nextOccurrence,
   setPaused,
   setSchedule,
   takeBack,
+  wontDoAll,
 } from '../store/habit-actions';
+import { earlierOpen, setDone } from '../store/habits';
 import type { Store } from '../store/store';
 import { at } from '../texts';
 import { dayInWords } from './day-words';
@@ -102,6 +105,7 @@ export const createHabitPage = (options: HabitPageOptions): HabitPage => {
         return false;
       }
       const plan = planOf(cfgId);
+      const earlier = earlierOpen(store.data, cfgId, today()).map((task) => task.id);
       const next = nextOccurrence(cfg, today());
       renderHabit(options.root, {
         title: cfg.title ?? '',
@@ -136,6 +140,24 @@ export const createHabitPage = (options: HabitPageOptions): HabitPage => {
           ),
         leftOut: leftOut(cfg, today()),
         takeBack: (day) => void change((data) => takeBack(data, cfgId, day, today())),
+        earlier: earlier.length,
+        wontDoEarlier: () => {
+          void change((data) => wontDoAll(data, earlier, Date.now())).then(() => {
+            // The keyboard stays on the page when the card is gone.
+            options.root.querySelector<HTMLElement>('#app-habit-back')?.focus();
+            message(at('habit.earlier.done'), {
+              label: at('data.undo'),
+              // Undo opens again those still left out, as on Today.
+              run: () =>
+                void change((data) =>
+                  earlier.reduce((next, id) => {
+                    const task = next.task.entities[id];
+                    return task && isWontDo(task) ? setDone(next, id, false, Date.now()) : next;
+                  }, data),
+                ),
+            });
+          });
+        },
         back: close,
       });
       return true;

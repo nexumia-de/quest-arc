@@ -178,7 +178,7 @@ the view's requests fail as they do while plugin.js is not loaded
 not read" message with details).
 `preview.setRepeat('<task id>')` gives a task a daily repeat, as the user
 would in Super Productivity, to try flow B by hand. It uses Playwright
-1.64.1 (a development dependency; elsewhere `npx playwright install chromium`;
+([version](dependencies.md), a development dependency; elsewhere `npx playwright install chromium`;
 the cloud image has the headless shell of an older Playwright, build 1243,
 and `cdn.playwright.dev` is blocked, so a link
 `/opt/pw-browsers/chromium_headless_shell-1248` → `…-1243` made it run on
@@ -207,7 +207,7 @@ the home (#129) has `valley-1`, `valley-3`, `valley-6` and `valley-6-stacked` (#
 `preview.tick()` in the console ticks today off, to see new marker
 elements grow in. The plugin bundles only the pictures of the ladders
 (`esbuildLadderArt` in `packages/ui/art.mjs`); the preview pages have all of them. The ladders' files
-come from `node scripts/draw-ladders.mjs`, which measures every version before it writes and stops with the broken rule ([decision](decisions/ladder-geometry.md)). Day Planner's demo draws the same parts
+come from `node scripts/draw-ladders.mjs`, which measures every version before it writes and stops with the broken rule ([decision](decisions/ladder-geometry.md)). `node scripts/draw-ladders.mjs --check` writes nothing and fails when `content/art/` differs from what the script writes; `packages/engine/test/art-generated.test.ts` runs it, so a field the script does not write (#207) or a hand edit cannot slip in. Day Planner's demo draws the same parts
 (`tests/art_demo.py sizes|sequence-<ladder>|journey-<ladder>|palette` in
 nexumia-de/pensum, through phosh-toolkit's `screenshot.sh -c light|dark`).
 
@@ -234,7 +234,7 @@ finished journey and three high weekly answers written through the
 view's own message to plugin.js (`questarc:write`, so they pass
 `guardWrite`); the offer, **Not Now** as a choice record with the
 shelf keeping **Let It Graduate**, the page with its two choices, "Runs by
-itself" with **Open the task**, the shelf, no message when the task is
+itself" with **Open the Task**, the shelf, no message when the task is
 ticked afterwards, no question after 13 days, the question after 14,
 **Not Really**, **Bring It Back** and the habit on the shelf again.
 `e2e/real-app-moments.mjs` walks the moments (#96): a journey started
@@ -249,7 +249,7 @@ Productivity's own dialogs (`makeRecurring` with `time` in
 `e2e/sp.mjs`), QuestArc reading it (`reminder.set`, the `reminder-seen`
 record), and, with two weekly answers of 5 or more written through
 plugin.js, the banner "You may not need the reminder any more" with
-**Open the task**.
+**Open the Task**.
 `e2e/real-app-panel.mjs` checks
 the side panel setting: no button by default, the button after turning
 it on, QuestArc in the right panel (320 px wide at 1200 px).
@@ -324,7 +324,7 @@ a habit's page ([behaviour](behaviour.md#12-a-habit-standalone-app);
 its writes are `src/store/habit-actions.ts`, each tested in
 `test/habit-actions.test.ts` with a check that the dataset is still a
 backup), export and import. Its host
-offers `createHabit`, so "Create the task" makes the recurring task with
+offers `createHabit`, so **Create the Task** makes the recurring task with
 the stage's schedule and binds it at once. Texts that name the host are
 replaced by the app's own (`src/host-texts.ts`; a test keeps keys and
 placeholders equal to `content/i18n`). What it showed and
@@ -356,7 +356,9 @@ npm run e2e -w @questarc/app
 walks the built app at 360 × 720 and 1200 × 800 (`e2e/walk.mjs`, served
 by `e2e/serve.mjs` on a free port): a journey from start over three
 logical days (Today shows the task under its moment, "Growing here"),
-offline after the first day, export and import; it prints
+offline after the first day, export and import; it measures the
+contrast of a main button, a notice's button and an outlined button in
+light and in dark (at least 4.5 : 1, `e2e/contrast.mjs`) and prints
 the start time with the CPU slowed four times. Then `e2e/walk-day-start.mjs`
 sets the day start to 04:00 on the Data screen and checks that a tick at
 01:30 counts for the day before and that the stored configuration is
@@ -367,13 +369,38 @@ Data screen, restarts offline and gives both back to the device.
 the habit's page, pauses and resumes, changes the schedule and leaves
 out the next time, reading what the app stored after each step; it
 writes `backup-habit-<width>.json` for the import below.
+`e2e/walk-missed.mjs` (both sizes) leaves a habit open on Monday and
+Tuesday and opens the app on Friday: Today shows it once, the habit's
+page offers **Won't Do** for the two earlier ones (and Undo), and on a
+day left out ahead the newest open task stands "from Friday" and,
+ticked off, leaves no older one in its place (#196).
 `e2e/walk-quick.mjs` (both sizes) walks the quick form (#89): an empty
-answer, the five questions, the steps with the kind hint, Keep, the
-start from the user's moment, the recurring task on the chosen
+answer, the five questions, typed with a tap and then the keys (the tap
+on **Last step** right after **First step** changed must land, #198),
+the steps with the kind hint, back to question 3 and forward again with
+every answer kept, Keep, the start from the user's moment, the recurring task on the chosen
 weekdays, the record `journey:own-…` and the first completion.
+`e2e/walk-notices.mjs` (both sizes) opens the journey screen after a
+week without ticks: the station's card first, under it one notice at a
+time (hard week with **Got It**, weekly look back, "Try this", the
+reminder question), its buttons under its text, and at 1200 px card and
+notice one column wide, build and card centred (#199). At 360 px the
+card area ends on the screen and the notice's first line stands above
+its fade, or the piece is at its least and the area fades (#219); it
+also runs at lower windows (`node e2e/walk-notices.mjs 360 640`) and where the page is wider than the scene (`700 500`).
+`e2e/walk-focus.mjs` (360 × 720) types in the quick form's first answer
+and first step, starts the next day while the field has the focus (the
+hooks `dayChange` and `dataChanged` redraw the view) and checks that the
+focus and the caret stay and the next keys land in the field; an emptied
+number field stays empty (#193).
 `e2e/walk-start-date.mjs` (360 × 720) picks a later day under **Pick a
 date** and checks that the stored `run:` and first `stage:` record carry
-that day (#182). Last,
+that day (#182). `e2e/walk-own-texts.mjs` (both sizes) checks that
+the app speaks for itself (#201): the welcome says QuestArc makes the
+tasks, a fresh set-up offers no existing task and suggests an alarm, the
+journey's menu has no Settings, the Data tab opens "How QuestArc
+motivates you" and removes QuestArc's data "on this device", and after
+the removal the kept task is offered at the next set-up. Last,
 `e2e/pwa.mjs` checks the build as a PWA at the root, as
 Cloudflare serves it: installable, every file
 cached, offline, updated by a new build ([PWA release](pwa-release.md)).
@@ -556,7 +583,7 @@ request through and the site itself answers automated requests with
 | `raw.githubusercontent.com`                                                                                                                                                                                                                             | SPDX licence texts (`content/LICENSE` is SPDX's CC-BY-SA-4.0 text, license-list-data v3.27.0)                                                                                                                                           | allowed                                                         |
 | `www.interruptions.net`, `hbr.org`                                                                                                                                                                                                                      | Research: author PDFs of interruption studies (index `literature.htm`), HBR article text                                                                                                                                                | allowed                                                         |
 | `www.hbs.edu`                                                                                                                                                                                                                                           | Research: HBS working papers; reachable, but HBS answers automated requests with 403                                                                                                                                                    | refused by site                                                 |
-| `creativecommons.org`, `papers.ssrn.com`, `www.ics.uci.edu`                                                                                                                                                                                             | Licence texts; research for First Things First (tested 2026-11-06; `creativecommons.org` and `papers.ssrn.com` again on 2026-11-14)                                                                                                     | blocked                                                         |
+| `creativecommons.org`, `papers.ssrn.com`, `www.ics.uci.edu`                                                                                                                                                                                             | Licence texts; research for First things first (tested 2026-11-06; `creativecommons.org` and `papers.ssrn.com` again on 2026-11-14)                                                                                                     | blocked                                                         |
 | `registry-1.docker.io`, `auth.docker.io`, `production.cloudflare.docker.com`                                                                                                                                                                            | Super Productivity's Docker image for the pinned real-app test                                                                                                                                                                          | allowed                                                         |
 | `test-app.super-productivity.com`                                                                                                                                                                                                                       | Super Productivity's test build; it ran 18.1.0 on 2026-11-06, older than the plugin needs                                                                                                                                               | allowed                                                         |
 | `idp.springer.com`, `idp.nature.com`, `www.science.org`, `www.thelancet.com`, `bjsm.bmj.com`, `www.sleephealthjournal.org`, `clutejournals.com`, `osf.io`, `lirias.kuleuven.be`, `dspace.lboro.ac.uk`, `figshare.com`, `hdl.handle.net`, `iris.who.int` | Research for the journeys of 2026-11-13: publisher logins and the repositories that hold the open copies of the sources still marked abstract-only or unverified in [research](research.md)                                             | blocked                                                         |

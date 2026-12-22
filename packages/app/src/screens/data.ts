@@ -1,4 +1,7 @@
-import { h } from '@questarc/ui/ui/dom';
+import { t } from '@questarc/ui/shared/texts';
+import { h, icon, ICONS } from '@questarc/ui/ui/dom';
+import { removeDataControl, type RemoveData } from '@questarc/ui/ui/remove-data';
+import { motivatesScreen } from '@questarc/ui/ui/screens/motivates';
 
 import {
   APPEARANCES,
@@ -11,8 +14,10 @@ import { at } from '../texts';
 
 /**
  * Data (#93): the dataset as a backup file, out and in, the one setting
- * the day needs, and the app's language and light or dark (#165;
- * docs/behaviour.md "Data").
+ * the day needs, the app's language and light or dark (#165), and what
+ * the plugin keeps in its settings screen (#201): how QuestArc
+ * motivates, as a page of its own, and removing QuestArc's data
+ * (docs/behaviour.md "Data").
  */
 
 export interface DataProps {
@@ -25,6 +30,10 @@ export interface DataProps {
   readonly setLanguage: (choice: LanguageChoice) => void;
   readonly appearance: Appearance;
   readonly setAppearance: (choice: Appearance) => void;
+  /** "How QuestArc motivates you" is open over the Data screen. */
+  readonly motivates: boolean;
+  readonly setMotivates: (open: boolean) => void;
+  readonly removeData: RemoveData;
 }
 
 /** One choice of a few: a labelled native list, which every platform shows its own way. */
@@ -50,7 +59,36 @@ const choice = <T extends string>(
     ),
   );
 
+/** "How QuestArc motivates you", the view's screen 9, with the way back to Data. */
+const renderMotivates = (root: HTMLElement, props: DataProps): void => {
+  const screen = motivatesScreen();
+  root.replaceChildren(
+    h(
+      'header',
+      { class: 'qa-header' },
+      h(
+        'button',
+        {
+          id: 'app-data-back',
+          class: 'qa-icon-btn',
+          type: 'button',
+          title: t('ui.action.back'),
+          'aria-label': t('ui.action.back'),
+          onclick: () => props.setMotivates(false),
+        },
+        icon(ICONS.back),
+      ),
+      h('h1', { class: 'qa-title' }, screen.title),
+    ),
+    h('main', { class: 'qa-main' }, screen.body),
+  );
+};
+
 export const renderData = (root: HTMLElement, props: DataProps): void => {
+  if (props.motivates) {
+    renderMotivates(root, props);
+    return;
+  }
   const file = h('input', {
     type: 'file',
     accept: 'application/json,.json',
@@ -128,6 +166,23 @@ export const renderData = (root: HTMLElement, props: DataProps): void => {
             props.setAppearance,
           ),
           h('p', { class: 'qa-muted qa-small' }, at('data.preferences.text')),
+        ),
+        h(
+          'button',
+          {
+            id: 'app-motivates',
+            class: 'qa-card qa-card-button',
+            type: 'button',
+            onclick: () => props.setMotivates(true),
+          },
+          h('span', { class: 'qa-section-title' }, t('ui.settings.motivates')),
+          h('span', { class: 'qa-muted' }, t('ui.settings.motivates.text')),
+        ),
+        h(
+          'section',
+          { class: 'qa-card qa-stack' },
+          h('h2', { class: 'qa-section-title' }, t('ui.settings.data.title')),
+          removeDataControl(props.removeData),
         ),
       ),
     ),
