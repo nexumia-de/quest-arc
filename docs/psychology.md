@@ -179,8 +179,9 @@ more and the evidence for them is contested or indirect.
     weekly question going on, until it graduates (rule 25). A task ends
     only with the user's yes: by the user's hand where QuestArc cannot
     or may not end a repeat (it then leads to the task), and by a host
-    that keeps the tasks itself (the standalone app) only for a repeat
-    it created.
+    that keeps the tasks itself (the standalone app) for any repeat it
+    keeps, also one from an imported backup: no other app could end it
+    there (#210). It only writes the end date, with Undo.
 25. **Graduation by automaticity, not days.** A habit can graduate when
     the weekly answer stays high (6 or 7 to three questions in a row) and
     completion is steady (four of five planned days over four weeks,

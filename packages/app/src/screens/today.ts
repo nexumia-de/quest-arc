@@ -5,7 +5,7 @@ import { routineRow } from '@questarc/ui/ui/screens/place';
 import type { StoredTask } from '../store/dataset';
 import { isWontDo } from '../store/habit-actions';
 import { at } from '../texts';
-import { dayInWords } from './day-words';
+import { dayInWords, earlierDayInWords } from './day-words';
 import { keepFocus } from './keep-focus';
 import type { TodayMoment, TodayRow } from './today-moments';
 
@@ -16,9 +16,10 @@ import type { TodayMoment, TodayRow } from './today-moments';
  * again with another; the growing step says so in words. The button
  * beside a task opens what else can be done with it: leave it out for
  * today ("won't do") and the habit's page. What runs by itself stands
- * at its moment in a line without a box. A task left open from an
- * earlier day says from when; habits without a task today are listed
- * last, so their page can be reached.
+ * at its moment in a line without a box. A habit has one card: a task
+ * left open from an earlier day stands only when today has none, and
+ * says from when in words; habits without a task today are listed last,
+ * so their page can be reached.
  */
 
 /** A habit without a task today: its page is reached from its line. */
@@ -43,7 +44,10 @@ export interface TodayProps {
   readonly toggle: (task: StoredTask) => void;
   readonly wontDo: (task: StoredTask) => void;
   readonly openHabit: (cfgId: string) => void;
+  /** Whether a journey runs: then the button opens it, else the list to choose from. */
+  readonly journeyActive: boolean;
   readonly openJourney: () => void;
+  readonly chooseJourney: () => void;
 }
 
 const CHECK = 'M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z';
@@ -95,7 +99,11 @@ const row = ({ task, growing }: TodayRow, props: TodayProps): Node => {
           h('span', { class: 'qa-plan' }, task.title),
           left ? h('span', { class: 'qa-muted qa-small' }, at('today.left')) : null,
           !task.isDone && task.dueDay && task.dueDay < props.today
-            ? h('span', { class: 'qa-muted qa-small' }, at('today.earlier', { day: task.dueDay }))
+            ? h(
+                'span',
+                { class: 'qa-muted qa-small' },
+                at('today.earlier', { day: earlierDayInWords(task.dueDay, props.today) }),
+              )
             : null,
         ),
       ),
@@ -214,11 +222,12 @@ export const renderToday = (root: HTMLElement, props: TodayProps): void =>
           { class: 'qa-stack' },
           h('p', { class: 'qa-muted' }, dayInWords(props.today)),
           ...props.moments.map((group, index) => moment(group, index, props)),
-          props.moments.some((group) => group.rows.length > 0)
-            ? null
-            : h('p', {}, at('today.empty')),
+          props.hasHabits ? null : h('h2', { class: 'qa-heading' }, at('today.start')),
+          props.hasHabits ? null : h('p', {}, at('today.none')),
+          props.hasHabits && !props.moments.some((group) => group.rows.length > 0)
+            ? h('p', {}, at('today.empty'))
+            : null,
           resting(props),
-          props.hasHabits ? null : h('p', { class: 'qa-muted' }, at('today.none')),
         ),
       ),
       ...(props.hasHabits
@@ -229,8 +238,12 @@ export const renderToday = (root: HTMLElement, props: TodayProps): void =>
               { class: 'qa-actions' },
               h(
                 'button',
-                { class: 'qa-btn qa-btn-primary', type: 'button', onclick: props.openJourney },
-                at('today.open-journey'),
+                {
+                  class: 'qa-btn qa-btn-primary',
+                  type: 'button',
+                  onclick: props.journeyActive ? props.openJourney : props.chooseJourney,
+                },
+                at(props.journeyActive ? 'today.open-journey' : 'today.choose-journey'),
               ),
             ),
           ]),

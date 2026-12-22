@@ -52,11 +52,11 @@ try {
   // Start from a moment in the user's own words.
   await page.goto(`${BASE}#/plugins/questarc/index`);
   await page.keyboard.press('Escape');
-  await view().getByRole('button', { name: 'Choose a journey' }).click();
+  await view().getByRole('button', { name: 'Choose a Journey' }).click();
   await view()
     .getByRole('button', { name: /A gentle morning/ })
     .click();
-  await view().getByRole('button', { name: 'Start this journey' }).click();
+  await view().getByRole('button', { name: 'Start This Journey' }).click();
   const words = view().locator('#qa-moment-words');
   expect((await words.inputValue()) === 'getting up', 'the journey suggests words for the moment');
   expect(
@@ -71,7 +71,7 @@ try {
     plan.startsWith('After my first coffee, I will drink a glass of water'),
     `the plan takes the user's words, "after" not doubled (${plan})`,
   );
-  await view().getByRole('button', { name: 'Create the task' }).click();
+  await view().getByRole('button', { name: 'Create the Task' }).click();
   await page.waitForTimeout(2500);
   await makeRecurring(page);
   const messages = await tick(page, TASK);
@@ -90,6 +90,19 @@ try {
   expect(moments.includes('Today: done.'), 'the growing step says today is done');
   expect((await view().locator('.qa-valley-place').count()) === 1, 'one place in the Valley');
   expect((await view().locator('.qa-home input').count()) === 0, 'the home has no boxes to tick');
+  // #197: the growing card, its state line included, stands on the first screen.
+  expect(
+    await view()
+      .locator('.qa-growing')
+      .evaluate((card) => {
+        const main = card.closest('.qa-main');
+        return (
+          main.scrollTop === 0 &&
+          card.getBoundingClientRect().bottom <= main.getBoundingClientRect().bottom + 0.5
+        );
+      }),
+    'the growing card stands on the first screen',
+  );
   await name('1-home');
   // Home → place → back: the growing place opens its journey, back leads to the Valley.
   await view().locator('.qa-valley-place').click();
@@ -174,7 +187,7 @@ try {
   await view()
     .getByRole('button', { name: /A walk after lunch/ })
     .click();
-  await view().getByRole('button', { name: 'Start this journey' }).click();
+  await view().getByRole('button', { name: 'Start This Journey' }).click();
   expect(
     await view().getByRole('radio', { name: 'Morning', exact: true }).isChecked(),
     'the moment is chosen already',
@@ -255,7 +268,7 @@ try {
   await name('9-moved');
   await view().locator('.qa-valley-place').nth(1).click();
   await view().getByRole('button', { name: 'Change this moment' }).click();
-  await view().getByRole('button', { name: 'Use the suggestion' }).click();
+  await view().getByRole('button', { name: 'Use the Suggestion' }).click();
   await page.waitForTimeout(1500);
   const taken = Object.values((await request({ type: 'questarc:get' })).records).filter(
     (value) => value?.hue === 'rose',

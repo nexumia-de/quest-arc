@@ -29,6 +29,12 @@ export interface ViewHost {
    * 24); in Super Productivity the user ends a repeat there.
    */
   stopHabit?(repeatCfgId: string): Promise<() => Promise<void>>;
+  /**
+   * The host shows QuestArc's settings in a place of its own (the
+   * standalone app's Data tab, #201): the view then has no Settings
+   * button and no Settings in its menus.
+   */
+  readonly ownSettings?: boolean;
   /** Saves a text file for the user (a journey's export, #40); without it, no export is offered. */
   saveFile?(name: string, text: string): Promise<void>;
 }

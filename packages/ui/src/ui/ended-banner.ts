@@ -3,6 +3,7 @@ import { withdraw, type RunView } from '@questarc/engine';
 import { t } from '../shared/texts';
 import { h } from './dom';
 import { configOfStage, growingConfigs } from './growing-configs';
+import { endsBy } from './repeat';
 import type { Context } from './screen';
 
 /**
@@ -24,8 +25,9 @@ export interface Ended {
 
 /**
  * What to keep in the home's draft after ending `run`: the task's
- * repeat, if it can be stopped. Not when another open journey grows the
- * same repeat: only ending that one stops it.
+ * repeat, if it can be stopped. Not when it is gone or ends anyway, nor
+ * when another open journey grows the same repeat: only ending that one
+ * stops it.
  */
 export const endedDraft = async (
   ctx: Context,
@@ -35,10 +37,14 @@ export const endedDraft = async (
 ): Promise<Ended> => {
   const { runId } = run;
   if (!ctx.host.stopHabit || stageId === undefined) return { runId, title };
-  const { tasks } = await ctx.host.getAppState();
+  const { tasks, taskRepeatCfgs } = await ctx.host.getAppState();
   const cfgOfTask = (taskId: string) => tasks[taskId]?.repeatCfgId ?? undefined;
   const cfgId = configOfStage(ctx.state.records, cfgOfTask)(run, stageId);
-  return cfgId && !growingConfigs(ctx.state, cfgOfTask, runId).has(cfgId)
+  const cfg = cfgId ? taskRepeatCfgs[cfgId] : undefined;
+  return cfgId &&
+    cfg &&
+    !endsBy(cfg, ctx.state.view.todayStr) &&
+    !growingConfigs(ctx.state, cfgOfTask, runId).has(cfgId)
     ? { runId, title, cfgId }
     : { runId, title };
 };

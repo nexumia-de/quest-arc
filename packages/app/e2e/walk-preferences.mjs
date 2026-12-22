@@ -64,7 +64,7 @@ try {
 
   // German and light, against the device.
   await page.getByLabel('Language').selectOption('de');
-  await page.getByRole('heading', { name: 'Daten' }).waitFor();
+  await page.getByRole('heading', { name: 'Daten', exact: true }).waitFor();
   seen = await look();
   expect(
     seen.lang === 'de' && seen.tabs === 'Heute Reise Daten',
@@ -98,7 +98,7 @@ try {
 
   // Back to the device.
   await page.getByLabel('Sprache').selectOption('device');
-  await page.getByRole('heading', { name: 'Data' }).waitFor();
+  await page.getByRole('heading', { name: 'Data', exact: true }).waitFor();
   await page.getByLabel('Appearance').selectOption('system');
   seen = await look();
   expect(

@@ -12,7 +12,9 @@ const english = {
   'tab.data': 'Data',
   'today.empty': 'Nothing is due today.',
   'today.none': 'Your habits come from a journey: each stage adds one small habit here.',
+  'today.start': 'Start with one small habit',
   'today.open-journey': 'Open the Journey',
+  'today.choose-journey': 'Choose a Journey',
   'today.earlier': 'from {day}',
   'today.done': 'Done',
   'today.open': 'Not done yet',
@@ -55,6 +57,11 @@ const english = {
     'A journey grows this step. To stop it, end the journey: it then offers to stop the task too.',
   'habit.stopped': 'Stopped. No new tasks are made, and what you did stays counted.',
   'habit.stop.done': 'Stopped.',
+  'habit.earlier': 'Also open from earlier days: {n}',
+  'habit.earlier.text':
+    'Today lists only the newest. Won’t Do closes these without counting them; for the journey a missed day is a gap, not a debt.',
+  'habit.earlier.wont-do': 'Won’t Do',
+  'habit.earlier.done': 'Earlier days left out.',
   'data.title': 'Data',
   'data.text':
     'Your habits and your journey are kept on this device, in the format of Super Productivity’s backups. A backup file can be imported there, and one from there here.',
@@ -91,7 +98,9 @@ const german: Readonly<Record<Key, string>> = {
   'today.empty': 'Heute ist nichts fällig.',
   'today.none':
     'Deine Gewohnheiten kommen aus einer Reise: Jeder Schritt bringt eine kleine Gewohnheit hierher.',
+  'today.start': 'Fang mit einer kleinen Gewohnheit an',
   'today.open-journey': 'Reise öffnen',
+  'today.choose-journey': 'Reise auswählen',
   'today.earlier': 'vom {day}',
   'today.done': 'Erledigt',
   'today.open': 'Noch offen',
@@ -138,6 +147,11 @@ const german: Readonly<Record<Key, string>> = {
   'habit.stopped':
     'Beendet. Es entstehen keine neuen Aufgaben, und was du getan hast, zählt weiter.',
   'habit.stop.done': 'Beendet.',
+  'habit.earlier': 'Außerdem offen von früheren Tagen: {n}',
+  'habit.earlier.text':
+    'Unter Heute steht nur die neueste. Auslassen schließt diese, ohne sie zu zählen; für die Reise ist ein verpasster Tag eine Lücke, keine Schuld.',
+  'habit.earlier.wont-do': 'Auslassen',
+  'habit.earlier.done': 'Frühere Tage ausgelassen.',
   'data.title': 'Daten',
   'data.text':
     'Deine Gewohnheiten und deine Reise liegen auf diesem Gerät, im Format der Backups von Super Productivity. Eine Backup-Datei lässt sich dort importieren, und eine von dort hier.',

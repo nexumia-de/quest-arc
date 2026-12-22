@@ -14,8 +14,10 @@ import { keepFocus } from './keep-focus';
  * with the way back in its header. It shows the plan sentence and lets
  * the user change the schedule (the three a stage may use), pause and
  * resume, leave out the next time, and stop the habit (#195): its
- * repeat ends with today, unless a journey grows it. Nothing here
- * removes a task. A stopped habit shows only that it is stopped.
+ * repeat ends with today, unless a journey grows it. Tasks still open
+ * from earlier days, which Today leaves out, can be finished as "won't
+ * do" here. Nothing here removes a task. A stopped habit shows only that
+ * it is stopped.
  */
 
 export interface HabitProps {
@@ -45,6 +47,9 @@ export interface HabitProps {
    */
   readonly stopping: 'offered' | 'journey' | 'stopped' | 'unknown';
   readonly stop: () => void;
+  /** Open tasks from earlier days that Today does not list (#196). */
+  readonly earlier: number;
+  readonly wontDoEarlier: () => void;
   readonly back: () => void;
 }
 
@@ -197,6 +202,15 @@ export const renderHabit = (root: HTMLElement, props: HabitProps): void =>
 
 /** What a habit that goes on offers: its schedule, pause, the next time and stopping. */
 const habitCards = (props: HabitProps): Node[] => [
+  ...(props.earlier > 0
+    ? [
+        card(
+          at('habit.earlier', { n: String(props.earlier) }),
+          h('p', { class: 'qa-muted qa-small' }, at('habit.earlier.text')),
+          button('app-habit-earlier', at('habit.earlier.wont-do'), props.wontDoEarlier),
+        ),
+      ]
+    : []),
   scheduleCard(props),
   card(
     at('habit.pause.title'),

@@ -1,21 +1,22 @@
 import { endJourney, pauseJourney, resumeJourney } from '@questarc/engine';
 import { t } from '../../shared/texts';
-import { banners } from '../banners';
+import { notice } from '../banners';
 import { h } from '../dom';
 import { endedDraft } from '../ended-banner';
-import { habitBanners } from '../habit-banners';
 import { art } from '../art-store';
 import { buildState } from '../journey/build';
 import { stationCard } from '../journey/card';
+import { fitCardArea } from '../journey/fit';
 import { anchorTitle } from '../journey/moment';
 import { buildLabel } from '../ladder';
-import { placeOfRun, placeSection } from '../valley/place';
+import { placeOfRun, placePiece, placeSection } from '../valley/place';
 import type { Context, MenuItem, Screen } from '../screen';
 import { readOnlyScreen } from './read-only';
 
 /**
- * Screen 4, the journey (docs/behaviour.md): the build (journey/build.ts)
- * and the current station's card with its main action, opened from the
+ * Screen 4, the journey (docs/behaviour.md): the build (journey/build.ts),
+ * the current station's card with its main action and at most one notice
+ * under it (banners.ts), opened from the
  * growing step of a moment (screens/home.ts). A read-only journey gets
  * its own page.
  */
@@ -94,23 +95,23 @@ export const journeyScreen = (ctx: Context): Screen => {
     shelfItem,
   ];
 
+  const area = h(
+    'div',
+    { class: 'qa-card-area' },
+    // The station card first: it is what the screen is for (#199).
+    stationCard(run, journey, view.todayStr) ?? null,
+    notice(ctx, run, journey) ?? null,
+  ) as HTMLElement;
   return {
     title: anchor ? anchorTitle(anchor, journeys) : t(journey.title),
     layout: 'fill',
     menu,
-    body: h(
-      'div',
-      { class: 'qa-journey' },
-      build,
-      h(
-        'div',
-        { class: 'qa-card-area' },
-        ...banners(ctx, run, journey),
-        // The card after a long break stands alone.
-        ...(run.comeBack ? [] : habitBanners(ctx)),
-        stationCard(run, journey, view.todayStr) ?? null,
+    body: h('div', { class: 'qa-journey' }, build, area),
+    // The piece gives up height so the notice's first line shows (#219, journey/fit.ts).
+    onDrawn: (main) =>
+      fitCardArea(main, build, area, (height, again) =>
+        placePiece(ctx, place, label, run.runId, height, again),
       ),
-    ),
     actions,
   };
 };

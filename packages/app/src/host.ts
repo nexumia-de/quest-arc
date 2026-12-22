@@ -111,22 +111,23 @@ export const createHost = ({
 
   // The undo of each stop still open, by repeat and day: a second tap
   // before the screen redraws gets the first one's, which knows the end
-  // date the repeat had before.
+  // date the repeat had before. It is noted before the write is waited
+  // for, as the second tap comes while that still runs.
   const stops = new Map<string, () => Promise<void>>();
   const stopHabit: NonNullable<ViewHost['stopHabit']> = async (cfgId) => {
     const day = dayContext(store.data, now()).todayStr;
     const key = `${cfgId}:${day}`;
-    const open = stops.get(key);
-    if (open && store.data.taskRepeatCfg.entities[cfgId]?.repeatUntilDay === day) return open;
     const before = store.data.taskRepeatCfg.entities[cfgId]?.repeatUntilDay ?? undefined;
-    await store.update((data) => stopRepeat(data, cfgId, day));
-    emit('dataChanged');
+    const open = stops.get(key);
+    if (open && before === day) return open;
     const undo = async () => {
       if (stops.get(key) === undo) stops.delete(key);
       await store.update((data) => undoStop(data, cfgId, day, before));
       emit('dataChanged');
     };
     stops.set(key, undo);
+    await store.update((data) => stopRepeat(data, cfgId, day));
+    emit('dataChanged');
     return undo;
   };
 
@@ -139,6 +140,8 @@ export const createHost = ({
       (await createHabit({ title, schedule: { type: 'daily' } })).taskId,
     createHabit,
     stopHabit,
+    // Settings are on the Data tab (#201), not in the journey's menu.
+    ownSettings: true,
     // A journey's export (#40): the browser's own download.
     saveFile: async (name, text) => {
       const link = document.createElement('a');

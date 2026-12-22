@@ -70,13 +70,12 @@ try {
 
   // Start the journey and create its task, as the first walk does.
   await tab('Today');
-  await page.getByRole('button', { name: 'Open the Journey' }).click();
-  await journey.getByRole('button', { name: 'Choose a journey' }).click();
+  await page.getByRole('button', { name: 'Choose a Journey' }).click();
   await journey.getByRole('button', { name: /A gentle morning/ }).click();
-  await journey.getByRole('button', { name: 'Start this journey' }).click();
+  await journey.getByRole('button', { name: 'Start This Journey' }).click();
   await journey.locator('#qa-why').fill('Calmer mornings');
   await journey.getByRole('button', { name: 'Start', exact: true }).click();
-  await journey.getByRole('button', { name: 'Create the task' }).click();
+  await journey.getByRole('button', { name: 'Create the Task' }).click();
   await habit().waitFor();
   const [cfgId] = (await stored()).taskRepeatCfg.ids;
   const monday = `rpt_${cfgId}_2026-03-02`;

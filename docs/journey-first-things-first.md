@@ -1,13 +1,13 @@
 ---
 type: Concept
-title: "Journey: First Things First"
+title: "Journey: First things first"
 description: The second built-in journey, for work: on workdays, from writing down the one task that matters most to 45 quiet minutes on it, email in blocks and a one-line look back; based on the focused-work evidence.
 tags: [content, journey, work, focus]
 resource: ../content/journeys/first-things-first.json
 generated: { by: claude-code/2.1.318, at: 2026-11-06 }
 ---
 
-# Journey: First Things First
+# Journey: First things first
 
 Issue #76. The owner asked for a journey for work, to be more productive,
 and chose the name and the focus durations (15 → 45 minutes) on
@@ -15,6 +15,8 @@ and chose the name and the focus durations (15 → 45 minutes) on
 alone, as a test of the guide. File:
 [`content/journeys/first-things-first.json`](../content/journeys/first-things-first.json).
 Evidence: [focused work](research.md#focused-work-evidence-for-the-journey-first-things-first).
+Version 6 writes the English title as a sentence, "First things first",
+like the other journeys (#212).
 
 ## Stages
 

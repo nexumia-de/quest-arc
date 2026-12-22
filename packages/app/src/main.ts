@@ -63,6 +63,8 @@ applyAppearance(document.documentElement, preferences.appearance());
 
 const start = async (root: HTMLElement): Promise<void> => {
   const store = await openStore(indexedDbPersistence(), freshDataset);
+  // Other windows or tabs of the app hear about each kept change (#230).
+  const others = 'BroadcastChannel' in window ? new BroadcastChannel('questarc-data') : undefined;
   const shell = createShell(root);
   const today = () => dayContext(store.data, new Date()).todayStr;
 
@@ -173,15 +175,21 @@ const start = async (root: HTMLElement): Promise<void> => {
     const habits = Object.values(store.data.taskRepeatCfg.entities).filter(
       (cfg) => isHabit(cfg) && !isStopped(cfg, today()),
     );
+    const moments = todayMoments(tasks, known, allTasks());
     renderToday(shell.views.today, {
       today: today(),
-      moments: todayMoments(tasks, known, allTasks()),
+      moments,
       resting: habitsNotToday(habits, tasks, known, allTasks()).map((cfg) => ({
         id: cfg.id,
         title: cfg.title ?? '',
         note: habitPage.note(cfg),
       })),
-      hasHabits: store.data.taskRepeatCfg.ids.length > 0,
+      // With every habit stopped and nothing listed, Today leads to the journeys again.
+      hasHabits:
+        moments.length > 0 ||
+        Object.values(store.data.taskRepeatCfg.entities).some(
+          (cfg) => cfg !== undefined && !isStopped(cfg, today()),
+        ),
       ...(panel === undefined ? {} : { panel }),
       togglePanel: (taskId) => {
         panel = panel === taskId ? undefined : taskId;
@@ -207,12 +215,37 @@ const start = async (root: HTMLElement): Promise<void> => {
         panel = undefined;
         habitPage.open(cfgId);
       },
+      journeyActive: known?.view.active !== undefined,
       openJourney: () => shell.show('journey'),
+      chooseJourney: () => {
+        shell.show('journey');
+        journey.chooseJourney();
+      },
     });
   };
-  const draw = async (): Promise<void> => {
-    keepData(store.data.taskRepeatCfg.ids.length > 0);
-    drawToday();
+  /** The keys of the records QuestArc holds; removed ones are empty until the next load. */
+  const stored = (records: State['records']): string[] =>
+    Object.keys(records).filter((key) => records[key] !== '');
+  /** The Data tab's own state: the motivates page open, the removal asked. */
+  let motivates = false;
+  let confirmRemove = false;
+  // Removes QuestArc's records, never tasks, and starts the journey
+  // view again from the welcome, as the plugin's settings screen does.
+  const removeRecords = async (): Promise<void> => {
+    try {
+      const next = await game.write(
+        Object.fromEntries(stored((await game.state()).records).map((key) => [key, ''])),
+      );
+      confirmRemove = false;
+      journey.update(next);
+      journey.welcome();
+      shell.show('journey');
+    } catch {
+      shell.message(t('ui.error.write'));
+    }
+    void draw();
+  };
+  const drawData = (): void => {
     renderData(shell.views.data, {
       dayStart: dayStartTime(store.data),
       setDayStart: (time) => void replace(withDayStart(store.data, time)),
@@ -231,12 +264,35 @@ const start = async (root: HTMLElement): Promise<void> => {
         applyAppearance(document.documentElement, choice);
         void draw();
       },
+      motivates,
+      setMotivates: (open) => {
+        motivates = open;
+        drawData();
+        shell.views.data
+          .querySelector<HTMLElement>(open ? '#app-data-back' : '#app-motivates')
+          ?.focus();
+      },
+      removeData: {
+        count: stored(known?.records ?? {}).length,
+        confirming: confirmRemove,
+        setConfirming: (on) => {
+          confirmRemove = on;
+          drawData();
+        },
+        remove: () => void removeRecords(),
+      },
     });
+  };
+  const draw = async (): Promise<void> => {
+    keepData(store.data.taskRepeatCfg.ids.length > 0);
+    drawToday();
+    drawData();
     try {
       const state = await game.state();
       if (state !== known) {
         known = state;
         drawToday();
+        drawData();
       }
       journey.update(state);
     } catch {
@@ -245,13 +301,28 @@ const start = async (root: HTMLElement): Promise<void> => {
   };
 
   host.onChange(() => void draw());
+  // A change kept by another window: read the dataset again and redraw.
+  let reloading = false;
+  const reload = async (): Promise<void> => {
+    if (!(await store.reload())) return;
+    reloading = true;
+    try {
+      host.emit('persistedDataChanged', 'dataChanged');
+    } finally {
+      reloading = false;
+    }
+  };
+  host.onChange(() => {
+    if (!reloading) others?.postMessage('changed');
+  });
+  if (others) others.onmessage = () => void reload();
   await newDay();
   await draw();
   performance.mark('questarc-ready');
 
   setInterval(() => void newDay(), DAY_CHECK_MS);
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') void newDay();
+    if (document.visibilityState === 'visible') void reload().then(newDay);
   });
 };
 

@@ -8,14 +8,14 @@ import { targetOf } from '../habit';
 import { weekdayOfId } from '../journey/format';
 import { pairField } from '../journey/pair';
 import { reminderQuestion } from '../reminder';
-import { hasEnded, scheduleText, taskOfCfg } from '../repeat';
+import { hasEnded, hasUnusedRepeat, scheduleText, taskOfCfg } from '../repeat';
 import type { Context, Screen } from '../screen';
 
 /**
  * Flow B, set up the task (docs/decisions/recurring-task-setup.md): the
  * plugin cannot create a repeat, so it creates the task and opens it for
  * the user to set the repeat, or binds a recurring task the user already
- * has. A host that can create a repeat (`host.createHabit`) makes the
+ * has (offered only when one is not followed yet). A host that can create a repeat (`host.createHabit`) makes the
  * recurring task itself. It also handles a task that does not repeat yet, a repeat journeys
  * cannot follow, and a task that is gone. A stage the user already does
  * can be passed with "I Already Do This" (never the last one). The
@@ -49,6 +49,8 @@ export const setupScreen = (ctx: Context, runId?: string): Screen => {
     app && prevBinding?.repeatCfgId
       ? taskOfCfg(Object.values(app.tasks), prevBinding.repeatCfgId)
       : undefined;
+  // The earlier station's task, which the set-up offers to take again.
+  const offerEarlier = prevTask && !target.habit && station.state === 'unbound' && !task;
 
   const open = (taskId: string) => () => void ctx.host.selectTask(taskId);
   const create = async () => {
@@ -98,14 +100,25 @@ export const setupScreen = (ctx: Context, runId?: string): Screen => {
       binding?.repeatCfgId ? app?.taskRepeatCfgs[binding.repeatCfgId] : undefined,
       view.todayStr,
     );
-    message = ended
-      ? t('ui.setup.ended')
+    // An existing task is offered only when there is one to use (#201),
+    // the earlier station's among them.
+    const existing =
+      app !== undefined &&
+      hasUnusedRepeat(
+        app,
+        records,
+        view.todayStr,
+        offerEarlier ? prevBinding?.repeatCfgId : undefined,
+      );
+    const key = ended
+      ? 'ui.setup.ended'
       : binding && app && !task
-        ? t('ui.setup.gone')
-        : t('ui.setup.choose');
+        ? 'ui.setup.gone'
+        : 'ui.setup.choose';
+    message = t(existing ? key : `${key}-new`);
     actions = [
       btn(t('ui.setup.create'), () => void create(), true),
-      btn(t('ui.setup.existing'), pick),
+      ...(existing ? [btn(t('ui.setup.existing'), pick)] : []),
     ];
   }
 
@@ -127,9 +140,7 @@ export const setupScreen = (ctx: Context, runId?: string): Screen => {
         ? h('p', { class: 'qa-muted' }, reminderQuestion(run, 'ui.setup.reminder'))
         : null,
       pairField(ctx, run, stage, plan),
-      app && prevTask && !target.habit && station.state === 'unbound' && !task
-        ? earlierTask(ctx, prevTask, app)
-        : null,
+      app && offerEarlier ? earlierTask(ctx, prevTask, app) : null,
       Object.keys(skip).length > 0
         ? h(
             'div',

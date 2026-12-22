@@ -2,7 +2,7 @@
 // a journey grows cannot be stopped on its page; after five ticked days
 // **Continue** offers to replace the earlier task or keep both (Replace,
 // its Undo, then Keep Both); the earlier habit's page stops it, with
-// Undo; the next day Today lists only the new step. Then **End journey**
+// Undo; the next day Today lists only the new step. Then **End Journey**
 // with **Stop the Task Too**: the day after, nothing is left on Today
 // and nothing under "Not today". After each step it reads what the app
 // stored. Run after `npm run build`.
@@ -98,12 +98,11 @@ const openJourney = async () => {
 
 try {
   await open(0);
-  await page.getByRole('button', { name: 'Open the Journey' }).click();
-  await journey.getByRole('button', { name: 'Choose a journey' }).click();
+  await page.getByRole('button', { name: 'Choose a Journey' }).click();
   await journey.getByRole('button', { name: /A gentle morning/ }).click();
-  await journey.getByRole('button', { name: 'Start this journey' }).click();
+  await journey.getByRole('button', { name: 'Start This Journey' }).click();
   await journey.getByRole('button', { name: 'Start', exact: true }).click();
-  await journey.getByRole('button', { name: 'Create the task' }).click();
+  await journey.getByRole('button', { name: 'Create the Task' }).click();
   await page.getByRole('checkbox', { name: WATER }).waitFor();
   const [water] = (await stored()).taskRepeatCfg.ids;
   const cfg = (data, id) => data.taskRepeatCfg.entities[id];
@@ -128,14 +127,14 @@ try {
   await journey.getByRole('button', { name: 'Continue', exact: true }).click();
   await journey.getByRole('button', { name: 'Stay Here a While' }).waitFor();
   await journey.getByRole('button', { name: 'Continue', exact: true }).click();
-  await journey.getByRole('button', { name: 'Create the task' }).waitFor();
+  await journey.getByRole('button', { name: 'Create the Task' }).waitFor();
 
   // Replace or keep both.
   const setupText = await journey.locator('.qa-main').innerText();
   expect(
     setupText.includes(`Your earlier task "${WATER}" still repeats`) &&
       !setupText.includes('Super Productivity') &&
-      (await journey.getByRole('button', { name: 'Open the earlier task' }).count()) === 0,
+      (await journey.getByRole('button', { name: 'Open the Earlier Task' }).count()) === 0,
     'the set-up names the earlier task, not Super Productivity',
   );
   await fits('set up with the earlier task');
@@ -154,7 +153,7 @@ try {
   await journey.getByRole('button', { name: 'Keep Both' }).click();
   await journey.getByText('You keep both tasks.').waitFor();
   expect(await focused('#qa-earlier-kept'), 'after Keep Both the keyboard is on its text');
-  await journey.getByRole('button', { name: 'Create the task' }).click();
+  await journey.getByRole('button', { name: 'Create the Task' }).click();
   await page.getByRole('checkbox', { name: STRETCH }).waitFor();
   data = await stored();
   const stretch = data.taskRepeatCfg.ids.find((id) => id !== water);
@@ -209,7 +208,7 @@ try {
   // End the journey and stop its task too.
   await openJourney();
   await journey.getByRole('button', { name: 'Menu' }).click();
-  await journey.getByRole('menuitem', { name: 'End journey' }).click();
+  await journey.getByRole('menuitem', { name: 'End Journey' }).click();
   await journey.getByRole('button', { name: 'Stop the Task Too' }).waitFor();
   await fits('the home after ending a journey');
   await journey.getByRole('button', { name: 'Stop the Task Too' }).scrollIntoViewIfNeeded();
@@ -231,18 +230,20 @@ try {
   );
   await openJourney();
   await journey.getByRole('button', { name: 'Menu' }).click();
-  await journey.getByRole('menuitem', { name: 'End journey' }).click();
+  await journey.getByRole('menuitem', { name: 'End Journey' }).click();
   await journey.getByRole('button', { name: 'Stop the Task Too' }).click();
   await storedWhen((d) => cfg(d, stretch).repeatUntilDay === day(5));
 
   // The day after, nothing is left on Today.
   await open(6);
   await tab('Today');
-  await today.getByText('Nothing is due today.').waitFor();
+  await today.getByRole('button', { name: 'Choose a Journey' }).waitFor();
   const list = await today.locator('.qa-main').innerText();
   expect(
-    (await cards()) === 0 && !list.includes('Not today'),
-    'after the journey ended with its task: nothing on Today, nothing under "Not today"',
+    (await cards()) === 0 &&
+      !list.includes('Not today') &&
+      list.includes('Start with one small habit'),
+    'after the journey ended with its task: nothing on Today, and it leads to the journeys',
   );
   await fits('Today after ending');
   await shot('7-today-after-end');

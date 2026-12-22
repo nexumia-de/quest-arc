@@ -55,7 +55,7 @@ export const option = (
 ) =>
   h(
     'label',
-    { class: `qa-option qa-choice${disabled ? ' qa-option-disabled' : ''}` },
+    { class: `qa-option${disabled ? ' qa-option-disabled' : ''}` },
     h('input', {
       type: 'radio',
       name: group,
