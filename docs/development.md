@@ -165,7 +165,7 @@ the view's requests fail as they do while plugin.js is not loaded
 not read" message with details).
 `preview.setRepeat('<task id>')` gives a task a daily repeat, as the user
 would in Super Productivity, to try flow B by hand. It uses Playwright
-1.64.1 (a development dependency; elsewhere `npx playwright install chromium`;
+([version](dependencies.md), a development dependency; elsewhere `npx playwright install chromium`;
 the cloud image has the headless shell of an older Playwright, build 1243,
 and `cdn.playwright.dev` is blocked, so a link
 `/opt/pw-browsers/chromium_headless_shell-1248` → `…-1243` made it run on
