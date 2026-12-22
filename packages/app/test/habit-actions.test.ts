@@ -408,6 +408,20 @@ describe('stopping a habit', () => {
     expect(stopHabit(ended, 'nope', MONDAY)).toBe(ended);
   });
 
+  it('takes an empty end date of a backup for none, as the engine does', () => {
+    const before = habit();
+    const empty = {
+      ...before,
+      taskRepeatCfg: {
+        ...before.taskRepeatCfg,
+        entities: { c: { ...cfgOf(before), repeatUntilDay: '' } },
+      },
+    };
+    expect(isStopped(cfgOf(empty), MONDAY)).toBe(false);
+    expect(todaysTasks(empty, TUESDAY).map((task) => task.id)).toEqual([TASK]);
+    expect(cfgOf(stopHabit(empty, 'c', MONDAY)).repeatUntilDay).toBe(MONDAY);
+  });
+
   it('is undone: the end date goes, or the later one it had comes back', () => {
     const before = habit();
     const undone = undoStop(stopHabit(before, 'c', MONDAY), 'c', MONDAY, undefined);

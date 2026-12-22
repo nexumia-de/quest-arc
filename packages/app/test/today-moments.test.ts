@@ -7,7 +7,7 @@ import { growingConfigs as growingIn } from '@questarc/ui/ui/growing-configs';
 import { describe, expect, it } from 'vitest';
 
 import { createHost } from '../src/host';
-import { growingConfigs, todayMoments } from '../src/screens/today-moments';
+import { growingConfigs, isLookedAt, todayMoments } from '../src/screens/today-moments';
 import { freshDataset, type StoredTask } from '../src/store/dataset';
 import { todaysTasks } from '../src/store/habits';
 import { memory, openStore } from '../src/store/store';
@@ -155,6 +155,30 @@ describe('Today by moments', () => {
       [task('now', 'c1')],
     );
     expect([...grown].sort()).toEqual(['c1', 'c3']);
+  });
+
+  it('says whose days a journey looks at: the growing step and a followed habit, no ended one', () => {
+    const second = journey.stages[1]?.id ?? '';
+    const habit = { stageId: stage.id, checkinDue: false, canGraduate: false };
+    const state = game(
+      {
+        active: run('r1', 'a1', { position: { stage: 1, progress: 0 } }),
+        finished: [
+          run('r2', 'a2', { habit: { ...habit, state: 'maintained' } }),
+          run('r3', 'a3', { habit: { ...habit, state: 'graduated' } }),
+          run('r4', 'a4'),
+        ],
+      },
+      {
+        [`binding:r1:${stage.id}`]: { taskId: 't0', repeatCfgId: 'moved-on' },
+        [`binding:r1:${second}`]: { taskId: 't1', repeatCfgId: 'growing' },
+        [`binding:r2:${stage.id}`]: { taskId: 't2', repeatCfgId: 'maintained' },
+        [`binding:r3:${stage.id}`]: { taskId: 't3', repeatCfgId: 'graduated' },
+        [`binding:r4:${stage.id}`]: { taskId: 't4', repeatCfgId: 'ended' },
+      },
+    );
+    const cfgs = ['moved-on', 'growing', 'maintained', 'graduated', 'ended', 'imported'];
+    expect(cfgs.filter((id) => isLookedAt(state, [], id))).toEqual(['growing', 'maintained']);
   });
 
   it('leaves out the journey that ends when it names the habits other journeys grow', () => {

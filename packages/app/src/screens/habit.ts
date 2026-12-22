@@ -30,6 +30,8 @@ export interface HabitProps {
   readonly draft: Schedule;
   /** False for a repeat with a reminder time: the schedule is only shown. */
   readonly canChange: boolean;
+  /** Whether a journey looks at the habit's days, so that a new schedule changes them. */
+  readonly lookedAt: boolean;
   readonly setDraft: (schedule: Schedule) => void;
   readonly saveSchedule: () => void;
   readonly paused: boolean;
@@ -157,7 +159,7 @@ const scheduleCard = (props: HabitProps): Node => {
         : null,
     ),
     valid ? null : h('p', { class: 'qa-callout', role: 'alert' }, at('habit.schedule.none')),
-    h('p', { class: 'qa-muted qa-small' }, at('habit.schedule.text')),
+    props.lookedAt ? h('p', { class: 'qa-muted qa-small' }, at('habit.schedule.text')) : null,
     button(
       'app-schedule-save',
       at('habit.schedule.save'),

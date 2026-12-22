@@ -9,13 +9,21 @@ import type { Dataset, StoredRepeatCfg } from './dataset';
  * (docs/super-productivity-facts.md §5). Undo takes the end date back.
  */
 
+/** The repeat's end date; an empty one in an imported backup is none, as in the engine. */
+const endDay = (cfg: StoredRepeatCfg | undefined): string | undefined =>
+  cfg?.repeatUntilDay || undefined;
+
 /** Whether the habit makes no task after today: stopped today or earlier. */
-export const isStopped = (cfg: StoredRepeatCfg, today: string): boolean =>
-  typeof cfg.repeatUntilDay === 'string' && cfg.repeatUntilDay <= today;
+export const isStopped = (cfg: StoredRepeatCfg, today: string): boolean => {
+  const until = endDay(cfg);
+  return until !== undefined && until <= today;
+};
 
 /** The habit has ended before today: its open tasks of earlier days are not Today's. */
-export const hasEndedBefore = (cfg: StoredRepeatCfg | undefined, today: string): boolean =>
-  typeof cfg?.repeatUntilDay === 'string' && cfg.repeatUntilDay < today;
+export const hasEndedBefore = (cfg: StoredRepeatCfg | undefined, today: string): boolean => {
+  const until = endDay(cfg);
+  return until !== undefined && until < today;
+};
 
 const withCfg = (data: Dataset, cfg: StoredRepeatCfg): Dataset => ({
   ...data,

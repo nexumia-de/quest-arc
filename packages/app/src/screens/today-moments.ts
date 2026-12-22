@@ -57,6 +57,28 @@ export const growingConfigs = (game: Game, allTasks: readonly StoredTask[]): Set
   growingIn(game, cfgOfTasks(allTasks));
 
 /**
+ * Whether a journey looks at the days of this repeat: it grows the step,
+ * or the finished journey's habit is still followed. Not once the
+ * journey has moved on or was ended, nor when the habit runs by itself.
+ */
+export const isLookedAt = (
+  game: Game,
+  allTasks: readonly StoredTask[],
+  repeatCfgId: string,
+): boolean => {
+  const cfgOf = configOfStage(game.records, cfgOfTasks(allTasks));
+  return (
+    growingConfigs(game, allTasks).has(repeatCfgId) ||
+    game.view.finished.some(
+      (run) =>
+        run.habit !== undefined &&
+        run.habit.state !== 'graduated' &&
+        cfgOf(run, run.habit.stageId) === repeatCfgId,
+    )
+  );
+};
+
+/**
  * What each bound repeat config is in the game. A config bound to
  * several stages is the growing step first, then a followed one, and
  * runs by itself only when nothing else follows it.

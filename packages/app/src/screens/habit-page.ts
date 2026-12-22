@@ -23,7 +23,7 @@ import type { Store } from '../store/store';
 import { at } from '../texts';
 import { dayInWords } from './day-words';
 import { renderHabit, type HabitProps } from './habit';
-import { boundConfigs, growingConfigs, type Game } from './today-moments';
+import { boundConfigs, growingConfigs, isLookedAt, type Game } from './today-moments';
 
 /**
  * The habit's page on Today (#166): which habit is open, the schedule
@@ -119,6 +119,7 @@ export const createHabitPage = (options: HabitPageOptions): HabitPage => {
         return false;
       }
       const plan = planOf(cfgId);
+      const game = options.game();
       const earlier = earlierOpen(store.data, cfgId, today()).map((task) => task.id);
       const next = nextOccurrence(cfg, today());
       renderHabit(options.root, {
@@ -127,6 +128,7 @@ export const createHabitPage = (options: HabitPageOptions): HabitPage => {
         schedule,
         draft: draft ?? schedule,
         canChange: canChangeSchedule(cfg),
+        lookedAt: game !== undefined && isLookedAt(game, tasksNow(), cfgId),
         setDraft: (chosen) => {
           draft = chosen;
           redraw();

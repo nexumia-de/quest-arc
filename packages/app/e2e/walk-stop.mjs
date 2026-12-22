@@ -114,6 +114,7 @@ try {
     (await today.getByRole('button', { name: 'Stop This Habit' }).count()) === 0,
     'the habit a journey grows has no Stop on its page',
   );
+  await today.getByText('The journey then looks at its days').waitFor();
   await back();
 
   // Five mornings ticked off.
@@ -166,6 +167,10 @@ try {
   await tab('Today');
   await openHabit(WATER);
   await today.getByText('No new tasks are made. What you did stays counted.').waitFor();
+  expect(
+    (await today.getByText('The journey then looks at its days').count()) === 0,
+    'the earlier habit’s schedule no longer speaks of the journey',
+  );
   await fits('the earlier habit’s page');
   await today.getByRole('button', { name: 'Stop This Habit' }).scrollIntoViewIfNeeded();
   await shot('2-page-stop');

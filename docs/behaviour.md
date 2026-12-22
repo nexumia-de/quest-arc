@@ -944,7 +944,9 @@ asks for exactly that (design rule 24).
   without a weekday says "A weekly schedule needs at least one weekday."
   and cannot be saved. Under it: "The journey then looks at its days by
   the new schedule." (the due days of the past follow the schedule,
-  [marker progress](decisions/marker-progress.md)). After saving,
+  [marker progress](decisions/marker-progress.md)), only while a journey
+  grows the step or follows the habit it left, not once the journey
+  moved on or was ended (#195). After saving,
   "Schedule changed." An open task of the habit moves with the
   schedule as in Super Productivity: it stays on today when today is
   still an occurrence, else it goes to the next one and comes back to
