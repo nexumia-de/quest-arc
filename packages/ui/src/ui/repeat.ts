@@ -35,13 +35,18 @@ export const scheduleOf = (cfg: PluginTaskRepeatCfg): Schedule | undefined => {
   };
 };
 
-/** The recurring tasks a stage can follow (flow B, step 3): supported and not paused. */
+/**
+ * The recurring tasks a stage can follow (flow B, step 3): supported, not
+ * paused, and still making tasks after today (a stopped one, #195, would
+ * leave the station without a due day).
+ */
 export const followable = (
   app: PluginAppState,
+  today: string,
 ): { cfg: PluginTaskRepeatCfg; schedule: Schedule }[] =>
   Object.values(app.taskRepeatCfgs).flatMap((cfg) => {
     const schedule = scheduleOf(cfg);
-    return schedule && !cfg.isPaused ? [{ cfg, schedule }] : [];
+    return schedule && !cfg.isPaused && !endsBy(cfg, today) ? [{ cfg, schedule }] : [];
   });
 
 /**
@@ -54,6 +59,7 @@ export const followable = (
 export const hasUnusedRepeat = (
   app: PluginAppState,
   records: Readonly<Record<string, unknown>>,
+  today: string,
   reusable?: string,
 ): boolean => {
   const tasks = Object.values(app.tasks);
@@ -69,7 +75,7 @@ export const hasUnusedRepeat = (
       return cfgId ? [cfgId] : [];
     }),
   );
-  return followable(app).some(({ cfg }) => cfg.id === reusable || !used.has(cfg.id));
+  return followable(app, today).some(({ cfg }) => cfg.id === reusable || !used.has(cfg.id));
 };
 
 /** A live task of the config to open: an open one first, else the newest. */
@@ -97,8 +103,19 @@ export const taskOfBinding = (
  * task of a station walked again (game rules §4, stepping back).
  */
 export const hasEnded = (cfg: PluginTaskRepeatCfg | undefined, today: string): boolean => {
+  const until = endDay(cfg);
+  return until !== undefined && until < today;
+};
+
+/** The repeat makes no task after today: it was stopped (#195) or its end date is today or past. */
+export const endsBy = (cfg: PluginTaskRepeatCfg | undefined, today: string): boolean => {
+  const until = endDay(cfg);
+  return until !== undefined && until <= today;
+};
+
+const endDay = (cfg: PluginTaskRepeatCfg | undefined): string | undefined => {
   const until = (cfg as { repeatUntilDay?: string | null } | undefined)?.repeatUntilDay;
-  return typeof until === 'string' && until !== '' && until < today;
+  return typeof until === 'string' && until !== '' ? until : undefined;
 };
 
 export const scheduleText = (schedule: Schedule, weekdayName: (d: string) => string): string => {

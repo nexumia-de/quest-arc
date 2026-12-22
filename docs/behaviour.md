@@ -545,7 +545,13 @@ Opened from the growing step of a moment (screen 0); back leads there.
   build** (screen 3a), **Plan check** (screen 3b), **Stations**, Shelf,
   Settings). **End Journey**
   happens at once and offers **Undo** (it writes one record, withdrawn
-  by Undo).
+  by Undo). In the standalone app the message also offers **Stop the
+  Task Too** (#195) when the station had a task that no other open
+  journey grows: it ends that task's
+  repeat with today as **Stop This Habit** does (screen 12), the message
+  then says "You ended "A gentle morning" and stopped its task.", and
+  Undo takes back both; after the stop the keyboard is on Undo. In
+  Super Productivity the task stays the user's to end there.
 - **The build** (#100, #110, #130, [journey
   design](journey-design.md#the-journey-screen-with-the-build)). The
   title is the place's name. The upper part is the **place piece drawn
@@ -815,7 +821,8 @@ the order, `anchors` and the runs for what stands where) and the
     12" (with the year when it is another one), said neutrally: a
     missed day is a gap, not a debt (design rules 13 and 14). Older
     open tasks of the same habit are not listed here; its page has them
-    (screen 12). Each is a card
+    (screen 12). A habit the user stopped before today (#195) is not
+    listed: its open tasks stay as they are. Each is a card
     with two buttons: the task with its box, at least 44 px high and as
     wide as the card allows (a tap ticks it off, another opens it
     again), and beside it **More** (44 × 44 px, "More about <task>" for
@@ -852,9 +859,10 @@ the order, `anchors` and the runs for what stands where) and the
   today, each a line that opens its page (screen 12), with "Paused" or
   its schedule in words ("On Monday, Wednesday, Friday"). This is how a
   paused habit is reached to resume it. What runs by itself is not
-  listed here.
+  listed here, nor a habit the user stopped (screen 12).
 - **Nothing due:** "Nothing is due today." under whatever runs by
-  itself. Without any habit (a first start, #202) the screen says what
+  itself. Without any habit (a first start, #202, or
+  every habit stopped and none of their tasks listed, #195) the screen says what
   the app is for instead: "Start with one small habit" and "Your habits
   come from a journey: each stage adds one small habit here.", with
   **Choose a Journey** at the bottom, which opens the list of journeys
@@ -915,8 +923,9 @@ Today from **About This Habit** or from a line under "Not today"; the
 arrow in its header leads back to Today. Every action writes what Super
 Productivity writes for it
 ([Super Productivity facts](super-productivity-facts.md) §5,
-`packages/app/src/store/habit-actions.ts`). Nothing here ends a habit,
-deletes a task or reopens one.
+`packages/app/src/store/habit-actions.ts`). Nothing here deletes a task
+or reopens one; only **Stop This Habit** ends a habit, when the user
+asks for exactly that (design rule 24).
 
 - **Title**: the task's title. Under it the **plan sentence** in the
   user's words ("After getting up, I will drink a glass of water"),
@@ -935,7 +944,9 @@ deletes a task or reopens one.
   without a weekday says "A weekly schedule needs at least one weekday."
   and cannot be saved. Under it: "The journey then looks at its days by
   the new schedule." (the due days of the past follow the schedule,
-  [marker progress](decisions/marker-progress.md)). After saving,
+  [marker progress](decisions/marker-progress.md)), only while a journey
+  grows the step or follows the habit it left, not once the journey
+  moved on or was ended (#195). After saving,
   "Schedule changed." An open task of the habit moves with the
   schedule as in Super Productivity: it stays on today when today is
   still an occurrence, else it goes to the next one and comes back to
@@ -954,6 +965,22 @@ deletes a task or reopens one.
   **Undo**; each day left out stays listed ("Left out: Wednesday, March
   4") with **Take Back** until it has passed. Only days after today can
   be left out: for today the task has **Won't Do Today** (screen 10).
+- **Stop** (#195), last: "No new tasks are made. What you did stays
+  counted." with **Stop This Habit**. It ends the repeat the way
+  Super Productivity's repeat dialog does with its end date
+  (`repeatUntilDay` is today, [Super Productivity
+  facts](super-productivity-facts.md) §5): no task is made after
+  today, every task stays as it is, done ones keep counting and an open
+  one can still be ticked off today. The message "Stopped." has
+  **Undo**, which takes the end date back. The page of a stopped habit
+  shows only "Stopped. No new tasks are made, and what you did stays
+  counted."; the habit leaves "Not today", and an open task of it
+  leaves Today the day after (screen 10). The days after the stop are
+  not due ([game rules](game-rules.md) §2), so they are never gaps.
+  The step a journey grows (the current station of an active or paused
+  journey) is not stopped here: the card says "A journey grows this
+  step. To stop it, end the journey: it then offers to stop the task
+  too." (screen 4).
 - Pause and a change of schedule have no undo: Resume and the schedule
   form take them back.
 - Every button, list and box is at least 44 px high; after a choice
@@ -1004,8 +1031,9 @@ Per [recurring-task setup](decisions/recurring-task-setup.md):
    QuestArc picks it up by itself." The station waits until the task
    repeats.
 3. Or **Use an Existing Task**: a picker of recurring tasks with a
-   supported schedule. Offered only when at least one of them, not
-   paused, is followed by no journey yet (#201): in a fresh standalone
+   supported schedule, not paused and not ending today or earlier (as a
+   stopped one does, #195). Offered only when at least one of them is
+   followed by no journey yet (#201): in a fresh standalone
    app, or when every recurring task already belongs to a journey, it
    would lead to an empty list. A journey the user ended follows its
    tasks no more, and from station 2 on the earlier station's task
@@ -1069,9 +1097,20 @@ In Pensum, step 2 creates the repeat itself.
    "This is the step you left to start smaller. It kept what it
    counted, and the days in between do not count."; its task is still
    bound, or the journey offers **Set Up the Task**.
-4. "You could end or change your earlier task 'walk for 5 minutes' so
-   you don't keep both." with **Open the Earlier Task**; QuestArc never
-   ends it itself.
+4. In Super Productivity: "You could end or change your earlier task
+   'walk for 5 minutes' so you don't keep both." with **Open the
+   Earlier Task**; QuestArc never ends it itself. In the standalone app
+   (#195): "Your earlier task "walk for 5 minutes" still repeats, and
+   the new step includes it. You could replace it: it makes no new
+   tasks, and what you did stays counted. Or keep both." with two equal
+   choices, **Replace the Earlier Task** (stops its habit as screen 12
+   does, then "Your earlier task makes no new tasks. What you did stays
+   counted." with **Undo**) and **Keep Both** (writes nothing, then "You
+   keep both tasks."). Neither is suggested; choosing none keeps both.
+   After a choice the keyboard is on what took its place (Undo or the
+   text). When another open journey grows the earlier task, it says
+   "Your earlier task stays: another journey grows it. To stop it, end
+   that journey: it then offers to stop the task too." instead.
 5. Last stage: the ending story, the journey moves to the shelf, the
    habit stays as a maintained habit and stands at its moment; **Done**
    leads to the home (screen 0).

@@ -370,6 +370,12 @@ Data screen, restarts offline and gives both back to the device.
 the habit's page, pauses and resumes, changes the schedule and leaves
 out the next time, reading what the app stored after each step; it
 writes `backup-habit-<width>.json` for the import below.
+`e2e/walk-stop.mjs` (both sizes, #195) checks that the growing step has
+no Stop on its page, ticks five mornings off, chooses **Replace the
+Earlier Task**, its Undo and **Keep Both** after **Continue**, stops the
+earlier habit on its page (with Undo), sees only the new step on Today
+the next day, then ends the journey with **Stop the Task Too** (with
+Undo) and finds Today empty the day after.
 `e2e/walk-missed.mjs` (both sizes) leaves a habit open on Monday and
 Tuesday and opens the app on Friday: Today shows it once, the habit's
 page offers **Won't Do** for the two earlier ones (and Undo), and on a

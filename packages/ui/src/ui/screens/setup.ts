@@ -3,6 +3,7 @@ import { planAnchor, taskAnchor } from '../../shared/plan';
 import { t } from '../../shared/texts';
 import { appState } from '../app-state';
 import { h } from '../dom';
+import { earlierTask } from '../earlier-task';
 import { targetOf } from '../habit';
 import { weekdayOfId } from '../journey/format';
 import { pairField } from '../journey/pair';
@@ -103,7 +104,12 @@ export const setupScreen = (ctx: Context, runId?: string): Screen => {
     // the earlier station's among them.
     const existing =
       app !== undefined &&
-      hasUnusedRepeat(app, records, offerEarlier ? prevBinding?.repeatCfgId : undefined);
+      hasUnusedRepeat(
+        app,
+        records,
+        view.todayStr,
+        offerEarlier ? prevBinding?.repeatCfgId : undefined,
+      );
     const key = ended
       ? 'ui.setup.ended'
       : binding && app && !task
@@ -134,14 +140,7 @@ export const setupScreen = (ctx: Context, runId?: string): Screen => {
         ? h('p', { class: 'qa-muted' }, reminderQuestion(run, 'ui.setup.reminder'))
         : null,
       pairField(ctx, run, stage, plan),
-      offerEarlier
-        ? h(
-            'div',
-            { class: 'qa-stack' },
-            h('p', { class: 'qa-muted' }, t('ui.setup.earlier')),
-            btn(t('ui.setup.open-earlier'), open(prevTask.id)),
-          )
-        : null,
+      app && offerEarlier ? earlierTask(ctx, prevTask, app) : null,
       Object.keys(skip).length > 0
         ? h(
             'div',

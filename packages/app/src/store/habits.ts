@@ -2,6 +2,7 @@ import type { Schedule } from '@questarc/engine';
 
 import type { Dataset, StoredRepeatCfg, StoredTask } from './dataset';
 import { INBOX_ID } from './dataset';
+import { hasEndedBefore } from './stop-habit';
 import { addDays, instanceId, newInstance, projectFor, withTask, withTodayList } from './instances';
 
 /**
@@ -112,6 +113,8 @@ export const setDone = (data: Dataset, taskId: string, done: boolean, now: numbe
  * its newest task up to today, when that is today's or still open
  * (#196). Once a newer task is ticked off or left out, an older open
  * one never takes its place: missed days do not come back one by one.
+ * A habit the user stopped before today leaves Today (#195); its open
+ * tasks stay as they are.
  */
 const onToday = (data: Dataset, today: string) => {
   const all = data.task.ids
@@ -126,7 +129,13 @@ const onToday = (data: Dataset, today: string) => {
     const before = newest.get(cfgId);
     if (!before || (before.dueDay ?? '') < (task.dueDay ?? '')) newest.set(cfgId, task);
   }
-  const shown = new Map([...newest].filter(([, task]) => task.dueDay === today || !task.isDone));
+  const shown = new Map(
+    [...newest].filter(
+      ([cfgId, task]) =>
+        task.dueDay === today ||
+        (!task.isDone && !hasEndedBefore(data.taskRepeatCfg.entities[cfgId], today)),
+    ),
+  );
   return { all, shown };
 };
 

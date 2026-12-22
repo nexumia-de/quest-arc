@@ -13,9 +13,11 @@ import { keepFocus } from './keep-focus';
  * A habit's page (#166; docs/behaviour.md "A habit"): pushed on Today,
  * with the way back in its header. It shows the plan sentence and lets
  * the user change the schedule (the three a stage may use), pause and
- * resume, and leave out the next time. Tasks still open from earlier
- * days, which Today leaves out, can be finished as "won't do" here.
- * Nothing here ends a habit or removes a task.
+ * resume, leave out the next time, and stop the habit (#195): its
+ * repeat ends with today, unless a journey grows it. Tasks still open
+ * from earlier days, which Today leaves out, can be finished as "won't
+ * do" here. Nothing here removes a task. A stopped habit shows only that
+ * it is stopped.
  */
 
 export interface HabitProps {
@@ -28,6 +30,8 @@ export interface HabitProps {
   readonly draft: Schedule;
   /** False for a repeat with a reminder time: the schedule is only shown. */
   readonly canChange: boolean;
+  /** Whether a journey looks at the habit's days, so that a new schedule changes them. */
+  readonly lookedAt: boolean;
   readonly setDraft: (schedule: Schedule) => void;
   readonly saveSchedule: () => void;
   readonly paused: boolean;
@@ -38,6 +42,13 @@ export interface HabitProps {
   /** Coming occurrences the user left out. */
   readonly leftOut: readonly string[];
   readonly takeBack: (day: string) => void;
+  /**
+   * `offered`: **Stop This Habit**; `journey`: the growing step of an open
+   * journey, stopped by ending the journey; `stopped`: no task after today;
+   * `unknown`: the game state is not read yet, so no stop is offered.
+   */
+  readonly stopping: 'offered' | 'journey' | 'stopped' | 'unknown';
+  readonly stop: () => void;
   /** Open tasks from earlier days that Today does not list (#196). */
   readonly earlier: number;
   readonly wontDoEarlier: () => void;
@@ -148,7 +159,7 @@ const scheduleCard = (props: HabitProps): Node => {
         : null,
     ),
     valid ? null : h('p', { class: 'qa-callout', role: 'alert' }, at('habit.schedule.none')),
-    h('p', { class: 'qa-muted qa-small' }, at('habit.schedule.text')),
+    props.lookedAt ? h('p', { class: 'qa-muted qa-small' }, at('habit.schedule.text')) : null,
     button(
       'app-schedule-save',
       at('habit.schedule.save'),
@@ -185,51 +196,74 @@ export const renderHabit = (root: HTMLElement, props: HabitProps): void =>
           'div',
           { class: 'qa-stack' },
           props.plan ? h('p', { class: 'qa-plan' }, props.plan) : null,
-          props.earlier > 0
-            ? card(
-                at('habit.earlier', { n: String(props.earlier) }),
-                h('p', { class: 'qa-muted qa-small' }, at('habit.earlier.text')),
-                button('app-habit-earlier', at('habit.earlier.wont-do'), props.wontDoEarlier),
-              )
-            : null,
-          scheduleCard(props),
-          card(
-            at('habit.pause.title'),
-            h('p', {}, props.paused ? t('ui.anchor.paused') : at('habit.pause.text')),
-            props.paused
-              ? button('app-habit-resume', at('habit.resume'), () => props.setPaused(false))
-              : button('app-habit-pause', at('habit.pause'), () => props.setPaused(true)),
-          ),
-          card(
-            at('habit.next.title'),
-            props.next
-              ? h('p', {}, at('habit.next', { day: dayInWords(props.next) }))
-              : h('p', { class: 'qa-muted' }, at('habit.next.none')),
-            h('p', { class: 'qa-muted qa-small' }, at('habit.leave-out.text')),
-            props.next
-              ? button('app-habit-leave-out', at('habit.leave-out'), () =>
-                  props.leaveOut(props.next ?? ''),
-                )
-              : null,
-            ...props.leftOut.map((day) =>
-              h(
-                'div',
-                { class: 'app-field' },
-                h('span', {}, at('habit.left-out', { day: dayInWords(day) })),
-                h(
-                  'button',
-                  {
-                    id: `app-take-back-${day}`,
-                    class: 'qa-btn qa-btn-secondary app-inline',
-                    type: 'button',
-                    onclick: () => props.takeBack(day),
-                  },
-                  at('habit.take-back'),
-                ),
-              ),
-            ),
-          ),
+          ...(props.stopping === 'stopped' ? [stopCard(props)] : habitCards(props)),
         ),
       ),
     ),
+  );
+
+/** What a habit that goes on offers: its schedule, pause, the next time and stopping. */
+const habitCards = (props: HabitProps): Node[] => [
+  ...(props.earlier > 0
+    ? [
+        card(
+          at('habit.earlier', { n: String(props.earlier) }),
+          h('p', { class: 'qa-muted qa-small' }, at('habit.earlier.text')),
+          button('app-habit-earlier', at('habit.earlier.wont-do'), props.wontDoEarlier),
+        ),
+      ]
+    : []),
+  scheduleCard(props),
+  card(
+    at('habit.pause.title'),
+    h('p', {}, props.paused ? t('ui.anchor.paused') : at('habit.pause.text')),
+    props.paused
+      ? button('app-habit-resume', at('habit.resume'), () => props.setPaused(false))
+      : button('app-habit-pause', at('habit.pause'), () => props.setPaused(true)),
+  ),
+  card(
+    at('habit.next.title'),
+    props.next
+      ? h('p', {}, at('habit.next', { day: dayInWords(props.next) }))
+      : h('p', { class: 'qa-muted' }, at('habit.next.none')),
+    h('p', { class: 'qa-muted qa-small' }, at('habit.leave-out.text')),
+    props.next
+      ? button('app-habit-leave-out', at('habit.leave-out'), () => props.leaveOut(props.next ?? ''))
+      : null,
+    ...props.leftOut.map((day) =>
+      h(
+        'div',
+        { class: 'app-field' },
+        h('span', {}, at('habit.left-out', { day: dayInWords(day) })),
+        h(
+          'button',
+          {
+            id: `app-take-back-${day}`,
+            class: 'qa-btn qa-btn-secondary app-inline',
+            type: 'button',
+            onclick: () => props.takeBack(day),
+          },
+          at('habit.take-back'),
+        ),
+      ),
+    ),
+  ),
+  ...(props.stopping === 'unknown' ? [] : [stopCard(props)]),
+];
+
+const stopCard = (props: HabitProps): Node =>
+  card(
+    at('habit.stop.title'),
+    h(
+      'p',
+      {},
+      at(
+        props.stopping === 'stopped'
+          ? 'habit.stopped'
+          : props.stopping === 'journey'
+            ? 'habit.stop.journey'
+            : 'habit.stop.text',
+      ),
+    ),
+    props.stopping === 'offered' ? button('app-habit-stop', at('habit.stop'), props.stop) : null,
   );

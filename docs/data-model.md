@@ -11,7 +11,13 @@ generated: { by: claude-code/2.1.318, at: 2026-11-05 }
 Three kinds of data, following the [architecture](architecture.md):
 
 1. **Super Productivity's own data** (tasks, repeat configs, day context):
-   read only, never changed by the engine.
+   read only, never changed by the engine. Only the standalone app, which
+   keeps this data itself, writes it, and only for what the user asked:
+   a habit's actions on its page, among them **Stop This Habit**, which
+   sets the repeat's `repeatUntilDay` to today (#195,
+   [behaviour](behaviour.md#12-a-habit-standalone-app)). No choice record
+   is written for it: the end date is in the repeat, where the engine
+   reads it (§2 of the [game rules](game-rules.md)).
 2. **Choice records**: what the user decided, stored by QuestArc as plugin
    data, one key per record.
 3. **The game view**: computed by the engine from 1 and 2 on every

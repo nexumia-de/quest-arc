@@ -23,6 +23,13 @@ export interface ViewHost {
     schedule: Schedule;
   }): Promise<{ taskId: string; repeatCfgId: string }>;
   /**
+   * Ends a habit's repeat with today, as the user asked (#195): no task is
+   * made after today, and every task stays as it is. Resolves to its
+   * undo. Only a host that keeps the tasks itself offers it (design rule
+   * 24); in Super Productivity the user ends a repeat there.
+   */
+  stopHabit?(repeatCfgId: string): Promise<() => Promise<void>>;
+  /**
    * The host shows QuestArc's settings in a place of its own (the
    * standalone app's Data tab, #201): the view then has no Settings
    * button and no Settings in its menus.

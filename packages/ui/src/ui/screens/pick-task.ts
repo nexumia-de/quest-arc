@@ -19,7 +19,7 @@ export const pickTaskScreen = (ctx: Context, runId?: string): Screen => {
   const { run, stage } = target;
 
   const tasks = app ? Object.values(app.tasks) : [];
-  const choices = app ? followable(app) : [];
+  const choices = app ? followable(app, view.todayStr) : [];
 
   const choose = (cfgId: string) => async () => {
     const taskId = taskOfCfg(tasks, cfgId)?.id ?? cfgId;

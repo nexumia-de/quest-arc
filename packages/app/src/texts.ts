@@ -50,6 +50,13 @@ const english = {
   'habit.leave-out.done': '{day} is left out.',
   'habit.left-out': 'Left out: {day}',
   'habit.take-back': 'Take Back',
+  'habit.stop.title': 'Stop',
+  'habit.stop.text': 'No new tasks are made. What you did stays counted.',
+  'habit.stop': 'Stop This Habit',
+  'habit.stop.journey':
+    'A journey grows this step. To stop it, end the journey: it then offers to stop the task too.',
+  'habit.stopped': 'Stopped. No new tasks are made, and what you did stays counted.',
+  'habit.stop.done': 'Stopped.',
   'habit.earlier': 'Also open from earlier days: {n}',
   'habit.earlier.text':
     'Today lists only the newest. Won’t Do closes these without counting them; for the journey a missed day is a gap, not a debt.',
@@ -132,6 +139,14 @@ const german: Readonly<Record<Key, string>> = {
   'habit.leave-out.done': '{day} ist ausgelassen.',
   'habit.left-out': 'Ausgelassen: {day}',
   'habit.take-back': 'Zurücknehmen',
+  'habit.stop.title': 'Beenden',
+  'habit.stop.text': 'Es entstehen keine neuen Aufgaben. Was du getan hast, zählt weiter.',
+  'habit.stop': 'Diese Gewohnheit beenden',
+  'habit.stop.journey':
+    'An diesem Schritt wächst eine Reise. Um ihn zu beenden, beende die Reise: Sie bietet dann an, auch die Aufgabe zu beenden.',
+  'habit.stopped':
+    'Beendet. Es entstehen keine neuen Aufgaben, und was du getan hast, zählt weiter.',
+  'habit.stop.done': 'Beendet.',
   'habit.earlier': 'Außerdem offen von früheren Tagen: {n}',
   'habit.earlier.text':
     'Unter Heute steht nur die neueste. Auslassen schließt diese, ohne sie zu zählen; für die Reise ist ein verpasster Tag eine Lücke, keine Schuld.',

@@ -27,6 +27,7 @@ import { createShell } from './shell';
 import { BackupError, parseBackup, toBackup } from './store/backup';
 import { freshDataset, type Dataset } from './store/dataset';
 import { isHabit, isWontDo, wontDo } from './store/habit-actions';
+import { isStopped } from './store/stop-habit';
 import { setDone, todaysTasks } from './store/habits';
 import { indexedDbPersistence } from './store/idb';
 import { keepDataOnce } from './store/persist';
@@ -170,16 +171,25 @@ const start = async (root: HTMLElement): Promise<void> => {
   const drawToday = (): void => {
     if (habitPage.draw()) return;
     const tasks = todaysTasks(store.data, today());
-    const habits = Object.values(store.data.taskRepeatCfg.entities).filter(isHabit);
+    // A stopped habit (#195) is not listed: it makes no more tasks.
+    const habits = Object.values(store.data.taskRepeatCfg.entities).filter(
+      (cfg) => isHabit(cfg) && !isStopped(cfg, today()),
+    );
+    const moments = todayMoments(tasks, known, allTasks());
     renderToday(shell.views.today, {
       today: today(),
-      moments: todayMoments(tasks, known, allTasks()),
+      moments,
       resting: habitsNotToday(habits, tasks, known, allTasks()).map((cfg) => ({
         id: cfg.id,
         title: cfg.title ?? '',
         note: habitPage.note(cfg),
       })),
-      hasHabits: store.data.taskRepeatCfg.ids.length > 0,
+      // With every habit stopped and nothing listed, Today leads to the journeys again.
+      hasHabits:
+        moments.length > 0 ||
+        Object.values(store.data.taskRepeatCfg.entities).some(
+          (cfg) => cfg !== undefined && !isStopped(cfg, today()),
+        ),
       ...(panel === undefined ? {} : { panel }),
       togglePanel: (taskId) => {
         panel = panel === taskId ? undefined : taskId;
