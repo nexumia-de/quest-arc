@@ -80,8 +80,9 @@ Changes per version: [CHANGELOG](CHANGELOG.md).
 
 Anyone can write a journey, alone or with an AI agent, and publish it for
 everyone by pull request: one file in `content/journeys/`, checked by CI
-against the design rules, merged by the owner. Your name is shown in the
-app as "Written by …". Guide: [Writing a journey](docs/authoring-journeys.md).
+against the design rules, reviewed and merged by the firm that maintains
+QuestArc. Your name is shown in the app as "Written by …". Guide:
+[Writing a journey](docs/authoring-journeys.md).
 
 ## Documents
 
