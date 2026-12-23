@@ -10,10 +10,11 @@ generated: { by: claude-code/2.1.318, at: 2026-11-06 }
 # Writing a journey
 
 Anyone can write a journey for QuestArc, alone or with an AI agent, and
-publish it for everyone by pull request. The owner reviews it and merges
-what is good; it then ships with the next release in the Super
-Productivity plugin and in Pensum. This page is all you or your agent
-need: hand it over with a sentence like _"Read
+publish it for everyone by pull request. The firm that maintains QuestArc
+(GitHub account `identical7`) reviews it and merges what is good;
+it then ships with the next release in the Super Productivity plugin and
+in Pensum. This page is all you or your agent need: hand it over with a
+sentence like _"Read
 `https://github.com/nexumia-de/quest-arc/blob/main/docs/authoring-journeys.md`
 and write a QuestArc journey for <topic>."_
 
@@ -99,7 +100,7 @@ format is in [story format 3](story-format.md) and the JSON Schema
   and the file's `texts.en` holds the English text for every key.
   Built-in journeys also have every key in German (`texts.de`), so CI
   fails without it; if you do not write German, say so in the pull
-  request and the owner adds it. German needs one more text per action,
+  request and the firm adds it. German needs one more text per action,
   `<action key>.plan`, the action as the plan sentence says it ("gehe
   ich 5 Minuten spazieren" next to "5 Minuten spazieren gehen"), and
   writes anchors and moments in the dative ("dem Mittagessen", "einem
@@ -259,8 +260,10 @@ clean.
    [`.github/PULL_REQUEST_TEMPLATE/journey.md`](../.github/PULL_REQUEST_TEMPLATE/journey.md).
 3. Say what the journey is for, list the sources it rests on, and
    confirm the licence statement.
-4. The owner reviews: does it help people build the habit, is it kind,
-   is it honest? Changes may be asked for. Merging is the owner's choice.
+4. The firm reviews: does it help people build the habit, is it kind,
+   is it honest? Changes may be asked for. Merging is the firm's choice.
+   A pull request from outside the project is picked up only once it has
+   the label `approved`, which you cannot set yourself.
 
 ## Licence
 
@@ -281,4 +284,4 @@ text, and that you publish it under CC BY-SA 4.0. The app shows your
   `texts.<lang>` blocks.
 - Run `npm run journeys` and fix every error before opening the pull
   request; mention remaining warnings and why they are fine.
-- Change no other file unless the owner asks.
+- Change no other file unless the review asks for it.

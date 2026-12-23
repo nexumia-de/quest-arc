@@ -1,0 +1,1 @@
+- **Update** (nexumia-de/phosh-toolkit#156): the firm, not the owner, reviews and merges journeys; pull requests by strangers need the label `approved` first ([Writing a journey](../authoring-journeys.md#publish-it), [decision](../decisions/journeys-by-pull-request.md), [index](../index.md), README).
