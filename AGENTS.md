@@ -66,7 +66,8 @@ generic motivational quotes; no promised number of days.
 
 ## Before committing
 
-1. `npm run check` (format, lint, typecheck, tests, build) passes.
+1. `scripts/check.sh` (format, lint, typecheck, tests with the vectors in
+   gjs, build; what CI's job `check` runs) passes.
 2. Screens checked at 360 × 720 and at a desktop size when the UI
    changed.
 

@@ -7,9 +7,10 @@ import { loadVectors, mismatches } from './vector-support';
 
 /**
  * Runs every vector through the built gjs wrapper (dist/engine-cli.mjs), the
- * way Pensum uses the engine. QUESTARC_GJS names the gjs command (CI sets it;
- * locally see docs/development.md). Without it the test is skipped and says
- * so; CI fails if the variable is set but gjs does not work.
+ * way Pensum uses the engine. QUESTARC_GJS names the gjs command
+ * (scripts/check.sh sets it, see docs/development.md). Without it the test
+ * is skipped and says so; it fails if the variable is set but gjs does not
+ * work.
  */
 const gjs = process.env.QUESTARC_GJS;
 const cli = join(import.meta.dirname, '..', 'dist', 'engine-cli.mjs');

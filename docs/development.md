@@ -25,11 +25,24 @@ generated: { by: claude-code/2.1.318, at: 2026-11-05 }
 Node 22.12 or newer.
 
 ```sh
-npm ci
-npm run check
+scripts/check.sh
 ```
 
-`check` runs, in this order: `format:check` (Prettier), `lint` (ESLint;
+Run it before every push: CI's job `check` calls the same script. It
+installs Ubuntu's `gjs` when it is missing, runs `npm ci` and `npm run
+check` with the engine's vectors in gjs, and ends with `check: passed.`
+A package name runs only that package's tests, further arguments go to
+Vitest:
+
+```sh
+scripts/check.sh engine test/vectors.test.ts
+```
+
+It does not cover the jobs that need Docker and a browser
+([in the real app](#in-the-real-app), [standalone app](#standalone-app))
+or an arm64 runner (`speed-aarch64`).
+
+`npm run check` runs, in this order: `format:check` (Prettier), `lint` (ESLint;
 the engine has extra rules: no clock, no `Math.random`, no console, no
 host globals), `typecheck`, `test` (Vitest: engine, then the plugin's
 adapter against a fake plugin API in `packages/plugin/test/`, then the
@@ -40,7 +53,7 @@ journey checker ([story format](story-format.md#the-journey-checker)).
 
 ## CI and releases
 
-- `.github/workflows/ci.yml` runs `npm ci` and `npm run check` on every
+- `.github/workflows/ci.yml` runs `scripts/check.sh` on every
   pull request and push to `main` (job `check`, the required check in
   `.github/rulesets/main.json`; the owner imports the ruleset) and keeps
   the plugin ZIP as an artifact. The jobs `real-app (<walk>)` try the
@@ -494,9 +507,9 @@ adds `writes` for `guardWrite`) and only the fields it checks (`expect`,
 where `null` means the field is absent); journeys written as `"$test-daily"` come
 from `vectors/journeys/`. `test/vectors.test.ts` runs them in Node,
 `test/vectors-gjs.test.ts` through `dist/engine-cli.mjs` in gjs when
-`QUESTARC_GJS` names a gjs command. CI installs Ubuntu's `gjs` and sets
-it; locally, use the runtime Pensum uses (below) through a small script
-that wraps the `bwrap` command, and set `QUESTARC_GJS` to it. A change
+`QUESTARC_GJS` names a gjs command. `scripts/check.sh` installs Ubuntu's
+`gjs` and sets it, in CI too; for the runtime Pensum uses (below), wrap
+the `bwrap` command in a small script and set `QUESTARC_GJS` to it. A change
 to a game rule changes its vector in the same commit.
 
 `test/speed.test.ts` is the speed budget: `test/large-snapshot.ts`
