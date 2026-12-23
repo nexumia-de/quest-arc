@@ -51,7 +51,6 @@ reusing everything prepared here.
   "Written by …". The guide says that the name stays public in git
   history. Authorship is the reward; there are no rankings (design rule
   21).
-
 - **Review and merge** by the firm (GitHub account `identical7`); until
   2026-12-22 the owner did both
   ([shared decision](https://github.com/nexumia-de/phosh-toolkit/blob/main/docs/decisions/agents-merge.md)).

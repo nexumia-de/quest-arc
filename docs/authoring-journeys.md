@@ -100,7 +100,7 @@ format is in [story format 3](story-format.md) and the JSON Schema
   and the file's `texts.en` holds the English text for every key.
   Built-in journeys also have every key in German (`texts.de`), so CI
   fails without it; if you do not write German, say so in the pull
-  request and the owner adds it. German needs one more text per action,
+  request and the firm adds it. German needs one more text per action,
   `<action key>.plan`, the action as the plan sentence says it ("gehe
   ich 5 Minuten spazieren" next to "5 Minuten spazieren gehen"), and
   writes anchors and moments in the dative ("dem Mittagessen", "einem
