@@ -96,8 +96,7 @@ app as "Written by …". Guide: [Writing a journey](docs/authoring-journeys.md).
 ## Development
 
 ```sh
-npm ci
-npm run check
+scripts/check.sh
 ```
 
 Details in [development](docs/development.md).
