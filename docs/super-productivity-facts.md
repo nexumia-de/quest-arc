@@ -601,6 +601,10 @@ Checked by running the plugin in `app.super-productivity.com`
   **Schedule Task → Repeat**, which opens "Make task recurring" with
   "Every day" preselected; saving sets `repeatCfgId` and fires the task
   hooks, so plugin.js picks it up within a few seconds.
+  Not so in 20.4.0 (Docker image `v20.4.0`, run on 2026-12-24): the
+  panel has no "Schedule Task" row any more but the rows **Planned for**
+  (date dialog, still with "Repeat" in it) and **Repeat**, which opens
+  "Make task recurring" directly.
 - 19.3.1 rejects the `dataChanged` and `dayChange` hooks (they came with
   20.0.0);
   the other hooks, `onMessage`, the header button and the task context

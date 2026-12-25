@@ -100,22 +100,33 @@ export const journey = async (view) => {
 };
 
 /**
- * Makes the open task recurring, as the user would: Schedule Task → Repeat
- * → Save. With `time` the repeat also gets that start time and the
- * reminder Super Productivity suggests for it (#60): the repeat dialog's
- * "Start date" field opens the schedule dialog, where date, time and
- * "Remind at" are picked together (Super Productivity 20.0.0,
- * docs/super-productivity-facts.md §5).
+ * Makes the open task recurring, as the user would: Repeat → Save from
+ * 20.4 on, Schedule Task → Repeat → Save before. With `time` the repeat
+ * also gets that start time and the reminder Super Productivity suggests
+ * for it (#60): the repeat dialog's "Start date" field opens the schedule
+ * dialog, where date, time and "Remind at" are picked together (Super
+ * Productivity 20.0.0, docs/super-productivity-facts.md §5).
  */
 export const makeRecurring = async (page, { time } = {}) => {
+  // From 20.4 the task's panel has a row "Repeat" that opens the repeat
+  // dialog; before, "Schedule Task" opens a dialog with "Repeat" in it.
+  const row = page.locator('task-detail-item');
+  const direct = row.filter({ has: page.getByText('Repeat', { exact: true }) }).first();
+  const schedule = page.getByText('Schedule Task', { exact: true });
+  await direct.or(schedule).first().waitFor();
+  const isDirect = await direct.isVisible();
+  const opener = isDirect ? direct : schedule;
+  const opened = isDirect
+    ? page.locator('mat-dialog-container').getByText('Make task recurring')
+    : page.locator('mat-dialog-container').getByText('Repeat', { exact: true });
   // At 360 px in 20.3 a click while the task's panel still slides in can
   // open nothing, so the click is repeated until the dialog is there.
-  const repeat = page.locator('mat-dialog-container').getByText('Repeat', { exact: true });
-  for (let i = 0; i < 3 && !(await repeat.isVisible()); i += 1) {
-    await page.getByText('Schedule Task', { exact: true }).click({ force: true });
-    await repeat.waitFor({ timeout: 5000 }).catch(() => undefined);
+  for (let i = 0; i < 3 && !(await opened.isVisible()); i += 1) {
+    await opener.click({ force: true });
+    await opened.waitFor({ timeout: 5000 }).catch(() => undefined);
   }
-  await repeat.click({ force: true });
+  if (isDirect) await opened.waitFor();
+  else await opened.click({ force: true });
   if (time) {
     await page.locator('mat-dialog-container .planned-start-date-btn').last().click();
     const picker = page.locator('mat-dialog-container').last();
