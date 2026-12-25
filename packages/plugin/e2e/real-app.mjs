@@ -14,7 +14,10 @@
 import { BASE, expect, install, journey, makeRecurring, open, start, tick } from './sp.mjs';
 
 const [width = 1200, height = 800] = process.argv.slice(2).map(Number);
-const { browser, page, view, shot } = await open(width, height);
+const { browser, page, view, shot } = await open(width, height, {
+  // A fixed morning: on the real clock a run could pass midnight (#256).
+  clock: new Date('2026-11-16T08:00:00'),
+});
 
 try {
   const version = await start(page);

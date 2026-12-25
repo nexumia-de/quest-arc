@@ -187,6 +187,20 @@ binds the chosen task to the active journey's current stage
 (`adapter/context-menu.ts`). A task that does not repeat yet is bound too;
 the stage waits until the user sets its repeat.
 
+## The repeat of a bound task
+
+A binding written before its task repeated names only the task. When the
+created task is not ticked off that day, Super Productivity may delete it
+on the next one and make the day's own instance
+([facts](super-productivity-facts.md) §5), and nothing would lead from
+the binding to the repeat any more (#256). So after each evaluation
+`adapter/binding-repeat.ts` adds the `repeatCfgId` of the bound task to
+the bindings that name none, or one that was deleted, in the same step
+as a reminder (below). The rest of the record stays as it was, and runs
+this version cannot read are left alone. It needs one evaluation between
+setting the repeat and the day change; a binding whose task is already
+gone cannot be completed, and its station asks for a task again.
+
 ## Reminders
 
 QuestArc sends no notifications and changes no task

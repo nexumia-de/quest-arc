@@ -138,13 +138,13 @@ Use test data, not real tasks.
 
 The plugin's files, one job each:
 
-| Path            | Job                                                                                                                                                                                                                                                                                            |
-| --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `src/plugin.ts` | Wiring in plugin.js: brain, hooks, messages, header button                                                                                                                                                                                                                                     |
-| `src/adapter/`  | The [plugin adapter](plugin-adapter.md): `brain` (evaluate, cache, events), `snapshot`, `records`, `day`, `hooks`, `snacks`, `show-journey` (the message's Show), `reminder-seen`, `messages`, `content-pack` and `art-pack` (what the view gets once), `host` (API subset)                    |
-| `src/shared/`   | Used by plugin.js and the view: `protocol`, `texts` (i18n, holds no texts itself), `plan` (sentences); plugin.js only: `english` (the UI texts), `content` (built-in journeys)                                                                                                                 |
-| `src/ui/`       | The view ([no framework](decisions/plugin-ui-without-framework.md)): `app` (shell, navigation), `client` (messages to plugin.js), `content` (takes in what plugin.js sends), `dom`, `screen` (types), `screens/` (one file per screen), `start.css` (inlined), `style.css` (sent by plugin.js) |
-| `preview/`      | Preview page with a fake plugin API and demo data                                                                                                                                                                                                                                              |
+| Path            | Job                                                                                                                                                                                                                                                                                                           |
+| --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/plugin.ts` | Wiring in plugin.js: brain, hooks, messages, header button                                                                                                                                                                                                                                                    |
+| `src/adapter/`  | The [plugin adapter](plugin-adapter.md): `brain` (evaluate, cache, events), `snapshot`, `records`, `day`, `hooks`, `snacks`, `show-journey` (the message's Show), `reminder-seen`, `repeat-pause`, `binding-repeat`, `messages`, `content-pack` and `art-pack` (what the view gets once), `host` (API subset) |
+| `src/shared/`   | Used by plugin.js and the view: `protocol`, `texts` (i18n, holds no texts itself), `plan` (sentences); plugin.js only: `english` (the UI texts), `content` (built-in journeys)                                                                                                                                |
+| `src/ui/`       | The view ([no framework](decisions/plugin-ui-without-framework.md)): `app` (shell, navigation), `client` (messages to plugin.js), `content` (takes in what plugin.js sends), `dom`, `screen` (types), `screens/` (one file per screen), `start.css` (inlined), `style.css` (sent by plugin.js)                |
+| `preview/`      | Preview page with a fake plugin API and demo data                                                                                                                                                                                                                                                             |
 
 ## Preview and screenshots
 
@@ -270,8 +270,14 @@ plugin.js, the banner "You may not need the reminder any more" with
 the side panel setting: no button by default, the button after turning
 it on, QuestArc in the right panel (320 px wide at 1200 px).
 `e2e/real-app-quick.mjs` walks the quick form (#89) from the first
-question to the first completion of the user's own journey. They share
-the app steps in `e2e/sp.mjs`. Screenshots go to
+question to the first completion of the user's own journey.
+`e2e/real-app-next-day.mjs` walks a first day that is not ticked off
+(#256): set up in the evening, and the next morning Super Productivity
+has replaced the created task with that day's instance; the journey
+still follows it and its tick counts. All walks but the side panel's run
+on Playwright's clock, so none depends on the time of day; Super
+Productivity's reminders run in a worker on the real clock, so the walk
+with a reminder is set in 2040. They share the app steps in `e2e/sp.mjs`. Screenshots go to
 `packages/plugin/dist/real-app/`.
 
 ```sh

@@ -35,6 +35,9 @@ For QuestArc 3.0 the plugin offers two ways, both started by the user:
 
 In both cases the stage is bound when the task has a `repeatCfgId`; the
 binding is a choice record holding the task id and the repeat config id.
+In the first way the plugin adds the repeat config id as soon as it sees
+the user's repeat on the task (#256,
+[adapter](../plugin-adapter.md#the-repeat-of-a-bound-task)).
 
 In parallel the owner proposes a plugin API for repeat configs to Super
 Productivity (#41). When it is released, the plugin creates the repeat
