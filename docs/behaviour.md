@@ -1027,11 +1027,12 @@ Per [recurring-task setup](decisions/recurring-task-setup.md):
    plan in short and in the user's words ("My first coffee: drink a
    glass of water"; the title of an existing task is never changed),
    and opens it. "Open
-   the task and choose Repeat (if you do not see it, choose Schedule
-   Task first). Set it to: Every day. QuestArc picks it up by itself."
-   One wording for every supported version: Super Productivity shows
-   Repeat in the task's panel from 20.4 on, before only behind Schedule
-   Task (#254). The station waits until the task repeats.
+   the task and choose Repeat (if you do not see it, first choose
+   Schedule Task or Planned for). Set it to: Every day. QuestArc picks it
+   up by itself." One wording for every supported version: Super
+   Productivity shows Repeat in the task's panel from 20.4 on, before
+   only behind Schedule Task, or behind Planned for when the task
+   already has a day (#254). The station waits until the task repeats.
 3. Or **Use an Existing Task**: a picker of recurring tasks with a
    supported schedule, not paused and not ending today or earlier (as a
    stopped one does, #195). Offered only when at least one of them is

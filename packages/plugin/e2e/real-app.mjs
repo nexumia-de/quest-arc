@@ -36,14 +36,34 @@ try {
   await page.waitForTimeout(2500);
   await shot('', '2-created');
   // The way it names exists in the task's panel, open beside it: a row
-  // "Repeat" from 20.4 on, "Schedule Task" with "Repeat" in its dialog
-  // before (#254).
+  // "Repeat" from 20.4 on; before, "Schedule Task" with "Repeat" in its
+  // dialog, or "Planned for" once the task has a day (#254).
   const panel = page.locator('task-detail-item');
   await panel.first().waitFor();
   const hasRepeat = (await panel.getByText('Repeat', { exact: true }).count()) > 0;
-  const entry = hasRepeat ? 'choose Repeat' : 'choose Schedule Task';
+  const entry = hasRepeat ? 'choose Repeat' : 'first choose Schedule Task';
   const setup = await view().locator('main').innerText();
   expect(setup.includes(entry), `the view explains how to set the repeat: ${entry} (${setup})`);
+  if (!hasRepeat) {
+    const dialog = page.locator('mat-dialog-container');
+    const planned = panel.getByText('Planned for', { exact: true });
+    const unplanned = panel.getByText('Schedule Task', { exact: true });
+    await unplanned.click({ force: true });
+    await dialog.getByRole('button', { name: 'Today' }).first().click();
+    // A click while the dialog still closes would open nothing.
+    await dialog.waitFor({ state: 'detached' });
+    await planned.waitFor();
+    expect((await unplanned.count()) === 0, 'a planned task has no Schedule Task');
+    expect(
+      setup.includes('Schedule Task or Planned for'),
+      'the view names the entry of a planned task',
+    );
+    await planned.click({ force: true });
+    await dialog.getByText('Repeat', { exact: true }).waitFor();
+    await dialog.getByRole('button', { name: /Unschedule/ }).click();
+    await dialog.waitFor({ state: 'detached' });
+    await unplanned.waitFor();
+  }
 
   await makeRecurring(page);
   expect(
