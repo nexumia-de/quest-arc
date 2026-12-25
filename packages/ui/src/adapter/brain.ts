@@ -22,6 +22,7 @@ import type {
 
 import type { State } from '../shared/protocol';
 import { addJourneyTexts, language, textsStartingWith } from '../shared/texts';
+import { bindingRepeatChanges } from './binding-repeat';
 import { readDay } from './day';
 import type { HostApi } from './host';
 import { loadRecords, writeRecords, type Records } from './records';
@@ -130,10 +131,13 @@ export const createBrain = ({ api, journeys, onEvents, debounceMs = 750 }: Brain
         records: choices,
         journeys,
       });
-    let view = evaluate(snapshotOf(loaded));
-    // What the host sees and the data carries no date for: a paused
-    // repeat, and a reminder that came or went (game rules §2 and §9).
+    const snapshot = snapshotOf(loaded);
+    let view = evaluate(snapshot);
+    // What the host sees and the data does not keep: the repeat of a bound
+    // task (#256), a paused repeat, and a reminder that came or went (game
+    // rules §2 and §9).
     const seen = {
+      ...bindingRepeatChanges(view, loaded, snapshot),
       ...repeatPauseChanges(pauseSeen, view, loaded, repeatCfgs),
       ...reminderSeenChanges(view, loaded),
     };

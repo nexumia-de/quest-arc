@@ -22,6 +22,7 @@ const WALKS = {
   // The side panel exists at desktop size only.
   'real-app-panel': [DESKTOP],
   'real-app-quick': [PHONE, DESKTOP],
+  'real-app-next-day': [PHONE, DESKTOP],
 };
 
 const names = process.argv.slice(2);

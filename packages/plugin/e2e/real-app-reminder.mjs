@@ -13,8 +13,10 @@ import { BASE, expect, install, journey, makeRecurring, open, reopen, start } fr
 
 const [width = 1200, height = 800] = process.argv.slice(2).map(Number);
 const DAY_MS = 86_400_000;
-// A Monday morning, local time of the browser (UTC in CI).
-const first = new Date('2026-11-16T08:00:00');
+// A Monday morning, local time of the browser (UTC in CI). Far in the
+// future: Super Productivity checks reminders in a worker, which has the
+// real clock, and would show one that has passed there over the page.
+const first = new Date('2040-11-19T08:00:00');
 const { browser, page, view, shot } = await open(width, height, { clock: first });
 const name = (n) => shot('reminder-', n);
 
