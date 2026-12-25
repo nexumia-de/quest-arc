@@ -642,6 +642,19 @@ Checked by running the plugin in `app.super-productivity.com`
   **Remove** on the plugin's card deletes its plugin data. Checked in the
   Docker image `johannesjo/super-productivity:v19.3.1`, which serves the
   same web build as the app (nginx, port 80).
+- In 19.3.1 a task that is planned for a day but does not repeat, such as
+  one added on Today, has the row **Planned for** in place of "Schedule
+  Task"; **Repeat** in its date dialog opens "Make task recurring".
+  Checked in the Docker image `v19.3.1` at 1200 × 800 and 360 × 720 on
+  2026-12-25 (#254).
+- A task that already repeats shows no visible "Repeat" in its panel, only
+  the schedule, such as "Every day" ("Repeat" is there for screen readers).
+  In 19.3.1 it stands in the row **Planned for** (no longer "Schedule
+  Task"), which opens the date dialog; **Repeat** there opens "Edit
+  recurring task". In 20.4.0 it is a row of its own, which opens that
+  dialog directly. **Remove** in the dialog (at 360 px only its icon)
+  asks once and ends the repeat. Checked in the Docker images `v19.3.1`
+  and `v20.4.0` at 1200 × 800 and 360 × 720 on 2026-12-25 (#254).
 
 ## Consequences for QuestArc (from the facts above)
 
