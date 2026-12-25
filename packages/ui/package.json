@@ -16,6 +16,6 @@
     "@questarc/engine": "*"
   },
   "devDependencies": {
-    "@super-productivity/plugin-api": "20.3.2"
+    "@super-productivity/plugin-api": "20.4.0"
   }
 }
