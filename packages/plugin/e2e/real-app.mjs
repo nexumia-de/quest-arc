@@ -35,10 +35,15 @@ try {
   await view().getByRole('button', { name: 'Create the Task' }).click();
   await page.waitForTimeout(2500);
   await shot('', '2-created');
-  expect(
-    (await view().locator('main').innerText()).includes('Schedule Task'),
-    'the view explains how to set the repeat',
-  );
+  // The way it names exists in the task's panel, open beside it: a row
+  // "Repeat" from 20.4 on, "Schedule Task" with "Repeat" in its dialog
+  // before (#254).
+  const panel = page.locator('task-detail-item');
+  await panel.first().waitFor();
+  const hasRepeat = (await panel.getByText('Repeat', { exact: true }).count()) > 0;
+  const entry = hasRepeat ? 'choose Repeat' : 'choose Schedule Task';
+  const setup = await view().locator('main').innerText();
+  expect(setup.includes(entry), `the view explains how to set the repeat: ${entry} (${setup})`);
 
   await makeRecurring(page);
   expect(

@@ -1027,9 +1027,11 @@ Per [recurring-task setup](decisions/recurring-task-setup.md):
    plan in short and in the user's words ("My first coffee: drink a
    glass of water"; the title of an existing task is never changed),
    and opens it. "Open
-   the task, choose Schedule Task, then Repeat, and set it to: Every day.
-   QuestArc picks it up by itself." The station waits until the task
-   repeats.
+   the task and choose Repeat (if you do not see it, choose Schedule
+   Task first). Set it to: Every day. QuestArc picks it up by itself."
+   One wording for every supported version: Super Productivity shows
+   Repeat in the task's panel from 20.4 on, before only behind Schedule
+   Task (#254). The station waits until the task repeats.
 3. Or **Use an Existing Task**: a picker of recurring tasks with a
    supported schedule, not paused and not ending today or earlier (as a
    stopped one does, #195). Offered only when at least one of them is
@@ -1215,9 +1217,10 @@ counted down, and nothing is said before it holds.
    choice is the yes.
 
 4. **Runs by itself** (the same page afterwards): what happens now, and
-   for the first choice how to end the repeat ("open the task, choose
-   Schedule Task, then Repeat, and remove the repeat. QuestArc does not
-   do this for you.") with **Open the Task** while the repeat exists.
+   for the first choice how to end the repeat ("open the task
+   and choose the row that shows how it repeats, such as Every day (if a
+   calendar opens, choose Repeat there). Then remove the repeat. QuestArc
+   does not do this for you.") with **Open the Task** while the repeat exists.
    **Done** leads home. The habit stands on the shelf under "Running by
    themselves" and produces no messages any more.
 5. **One question** 2 and 6 weeks later, then at most twice a year
