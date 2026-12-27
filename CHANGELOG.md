@@ -5,6 +5,15 @@ Changes that users notice, newest first. Versions follow the plugin's
 [GitHub release](https://github.com/nexumia-de/quest-arc/releases) with the
 plugin ZIP.
 
+## 4.6.1
+
+- **A journey keeps its task.** When the first day was not ticked off,
+  the station said "This station needs a recurring task." on the next
+  day. The journey now follows the task's repeat as soon as you set it.
+- **The way to a task's repeat, as Super Productivity shows it.** The
+  texts for setting up and ending a repeat name the entries of the
+  task's panel in Super Productivity 20.4 and before.
+
 ## 4.6.0
 
 - **Start tomorrow.** **When to start** now offers Tomorrow too. And a
