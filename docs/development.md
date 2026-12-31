@@ -397,6 +397,10 @@ Earlier Task**, its Undo and **Keep Both** after **Continue**, stops the
 earlier habit on its page (with Undo), sees only the new step on Today
 the next day, then ends the journey with **Stop the Task Too** (with
 Undo) and finds Today empty the day after.
+`e2e/walk-remove.mjs` (both sizes, #259) ends a journey and removes it on
+the shelf: no record of the run stands, the moment, the task and its
+repeat stay, Undo writes every record back as it was, and the home offers
+no Undo for the end of a removed journey.
 `e2e/walk-missed.mjs` (both sizes) leaves a habit open on Monday and
 Tuesday and opens the app on Friday: Today shows it once, the habit's
 page offers **Won't Do** for the two earlier ones (and Undo), and on a

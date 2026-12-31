@@ -54,6 +54,7 @@ export {
   pauseJourney,
   reminderSeen,
   removeAnchor,
+  removeRun,
   repeatPause,
   resumeJourney,
   skipStage,

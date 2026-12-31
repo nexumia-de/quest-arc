@@ -672,7 +672,9 @@ picked. Nothing here changes what is counted (§1 to §7).
   ended early (`ended`). A thing never passes to another journey: a
   paused journey keeps its version standing and its marker as it was
   (§7), and a journey ended early leaves its version standing without a
-  marker, as §7 says. Nothing is taken away. Where no journey stands,
+  marker, as §7 says. Nothing is taken away, unless the user removes a
+  journey they ended early (`removeRun`, #259): then its thing goes and
+  the others keep their kind. Where no journey stands,
   there is no thing: plain land (`things` is empty). A journey's own
   build view (§7, `RunView.build`) shows its thing, so a further
   journey's screen draws the place's ladder.

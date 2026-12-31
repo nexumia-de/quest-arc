@@ -60,7 +60,8 @@ const UNDO_ID = 'qa-ended-undo';
 
 export const endedBanner = (ctx: Context): HTMLElement | null => {
   const ended = ctx.draft.ended as Ended | undefined;
-  if (!ended) return null;
+  // Removed on the shelf since (#259): there is no end to take back.
+  if (!ended || !ctx.state.records[`run:${ended.runId}`]) return null;
   const { stopHabit } = ctx.host;
   const undo = () => {
     delete ctx.draft.ended;

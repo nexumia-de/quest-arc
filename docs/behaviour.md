@@ -330,6 +330,9 @@ lantern is lit beside the doorstep (#131)._
   the weekly question, the question after graduation, the offer to
   graduate. Banners of other places stay on the home.
 - **Extend This Moment** (screen 2 for this moment).
+- A journey that was ended early keeps its thing here until the user
+  removes it on the shelf (screen 7, #259); the other things keep their
+  kind, and a place where nothing else stands is plain land again.
 - Screen readers get the piece as the place in words ("After lunch: …,
   version 2 of 5. …"); at 640 px and wider the piece is on the left and
   the card on the right, as on the home.
@@ -735,7 +738,21 @@ Opened from the growing step of a moment (screen 0); back leads there.
   itself since 28 Oct." instead of days and a run, and one action: **Answer One Question** while
   the question is due, else **Bring It Back**; both open the same page
   (flow F). After "not really" the entry says so, without blame.
-- Finished journeys: title, start and end day.
+- Finished journeys: title, start and end day. One that was **ended
+  early** says so and offers **Remove This Journey** (#259,
+  `removeRun`): it goes at once, and in the place of its row stands
+  "“…” is removed." with **Undo**, as long as the shelf is open and no
+  other journey is removed. What it built leaves the Valley and the
+  place (screen 0b); the moment, its other journeys, the tasks and their
+  repeats stay. The keyboard moves to Undo, and after Undo back to the
+  row's button. A finished journey is never offered for removal: its
+  habit stands on it. The home's Undo after **End Journey** (screen 4)
+  goes with a journey that was removed.
+
+| ![Ended early, phone, light](screenshots/shelf-ended-phone-light.png) | ![Removed, phone, dark](screenshots/shelf-removed-phone-dark.png) |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------- |
+
+![Removed, desktop, light](screenshots/shelf-removed-desktop-light.png)
 
 ### 8. Settings
 

@@ -119,6 +119,22 @@ overwrite each other. Most records are written once and never changed.
 | `place:<anchorId>`                         | `{ position?, side?, hue?, ladder?, marker? }`: an integer from 0, `left` or `right`, a hue of `palette.json`, a ladder of `content/art/`, a marker kind | the user moves a place earlier or later, chooses its side, hue, kind of thing or what hangs          |
 | `build:<runId>`                            | `{ ladder?, hue? }`: names of the ladders in `content/art/`                                                                                              | the user chooses what the run builds or its hue (when starting or later)                             |
 
+- **Removing a journey that was ended early** (#259).
+  `removeRun(view, records, runId)` withdraws every record of the run
+  (each kind named by its run, `RUN_KINDS`), so it leaves the shelf and
+  its thing leaves the Valley. It returns no changes unless the run is
+  in `finished`, has no `habit` and its `run-end` says `abandoned`: not
+  for a journey that is open, finished, read-only or unknown, nor for a
+  finished one that lost its habit because a later version of the
+  journey added a station. Tasks, repeats, the `anchor` and records of
+  kinds the engine does not know stay. If the run's thing was the first
+  of several at a place without a chosen kind, the kind shown there is
+  written as `place:<anchorId>.ladder`, so the other things keep theirs;
+  a default position, side or hue follows the
+  [game rules](game-rules.md) §8 for what is left. **The order of the
+  changes counts:** `run` goes before `run-end`, or a write that stops
+  half way would leave the journey open again. Undo writes the old
+  values (an empty string where there was none) in the reverse order.
 - **Journeys of the user's own** (#40, #89): `keepJourney({ journey,
 builtIn })` gives the `journey:<id>` record of a journey file after
   the journey checker ([story format](story-format.md)); with an error,
