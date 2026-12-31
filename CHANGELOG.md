@@ -5,8 +5,12 @@ Changes that users notice, newest first. Versions follow the plugin's
 [GitHub release](https://github.com/nexumia-de/quest-arc/releases) with the
 plugin ZIP.
 
-## 4.6.1
+## 4.7.0
 
+- **Remove a journey you ended early.** The shelf has **Remove This
+  Journey** for it: the journey goes at once, with what it built in the
+  Valley, and **Undo** brings it back while the shelf is open. Your tasks
+  and their repeats stay.
 - **A journey keeps its task.** When the first day was not ticked off,
   the station said "This station needs a recurring task." on the next
   day. The journey now follows the task's repeat as soon as you set it.
