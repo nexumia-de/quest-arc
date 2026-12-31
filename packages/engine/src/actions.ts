@@ -5,7 +5,7 @@ export { forgetJourney };
 import type { AnchorWords, GameView, PlanCheck, RunView, ValleyPlace } from './types/view';
 import { LADDERS } from './ladders';
 import { MARKERS } from './markers';
-import { CHECKPOINT_FORMAT, isTime, SKIP_FORMAT, STEP_BACK_FORMAT } from './choices';
+import { CHECKPOINT_FORMAT, isTime, RUN_KINDS, SKIP_FORMAT, STEP_BACK_FORMAT } from './choices';
 import { anchorWords, ownWords, pairWords, PLAN_CHECK_FIELDS, PLAN_CHECK_LIMIT } from './words';
 
 /**
@@ -293,6 +293,45 @@ export const endJourney = (runId: string, today: string): RecordChanges => ({
 });
 
 /**
+ * Remove a journey the user ended early (#259): every record of its run
+ * is withdrawn, so it leaves the shelf and its thing leaves the Valley.
+ * Nothing for any other run: open, finished, read-only or unknown.
+ * Tasks, repeats and the moment stay, and so do records of kinds this
+ * engine does not know. When its thing was the first of several at a
+ * place without a chosen kind, the kind shown there is written as the
+ * place's, so the other things keep theirs.
+ *
+ * The order counts, because hosts write one record after the other: the
+ * `run` record goes before its `run-end`, or a write that stops half way
+ * would leave the journey open again. Undo writes the old values in the
+ * reverse order.
+ */
+export const removeRun = (
+  view: GameView,
+  records: Readonly<Record<string, unknown>>,
+  runId: string,
+): RecordChanges => {
+  const run = view.finished.find((r) => r.runId === runId);
+  const end = records[`run-end:${runId}`] as { reason?: unknown } | '' | null | undefined;
+  if (!run || run.habit || !end || end.reason !== 'abandoned') return {};
+  const place = view.valley.find((p) => p.things[0]?.runId === runId);
+  const kind = place?.things[0]?.ladder;
+  const own = Object.keys(records)
+    .filter((key) => {
+      const [name = '', id] = key.split(':');
+      return id === runId && name !== 'run' && RUN_KINDS.has(name) && records[key] !== '';
+    })
+    .sort();
+  return {
+    ...(place && place.things.length > 1 && place.chosen.ladder === undefined
+      ? choosePlaceKind(view, place.anchorId, kind)
+      : {}),
+    [`run:${runId}`]: '',
+    ...Object.fromEntries(own.map((key) => [key, ''])),
+  };
+};
+
+/**
  * The bound repeat config of the active stage was paused or resumed in
  * the task app (game rules §2, pauses): a paused config carries no
  * dates, so the day is recorded.
@@ -568,6 +607,7 @@ export const actions = {
   pauseJourney,
   resumeJourney,
   endJourney,
+  removeRun,
   repeatPause,
   reminderSeen,
   answerCheckin,

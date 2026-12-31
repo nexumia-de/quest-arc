@@ -87,6 +87,7 @@ describe('actions', () => {
       'pauseJourney',
       'reminderSeen',
       'removeAnchor',
+      'removeRun',
       'repeatPause',
       'resumeJourney',
       'skipStage',

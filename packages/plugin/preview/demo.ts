@@ -108,7 +108,7 @@ export const demoData = (scenario: Scenario, today: string): DemoData => {
     record('run-anchor:demo', { anchorId: 'morning' });
   }
   if (scenario === 'empty' || scenario === 'own-journey') {
-    record('run-end:demo', { day: day(1) });
+    record('run-end:demo', { day: day(1), reason: 'abandoned' });
     // A journey of the user's own, as the quick form or an import keeps it (#40).
     if (scenario === 'own-journey') {
       const answers: QuickAnswers = {

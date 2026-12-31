@@ -171,6 +171,7 @@
 .qa-list {
   display: flex;
   flex-direction: column;
+  width: 100%;
   gap: var(--s2, 16px);
   margin: 0 auto;
   padding: 0;
